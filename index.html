@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skiurlaub Kaltenbach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f8fb,#0c141c);--card:light-dark(#ffffff,#131f2a);--ink:light-dark(#14202b,#e8eef4);
+--mute:light-dark(#5a6b7a,#93a4b4);--line:light-dark(#dfe6ec,#243443);
+--blue:#1d5fa8;--blue2:light-dark(#e3eefa,#16304b);--red:#d0102a;--ice:light-dark(#7fb6e6,#6aa6dc);
+--ok:#2f8f4e;--warn:#d98a00;--bad:#d0102a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
+h3{font-size:22px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+section{padding:34px 0;border-top:1px solid var(--line)}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+small,.m{color:var(--mute)}
+.scroll{overflow-x:auto}
+
+/* Kopf */
+header{background:var(--blue);color:#fff;padding:26px 0 22px}
+header h1{font-size:clamp(38px,6vw,56px)}
+.hrow{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end;justify-content:space-between}
+.sub{opacity:.85;margin-top:6px}
+.trip{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.trip label{display:grid;font-size:14px;gap:4px}
+.trip input{font:16px Barlow,sans-serif;padding:9px 10px;border-radius:8px;border:0;min-height:44px;color:#14202b;background:#fff}
+.count{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1}
+.count span{display:block;font:14px Barlow,sans-serif;opacity:.85}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+
+/* Jetzt-Kacheln */
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tile h3{font-size:20px}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:52px;line-height:1;margin:8px 0 2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px;margin-top:10px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:end}
+
+/* Prognose */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.tabs button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 0}
+.row{display:grid;grid-template-columns:92px minmax(90px,1.1fr) minmax(120px,2fr) 70px minmax(0,1.2fr);gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row.head{font-size:13px;color:var(--mute);padding-block:6px}
+.row.trip-day{background:var(--blue2);box-shadow:inset 4px 0 0 var(--red)}
+.row.trend{opacity:.72}
+.divider{padding:6px 14px;font-size:13px;color:var(--mute);background:light-dark(#f0f4f8,#101a24);border-bottom:1px solid var(--line)}
+.d b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px;line-height:1.1}
+.d small{font-size:13px}
+.wx{display:flex;gap:8px;align-items:center;font-size:15px}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;background:#aab6c2}
+.dot.sun{background:#f2b705}.dot.part{background:linear-gradient(135deg,#f2b705 50%,#aab6c2 50%)}
+.dot.snow{background:#fff;border:3px solid var(--ice)}.dot.rain{background:var(--blue)}
+.dot.fog{background:repeating-linear-gradient(0deg,#aab6c2 0 2px,transparent 2px 4px)}.dot.storm{background:var(--red)}
+.temp{position:relative;height:26px}
+.temp .bar{position:absolute;top:9px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ice),#f08a5d)}
+.temp .lo,.temp .hi{position:absolute;top:2px;font-size:13px;font-weight:600}
+.temp .zero{position:absolute;top:0;bottom:0;width:1px;background:var(--mute);opacity:.5}
+.snow{font-family:"Barlow Condensed",sans-serif;font-size:20px;text-align:end}
+.snow small{font:12px Barlow,sans-serif;display:block;color:var(--mute)}
+.snow.s0{color:var(--mute);opacity:.6}
+.tags{display:flex;flex-wrap:wrap;gap:5px;font-size:13px}
+.tag{padding:1px 8px;border-radius:999px;background:light-dark(#eef2f5,#1c2b38);white-space:nowrap}
+.tag.g{background:#2f8f4e;color:#fff}.tag.y{background:#d98a00;color:#fff}.tag.r{background:var(--red);color:#fff}.tag.b{background:var(--blue);color:#fff}
+@media(max-width:720px){
+ .row{grid-template-columns:72px minmax(0,1fr) 58px;gap:6px 10px}
+ .row .temp{grid-column:1/-1;order:5}
+ .row .tags{grid-column:1/-1;order:6}
+ .row.head{display:none}
+}
+
+/* Webcams */
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px}
+.cam{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.cam .img{aspect-ratio:16/9;background:light-dark(#dfe7ee,#1a2733);display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;padding:0}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam .cap{padding:10px 14px 14px}
+.cam .cap b{display:block}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:14px}
+.lnk{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none}
+.lnk b{display:block}.lnk span{font-size:14px;color:var(--mute)}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.add input{flex:1 1 220px;font:16px Barlow,sans-serif;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+
+/* Anreise */
+.route{display:flex;flex-wrap:wrap;gap:0;margin:10px 0 18px;counter-reset:s}
+.stop{flex:1 1 120px;position:relative;padding:22px 10px 0 0;font-size:15px}
+.stop::before{content:"";position:absolute;top:6px;left:0;right:0;height:4px;background:var(--blue)}
+.stop::after{content:"";position:absolute;top:0;left:0;width:16px;height:16px;border-radius:50%;background:var(--card);border:4px solid var(--blue)}
+.stop.crit::after{border-color:var(--red)}
+.stop b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px;line-height:1.1}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box ul{margin:8px 0 0;padding-left:20px}.box li{margin:4px 0}
+.amp{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.amp:last-child{border-bottom:0}
+.light{flex:none;width:22px;height:22px;border-radius:50%;margin-top:3px}
+.light.g{background:var(--ok)}.light.y{background:var(--warn)}.light.r{background:var(--bad)}.light.n{background:#aab6c2}
+
+/* Checkliste */
+.check{columns:2 260px;gap:24px;list-style:none;padding:0;margin:0}
+.check li{break-inside:avoid;padding:2px 0}
+.check label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--blue)}
+.sos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.sos div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.sos b{font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1;display:block;color:var(--red)}
+footer{padding:24px 0 40px;font-size:14px;color:var(--mute)}
+.err{color:var(--red)}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .2s}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap hrow">
+  <div>
+   <h1>Skiurlaub Kaltenbach</h1>
+   <div class="sub">Zillertal · Hochzillertal/Hochfügen · Anreise über den Achensee</div>
+  </div>
+  <div class="trip">
+   <label>Anreise<input type="date" id="arr"></label>
+   <label>Abreise<input type="date" id="dep"></label>
+   <div class="count" id="count"></div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+
+<section id="jetzt" style="border-top:0">
+ <div class="hrow" style="align-items:center;margin-bottom:12px">
+  <h2>Gerade jetzt</h2>
+  <div><small id="stamp">Lade Wetterdaten …</small> <button id="reload" type="button">Aktualisieren</button></div>
+ </div>
+ <div class="now" id="now"></div>
+</section>
+
+<section id="prognose">
+ <h2>16-Tage-Prognose</h2>
+ <p class="lead">Die ersten 3 Tage sind verlässlich, bis Tag 7 brauchbar, danach nur noch ein Trend. Eure Reisetage sind rot markiert. Neuschnee ist die Tagessumme laut Modell.</p>
+ <div class="tabs" id="tabs"></div>
+ <div class="fc" id="fc"><div class="divider">Lade …</div></div>
+ <p><small>Daten: Open-Meteo (Mix aus ECMWF, ICON, GFS u. a.), höhenkorrigiert auf die angegebene Seehöhe. Zum Gegenchecken: <a href="https://www.geosphere.at">GeoSphere Austria</a> (Bergwetter Tirol).</small></p>
+</section>
+
+<section id="webcams">
+ <h2>Webcams</h2>
+ <p class="lead">Bilder laden direkt vom Kamerabetreiber und aktualisieren sich alle 10 Minuten. Wenn ein Bild nicht lädt, führt der Link zur Live-Seite.</p>
+ <div class="cams" id="cams"></div>
+ <div class="links" id="camlinks"></div>
+ <form class="add" id="addcam">
+  <input id="camurl" type="url" placeholder="Eigene Webcam: Bild-URL (…/current/1200.jpg) einfügen" aria-label="Bild-URL einer weiteren Webcam">
+  <button type="submit">Hinzufügen</button>
+ </form>
+</section>
+
+<section id="achensee">
+ <h2>Anreise über den Achensee</h2>
+ <p class="lead">Von Bayern über Tegernsee und Achenpass ins Zillertal: ohne Autobahn, ohne Vignette, wenn ihr ab Wiesing über Jenbach fahrt. Die kritische Stelle bei Schnee ist die steile Kehren-Abfahrt (Kanzelkehre) vom Achensee hinunter ins Inntal.</p>
+ <div class="route">
+  <div class="stop"><b>Tegernsee</b>Kreuth, B307</div>
+  <div class="stop"><b>Achenpass</b>941 m · Grenze</div>
+  <div class="stop"><b>Achenkirch</b>am Nordufer, B181</div>
+  <div class="stop"><b>Maurach</b>Südende des Sees</div>
+  <div class="stop crit"><b>Kanzelkehre</b>steile Abfahrt nach Wiesing</div>
+  <div class="stop"><b>Jenbach – Strass</b>B171, keine Vignette</div>
+  <div class="stop"><b>Kaltenbach</b>B169 Zillertalstraße</div>
+ </div>
+ <div class="cols">
+  <div class="box">
+   <h3>Straßenampel Achenpass</h3>
+   <small>Aus der Prognose für Achenkirch (≈ 930 m): Rot ab 5 cm Neuschnee, Gelb bei Schneefall, gefrierendem Niederschlag oder Frost unter −2 °C.</small>
+   <div id="road"></div>
+  </div>
+  <div class="box">
+   <h3>Das Wichtigste</h3>
+   <ul>
+    <li><b>Winterreifen:</b> in Österreich bei winterlichen Verhältnissen Pflicht (1.11.–15.4.), mind. 4 mm Profil. Schneeketten mitnehmen, die Kettenpflicht wird per Schild angeordnet.</li>
+    <li><b>Vignette:</b> B307, B181, B171 und B169 sind mautfrei. Nur wer bei Wiesing auf die A12 fährt, braucht eine Vignette.</li>
+    <li><b>Samstag-Fahrverbote:</b> Im Bezirk Schwaz gelten vom 19.12.2026 bis 3.4.2027 samstags 7–19 Uhr Fahrverbote für Ausweichverkehr. Wer im Zillertal wohnt, darf rein. Buchungsbestätigung griffbereit halten.</li>
+    <li><b>Dosierampel Achenwald:</b> Die Angaben des Landes Tirol dazu widersprechen sich (Einsatz „bei Bedarf“). An Samstagen Stau am Achenpass einplanen.</li>
+    <li><b>Achensee:</b> größter See Tirols, 929 m, ca. 9 km lang. Die Straße führt am Westufer entlang, viele Kurven, Wildwechsel.</li>
+   </ul>
+  </div>
+  <div class="box">
+   <h3>Verkehr live</h3>
+   <div class="links" style="grid-template-columns:1fr;margin-top:8px">
+    <a class="lnk" href="https://www.asfinag.at/verkehr/"><b>ASFINAG Verkehrsinfo</b><span>Staus, Sperren, Kameras auf A12</span></a>
+    <a class="lnk" href="https://www.oeamtc.at/"><b>ÖAMTC Verkehrsservice</b><span>Passstraßen, Kettenpflicht</span></a>
+    <a class="lnk" href="https://www.tirol.gv.at/verkehr/"><b>Land Tirol – Verkehr</b><span>Fahrverbote, Dosierampeln</span></a>
+    <a class="lnk" href="https://www.adac.de/verkehr/verkehrsinformationen/"><b>ADAC Verkehrsinfo</b><span>Anfahrt durch Bayern, Tegernsee</span></a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="berg">
+ <h2>Am Berg</h2>
+ <div class="links">
+  <a class="lnk" href="https://lawinen.report"><b>Lawinenlagebericht Tirol</b><span>Täglich, wichtig fürs Fahren abseits der Piste</span></a>
+  <a class="lnk" href="https://www.hochzillertal.com"><b>Hochzillertal</b><span>Lifte, Pisten, Schneebericht, Tickets</span></a>
+  <a class="lnk" href="https://www.zillertal.at"><b>Zillertal</b><span>Superskipass, Skibus, Zillertalbahn</span></a>
+  <a class="lnk" href="https://www.skiresort.info/ski-resort/kaltenbach-hochzillertalhochfuegen-ski-optimal/"><b>Skiresort.info</b><span>Pistenplan, Testberichte</span></a>
+ </div>
+</section>
+
+<section id="liste">
+ <h2>Checkliste</h2>
+ <p class="lead">Wird in diesem Browser gespeichert.</p>
+ <ul class="check" id="check"></ul>
+</section>
+
+<section id="notruf">
+ <h2>Notruf in Österreich</h2>
+ <div class="sos">
+  <div><b>140</b>Bergrettung</div>
+  <div><b>112</b>Euro-Notruf</div>
+  <div><b>144</b>Rettung</div>
+  <div><b>133</b>Polizei</div>
+  <div><b>122</b>Feuerwehr</div>
+ </div>
+</section>
+
+</main>
+<footer class="wrap">Wetter: Open-Meteo.com (CC BY 4.0). Webcams: jeweiliger Betreiber. Alle Verkehrsregeln Stand Dezember 2026, vor der Fahrt prüfen.</footer>
+
+<script>
+{
+const PLACES=[
+ {id:'tal',name:'Kaltenbach Tal',lat:47.2833,lon:11.8667,ele:560,note:'Ort, 560 m'},
+ {id:'berg',name:'Skigebiet oben',lat:47.2580,lon:11.9050,ele:2300,note:'Hochzillertal, ≈ 2.300 m'},
+ {id:'pass',name:'Achenkirch / Achenpass',lat:47.5300,lon:11.7060,ele:930,note:'Anreise-Strecke, ≈ 930 m'}
+];
+const CAMS=[
+ {title:'Zillertal – Mayrhofen',sub:'Neuhaus Zillertal Resort, Blick nach Südwesten (foto-webcam.eu)',img:'https://www.foto-webcam.eu/webcam/mayrhofen/current/1200.jpg',page:'https://www.foto-webcam.eu/webcam/mayrhofen/'}
+];
+const CAMLINKS=[
+ {t:'Kaltenbach Ort',s:'Blick nach Norden über Kaltenbach ins Rofan, 590 m (bergfex)',u:'https://www.bergfex.com/hochzillertal/webcams/c16299/'},
+ {t:'Hochzillertal Bergstationen',s:'360° Schneeexpress 2.150 m, Kristallexpress 2.356 m (skiresort.info)',u:'https://www.skiresort.info/ski-resort/kaltenbach-hochzillertalhochfuegen-ski-optimal/webcams'},
+ {t:'Achenkirch',s:'Nordufer Achensee (addicted-sports)',u:'https://en.addicted-sports.com/webcam/achensee/achenkirch/'},
+ {t:'Pertisau – Karwendel',s:'Blick über den Achensee (feratel)',u:'https://www.feratel.com/en/webcams/austria/tyrol/pertisau-karwendel'},
+ {t:'Rofan – Maurach',s:'Bergstation Rofanseilbahn über dem See (bergfex)',u:'https://www.bergfex.at/rofan/webcams/c9369/'}
+];
+const CHECK=['Skipass / Online-Ticket','Buchungsbestätigung (für Fahrverbote)','Schneeketten (vorher einmal anlegen üben)','Eiskratzer, Handbesen, Frostschutz-Wischwasser','Warnweste, Warndreieck, Verbandskasten','Helm, Skibrille, Rückenprotektor','Sonnencreme, Lippenschutz','Ski/Board vorher wachsen lassen','Europäische Krankenversicherungskarte','Bargeld für Hütten','Handy-Ladegerät, Powerbank','Ausweis'];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ski_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ski_'+k,JSON.stringify(v))}catch{}}};
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parseDay=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+
+function wx(c){
+ if(c===0)return['sun','Sonnig'];if(c===1)return['sun','Überwiegend sonnig'];if(c===2)return['part','Teils bewölkt'];if(c===3)return['cloud','Bedeckt'];
+ if(c===45||c===48)return['fog','Nebel'];if(c>=51&&c<=55)return['rain','Nieseln'];if(c===56||c===57)return['storm','Gefrierendes Nieseln'];
+ if(c===61)return['rain','Leichter Regen'];if(c===63)return['rain','Regen'];if(c===65)return['rain','Starker Regen'];if(c===66||c===67)return['storm','Gefrierender Regen'];
+ if(c===71)return['snow','Leichter Schneefall'];if(c===73)return['snow','Schneefall'];if(c===75)return['snow','Starker Schneefall'];if(c===77)return['snow','Schneegriesel'];
+ if(c>=80&&c<=82)return['rain','Regenschauer'];if(c===85||c===86)return['snow','Schneeschauer'];if(c>=95)return['storm','Gewitter'];return['cloud','–'];
+}
+const r0=v=>v==null||isNaN(v)?'–':Math.round(v);
+const r1=v=>v==null||isNaN(v)?'–':(Math.round(v*10)/10).toLocaleString('de-AT');
+
+/* ---------- Reisedaten ---------- */
+const trip=store.get('trip',{arr:'',dep:''});
+$('arr').value=trip.arr;$('dep').value=trip.dep;
+function onTrip(){trip.arr=$('arr').value;trip.dep=$('dep').value;store.set('trip',trip);drawCount();drawAll()}
+$('arr').addEventListener('change',onTrip);$('dep').addEventListener('change',onTrip);
+function isTrip(d){return trip.arr&&d>=trip.arr&&d<=(trip.dep||trip.arr)}
+function drawCount(){
+ const el=$('count');if(!trip.arr){el.innerHTML='<span>Reisedaten eintragen</span>';return}
+ const days=Math.round((parseDay(trip.arr)-parseDay(todayStr()))/864e5);
+ el.innerHTML=days>0?`noch ${days} ${days===1?'Tag':'Tage'}<span>bis zur Anreise</span>`:(trip.dep&&todayStr()>trip.dep?'Urlaub vorbei<span>bis zum nächsten Mal</span>':'Ski heil!<span>ihr seid im Urlaub</span>');
+}
+
+/* ---------- Wetter ---------- */
+const DATA={};let sel=store.get('tab','berg');
+const FULL={current:'temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,snow_depth,cloud_cover',
+ daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,precipitation_probability_max,sunshine_duration,wind_gusts_10m_max,sunrise,sunset',
+ hourly:'freezing_level_height'};
+const BASIC={current:'temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m',
+ daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_gusts_10m_max'};
+function url(p,q){
+ const u=new URLSearchParams({latitude:p.lat,longitude:p.lon,elevation:p.ele,timezone:'Europe/Vienna',forecast_days:16,wind_speed_unit:'kmh',...q});
+ return 'https://api.open-meteo.com/v1/forecast?'+u;
+}
+async function load(p){
+ for(const q of[FULL,BASIC]){
+  try{const r=await fetch(url(p,q));if(r.ok)return await r.json()}catch(e){}
+ }
+ throw new Error('keine Verbindung');
+}
+async function loadAll(){
+ $('stamp').textContent='Lade Wetterdaten …';
+ const res=await Promise.allSettled(PLACES.map(load));
+ res.forEach((r,i)=>{if(r.status==='fulfilled')DATA[PLACES[i].id]=r.value});
+ const okN=res.filter(r=>r.status==='fulfilled').length;
+ const t=new Date();
+ $('stamp').innerHTML=okN?`Stand ${pad(t.getHours())}:${pad(t.getMinutes())} Uhr`:'<span class="err">Wetterdaten nicht erreichbar – Internetverbindung prüfen.</span>';
+ drawAll();
+}
+$('reload').addEventListener('click',()=>{loadAll();refreshCams()});
+
+function frzByDay(d){
+ const h=d.hourly;if(!h||!h.freezing_level_height)return{};
+ const out={};h.time.forEach((t,i)=>{const hr=+t.slice(11,13);if(hr<9||hr>16)return;const k=t.slice(0,10),v=h.freezing_level_height[i];if(v==null)return;out[k]=Math.max(out[k]??-1e9,v)});
+ return out;
+}
+
+function drawNow(){
+ $('now').innerHTML=PLACES.map(p=>{
+  const d=DATA[p.id];if(!d)return`<div class="tile"><h3>${esc(p.name)}</h3><small>${esc(p.note)}</small><p class="m">keine Daten</p></div>`;
+  const c=d.current,[cls,txt]=wx(c.weather_code),dy=d.daily,fz=frzByDay(d)[dy.time[0]];
+  return`<div class="tile"><h3>${esc(p.name)}</h3><small>${esc(p.note)}</small>
+  <div class="big">${r0(c.temperature_2m)}°</div>
+  <div class="wx"><span class="dot ${cls}"></span>${txt}</div>
+  <dl class="kv">
+   ${c.apparent_temperature!=null?`<dt>Gefühlt</dt><dd>${r0(c.apparent_temperature)}°</dd>`:''}
+   <dt>Wind / Böen</dt><dd>${r0(c.wind_speed_10m)} / ${r0(c.wind_gusts_10m)} km/h</dd>
+   <dt>Heute</dt><dd>${r0(dy.temperature_2m_min[0])}° bis ${r0(dy.temperature_2m_max[0])}°, ${r1(dy.snowfall_sum[0])} cm Neuschnee</dd>
+   ${fz!=null?`<dt>Nullgradgrenze</dt><dd>≈ ${(Math.round(fz/100)*100).toLocaleString('de-AT')} m</dd>`:''}
+   ${c.snow_depth!=null?`<dt>Schneehöhe (Modell)</dt><dd>≈ ${r0(c.snow_depth*100)} cm</dd>`:''}
+   ${dy.sunrise?`<dt>Sonne</dt><dd>${dy.sunrise[0].slice(11)} – ${dy.sunset[0].slice(11)}</dd>`:''}
+  </dl></div>`}).join('');
+}
+
+function roadLevel(d,i){
+ const sn=d.daily.snowfall_sum[i]??0,pr=d.daily.precipitation_sum[i]??0,tmin=d.daily.temperature_2m_min[i],code=d.daily.weather_code[i];
+ if(sn>=5)return['r','Schneefahrbahn wahrscheinlich, Ketten griffbereit'];
+ if(sn>0||code===56||code===57||code===66||code===67)return['y','Schneefall oder gefrierender Niederschlag möglich'];
+ if(pr>0&&tmin<=1)return['y','Nass bei Frost, Glätte möglich'];
+ if(tmin<=-2)return['y','Frost, stellenweise Glätte möglich'];
+ return['g','Voraussichtlich normale Winterbedingungen'];
+}
+
+function drawTabs(){
+ $('tabs').innerHTML=PLACES.map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${p.id===sel}">${esc(p.name)}</button>`).join('');
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;store.set('tab',sel);drawTabs();drawFc()});
+
+function drawFc(){
+ const d=DATA[sel];if(!d){$('fc').innerHTML='<div class="divider">Keine Daten für diesen Ort.</div>';return}
+ const dy=d.daily,fz=frzByDay(d),n=dy.time.length;
+ const lo=Math.min(...dy.temperature_2m_min.filter(v=>v!=null))-1,hi=Math.max(...dy.temperature_2m_max.filter(v=>v!=null))+1,span=hi-lo||1;
+ const pos=v=>(v-lo)/span*100;
+ let h=`<div class="row head"><div>Tag</div><div>Wetter</div><div>Temperatur min – max</div><div style="text-align:end">Neuschnee</div><div>Hinweise</div></div>`;
+ for(let i=0;i<n;i++){
+  if(i===7)h+='<div class="divider">Ab hier nur Trend – Werte können sich noch deutlich ändern</div>';
+  const t=dy.time[i],dt=parseDay(t),[cls,txt]=wx(dy.weather_code[i]),tn=dy.temperature_2m_min[i],tx=dy.temperature_2m_max[i],sn=dy.snowfall_sum[i]??0;
+  const tags=[];
+  if(isTrip(t))tags.push(['r',t===trip.arr?'Anreise':t===trip.dep?'Abreise':'Urlaub']);
+  if(sel==='pass'){const[l,s]=roadLevel(d,i);tags.push([l,l==='g'?'Straße ok':l==='y'?'Glätte möglich':'Schneefahrbahn'])}
+  else{
+   if(sn>=10)tags.push(['b','Pulver']);
+   const sun=dy.sunshine_duration?dy.sunshine_duration[i]/3600:null;
+   if(sun!=null&&sun>=6)tags.push(['g',`${r0(sun)} h Sonne`]);else if(sun!=null)tags.push(['',`${r0(sun)} h Sonne`]);
+   const g=dy.wind_gusts_10m_max[i];
+   if(g>=70)tags.push(['r',`Sturm ${r0(g)} km/h`]);else if(g>=50)tags.push(['y',`Böen ${r0(g)} km/h`]);
+  }
+  if(fz[t]!=null)tags.push(['',`0° ≈ ${(Math.round(fz[t]/100)*100).toLocaleString('de-AT')} m`]);
+  const pp=dy.precipitation_probability_max?dy.precipitation_probability_max[i]:null;
+  if(pp!=null&&pp>=30)tags.push(['',`Niederschlag ${pp} %`]);
+  h+=`<div class="row${isTrip(t)?' trip-day':''}${i>=7?' trend':''}">
+   <div class="d"><b>${i===0?'Heute':i===1?'Morgen':WD[dt.getDay()]}</b><small>${pad(dt.getDate())}.${pad(dt.getMonth()+1)}.</small></div>
+   <div class="wx"><span class="dot ${cls}"></span>${txt}</div>
+   <div class="temp" title="${r0(tn)}° bis ${r0(tx)}°">
+    ${lo<0&&hi>0?`<div class="zero" style="left:${pos(0)}%"></div>`:''}
+    <div class="bar" style="left:${pos(tn)}%;width:${Math.max(2,pos(tx)-pos(tn))}%"></div>
+    <span class="lo" style="right:${100-pos(tn)+1}%">${r0(tn)}°</span>
+    <span class="hi" style="left:${pos(tx)+1}%">${r0(tx)}°</span>
+   </div>
+   <div class="snow${sn<0.5?' s0':''}">${sn<0.5?'–':r0(sn)+' cm'}<small>${r1(dy.precipitation_sum[i])} mm</small></div>
+   <div class="tags">${tags.map(([c,s])=>`<span class="tag ${c}">${esc(s)}</span>`).join('')}</div>
+  </div>`;
+ }
+ $('fc').innerHTML=h;
+}
+
+function drawRoad(){
+ const d=DATA.pass,el=$('road');
+ if(!d){el.innerHTML='<p class="m">Keine Daten.</p>';return}
+ const days=[];
+ if(trip.arr)days.push(['Anreise',trip.arr]);
+ if(trip.dep)days.push(['Abreise',trip.dep]);
+ const t0=d.daily.time;
+ if(!days.length)days.push(['Heute',t0[0]],['Morgen',t0[1]]);
+ el.innerHTML=days.map(([lab,day])=>{
+  const i=t0.indexOf(day),dt=parseDay(day),ds=`${WD[dt.getDay()]} ${pad(dt.getDate())}.${pad(dt.getMonth()+1)}.`;
+  if(i<0)return`<div class="amp"><span class="light n"></span><div><b>${lab}, ${ds}</b><br><small>${day<t0[0]?'liegt in der Vergangenheit':'noch mehr als 16 Tage entfernt – Prognose folgt'}</small></div></div>`;
+  const[l,s]=roadLevel(d,i);
+  return`<div class="amp"><span class="light ${l}"></span><div><b>${lab}, ${ds}</b>${i>=7?' <small>(Trend)</small>':''}<br>${s}<br><small>${r0(d.daily.temperature_2m_min[i])}° bis ${r0(d.daily.temperature_2m_max[i])}°, ${r1(d.daily.snowfall_sum[i])} cm Neuschnee${dt.getDay()===6?' · Samstag: Fahrverbote Ausweichverkehr 7–19 Uhr, Stau wahrscheinlich':''}</small></div></div>`;
+ }).join('');
+}
+
+function drawAll(){drawNow();drawTabs();drawFc();drawRoad()}
+
+/* ---------- Webcams ---------- */
+const own=store.get('cams',[]);
+function camList(){return CAMS.concat(own.map(u=>({title:'Eigene Webcam',sub:u,img:u,page:u,own:true})))}
+function drawCams(){
+ $('cams').innerHTML=camList().map((c,i)=>`<div class="cam">
+  <div class="img"><img alt="${esc(c.title)}" data-src="${esc(c.img)}" data-i="${i}"></div>
+  <div class="cap"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small><br>
+  <a href="${esc(c.page)}" target="_blank" rel="noopener">Live-Seite öffnen</a>${c.own?` · <a href="#" data-del="${esc(c.img)}">entfernen</a>`:''}</div></div>`).join('');
+ refreshCams();
+}
+function refreshCams(){
+ document.querySelectorAll('.cam img').forEach(im=>{
+  im.onerror=()=>{const box=im.parentElement;box.textContent='Bild nicht ladbar – bitte Live-Seite öffnen'};
+  im.src=im.dataset.src+(im.dataset.src.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/6e5);
+ });
+}
+$('cams').addEventListener('click',e=>{const u=e.target.dataset?.del;if(!u)return;e.preventDefault();own.splice(own.indexOf(u),1);store.set('cams',own);drawCams()});
+$('addcam').addEventListener('submit',e=>{e.preventDefault();const u=$('camurl').value.trim();if(!/^https?:\/\//.test(u))return;own.push(u);store.set('cams',own);$('camurl').value='';drawCams()});
+$('camlinks').innerHTML=CAMLINKS.map(l=>`<a class="lnk" href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b><span>${esc(l.s)}</span></a>`).join('');
+setInterval(refreshCams,6e5);
+
+/* ---------- Checkliste ---------- */
+const ticks=store.get('check',{});
+$('check').innerHTML=CHECK.map((t,i)=>`<li><label><input type="checkbox" data-k="${i}" ${ticks[i]?'checked':''}>${esc(t)}</label></li>`).join('');
+$('check').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;store.set('check',ticks)});
+
+drawCount();drawCams();drawAll();loadAll();
+setInterval(loadAll,30*6e4);
+}
+</script>
+</body>
+</html>
