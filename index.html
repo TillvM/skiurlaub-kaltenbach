@@ -83,8 +83,16 @@ header button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,
 /* Webcams */
 .cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px}
 .cam{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.cam .img{aspect-ratio:16/9;background:light-dark(#dfe7ee,#1a2733);display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;padding:0}
-.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam.hero{grid-column:1/-1}
+.cgrp{grid-column:1/-1;margin-top:10px}
+.cam .img{position:relative;aspect-ratio:16/9;background:light-dark(#dfe7ee,#1a2733);padding:0}
+.cam img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.cam .msg{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:var(--mute);font-size:14px;padding:10px}
+.cam .img.bad img{visibility:hidden}.cam .img.bad .msg{display:grid}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:none;place-items:center;padding:12px}
+.lb.open{display:grid}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.lb button{position:absolute;top:12px;right:12px}
 .cam .cap{padding:10px 14px 14px}
 .cam .cap b{display:block}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:14px}
@@ -157,8 +165,9 @@ footer{padding:24px 0 40px;font-size:14px;color:var(--mute)}
 
 <section id="webcams">
  <h2>Webcams</h2>
- <p class="lead">Bilder laden direkt vom Kamerabetreiber und aktualisieren sich alle 10 Minuten. Wenn ein Bild nicht lädt, führt der Link zur Live-Seite.</p>
+ <p class="lead">Livebilder von foto-webcam.eu. Die Kameras machen je nach Standort alle 10 bis 30 Minuten ein neues Bild, Uhrzeit und Temperatur stehen oben im Bild. Antippen vergrößert.</p>
  <div class="cams" id="cams"></div>
+ <h3 style="margin-top:24px">Weitere Webcams (öffnen die Seite des Betreibers)</h3>
  <div class="links" id="camlinks"></div>
  <form class="add" id="addcam">
   <input id="camurl" type="url" placeholder="Eigene Webcam: Bild-URL (…/current/1200.jpg) einfügen" aria-label="Bild-URL einer weiteren Webcam">
@@ -234,6 +243,7 @@ footer{padding:24px 0 40px;font-size:14px;color:var(--mute)}
 </section>
 
 </main>
+<div class="lb" id="lb" role="dialog" aria-label="Webcam groß"><img id="lbimg" alt=""><button type="button" id="lbx">Schließen</button></div>
 <footer class="wrap">Wetter: Open-Meteo.com (CC BY 4.0). Webcams: jeweiliger Betreiber. Alle Verkehrsregeln Stand Dezember 2026, vor der Fahrt prüfen.</footer>
 
 <script>
@@ -243,11 +253,17 @@ const PLACES=[
  {id:'berg',name:'Skigebiet oben',lat:47.2580,lon:11.9050,ele:2300,note:'Hochzillertal, ≈ 2.300 m'},
  {id:'pass',name:'Achenkirch / Achenpass',lat:47.5300,lon:11.7060,ele:930,note:'Anreise-Strecke, ≈ 930 m'}
 ];
+const FW='https://www.foto-webcam.eu/webcam/';
+const fw=(id,o)=>({...o,img:FW+id+'/current/720.jpg',big:FW+id+'/current/1200.jpg',page:FW+id+'/'});
+const fwp=(id,o)=>({...o,img:FW+'tmp/partner/'+id+'/current/400.jpg',big:FW+'tmp/partner/'+id+'/current/400.jpg',page:'https://www.foto-webcam.org/webcam/'+id+'/'});
 const CAMS=[
- {title:'Zillertal – Mayrhofen',sub:'Neuhaus Zillertal Resort, Blick nach Südwesten (foto-webcam.eu)',img:'https://www.foto-webcam.eu/webcam/mayrhofen/current/1200.jpg',page:'https://www.foto-webcam.eu/webcam/mayrhofen/'}
+ fw('das-kaltenbach',{grp:'Zillertal',hero:true,title:'Kaltenbach – Ort',sub:'Blick nach Norden über Kaltenbach, 590 m'}),
+ fw('tuxertal',{grp:'Zillertal',title:'Wanglspitz – Tuxertal',sub:'2.420 m, so sieht es gerade weit oben aus (≈ 13 km südlich)'}),
+ fw('mayrhofen',{grp:'Zillertal',title:'Mayrhofen',sub:'Neuhaus Zillertal Resort, Blick nach Südwesten, 633 m'}),
+ fwp('tegernseewest',{grp:'Anreise',title:'Tegernsee',sub:'Blick über den See nach Südwesten, 780 m – Anfahrt über die B307'}),
+ fwp('buchstein',{grp:'Anreise',title:'Buchstein – Tegernseer Hütte',sub:'1.650 m, Blick nach Süden Richtung Achenpass'})
 ];
 const CAMLINKS=[
- {t:'Kaltenbach Ort',s:'Blick nach Norden über Kaltenbach ins Rofan, 590 m (bergfex)',u:'https://www.bergfex.com/hochzillertal/webcams/c16299/'},
  {t:'Hochzillertal Bergstationen',s:'360° Schneeexpress 2.150 m, Kristallexpress 2.356 m (skiresort.info)',u:'https://www.skiresort.info/ski-resort/kaltenbach-hochzillertalhochfuegen-ski-optimal/webcams'},
  {t:'Achenkirch',s:'Nordufer Achensee (addicted-sports)',u:'https://en.addicted-sports.com/webcam/achensee/achenkirch/'},
  {t:'Pertisau – Karwendel',s:'Blick über den Achensee (feratel)',u:'https://www.feratel.com/en/webcams/austria/tyrol/pertisau-karwendel'},
@@ -408,24 +424,33 @@ function drawAll(){drawNow();drawTabs();drawFc();drawRoad()}
 
 /* ---------- Webcams ---------- */
 const own=store.get('cams',[]);
-function camList(){return CAMS.concat(own.map(u=>({title:'Eigene Webcam',sub:u,img:u,page:u,own:true})))}
+const GRP={Zillertal:'Zillertal',Anreise:'Unterwegs: Tegernsee und Richtung Achenpass',Eigene:'Eigene Webcams'};
+function camList(){return CAMS.concat(own.map(u=>({grp:'Eigene',title:'Eigene Webcam',sub:u,img:u,big:u,page:u,own:true})))}
 function drawCams(){
- $('cams').innerHTML=camList().map((c,i)=>`<div class="cam">
-  <div class="img"><img alt="${esc(c.title)}" data-src="${esc(c.img)}" data-i="${i}"></div>
+ let g='';
+ $('cams').innerHTML=camList().map(c=>(c.grp!==g?`<h3 class="cgrp">${esc(GRP[g=c.grp])}</h3>`:'')+`<div class="cam${c.hero?' hero':''}">
+  <div class="img"><img alt="Webcam ${esc(c.title)}" data-src="${esc(c.img)}" data-big="${esc(c.big)}"><span class="msg">Bild gerade nicht ladbar – Live-Seite öffnen</span></div>
   <div class="cap"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small><br>
-  <a href="${esc(c.page)}" target="_blank" rel="noopener">Live-Seite öffnen</a>${c.own?` · <a href="#" data-del="${esc(c.img)}">entfernen</a>`:''}</div></div>`).join('');
+  <a href="${esc(c.page)}" target="_blank" rel="noopener">Live-Seite mit Verlauf</a>${c.own?` · <a href="#" data-del="${esc(c.img)}">entfernen</a>`:''}</div></div>`).join('');
  refreshCams();
 }
+const bust=u=>u+(u.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/3e5);
 function refreshCams(){
  document.querySelectorAll('.cam img').forEach(im=>{
-  im.onerror=()=>{const box=im.parentElement;box.textContent='Bild nicht ladbar – bitte Live-Seite öffnen'};
-  im.src=im.dataset.src+(im.dataset.src.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/6e5);
+  im.onerror=()=>im.parentElement.classList.add('bad');
+  im.onload=()=>im.parentElement.classList.remove('bad');
+  im.src=bust(im.dataset.src);
  });
 }
-$('cams').addEventListener('click',e=>{const u=e.target.dataset?.del;if(!u)return;e.preventDefault();own.splice(own.indexOf(u),1);store.set('cams',own);drawCams()});
+function closeLb(){$('lb').classList.remove('open');$('lbimg').removeAttribute('src')}
+$('lb').addEventListener('click',closeLb);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
+$('cams').addEventListener('click',e=>{
+ if(e.target.tagName==='IMG'){$('lbimg').src=bust(e.target.dataset.big);$('lbimg').alt=e.target.alt;$('lb').classList.add('open');$('lbx').focus();return}
+ const u=e.target.dataset?.del;if(!u)return;e.preventDefault();own.splice(own.indexOf(u),1);store.set('cams',own);drawCams()});
 $('addcam').addEventListener('submit',e=>{e.preventDefault();const u=$('camurl').value.trim();if(!/^https?:\/\//.test(u))return;own.push(u);store.set('cams',own);$('camurl').value='';drawCams()});
 $('camlinks').innerHTML=CAMLINKS.map(l=>`<a class="lnk" href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b><span>${esc(l.s)}</span></a>`).join('');
-setInterval(refreshCams,6e5);
+setInterval(refreshCams,3e5);
 
 /* ---------- Checkliste ---------- */
 const ticks=store.get('check',{});
