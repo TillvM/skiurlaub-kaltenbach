@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skiurlaub Kaltenbach</title>
 <meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kaltenbach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
@@ -57,6 +64,10 @@ button,input{font:inherit;color:inherit}
 .stat b{font-family:var(--disp);font-size:36px;font-weight:800;line-height:1.05;display:flex;align-items:center;gap:8px}
 .stat em{font-style:normal;font-size:15px;color:#dfe6ec;font-family:var(--text);font-weight:500}
 .stat .lv{font-style:normal;color:#0d1117;padding:0 12px;border-radius:8px}
+.sum{margin:0;max-width:60ch;font-size:clamp(18px,2.2vw,22px);line-height:1.4;color:#fff;text-wrap:pretty}
+.sum:empty{display:none}
+.sum b{font-weight:700}
+.sum .warn{color:#ffb4a8;font-weight:600}
 .credit{font-size:13px;color:#aab6c2}
 
 /* Reise-Leiste */
@@ -222,6 +233,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
    <div class="htemp" id="htemp">–°</div>
    <div class="hcond"><b id="hcond">&nbsp;</b><span id="hfeel"></span></div>
   </div>
+  <p class="sum" id="sum"></p>
   <div class="stats" id="hstats"></div>
   <div class="credit">Livebild: foto-webcam.eu · antippen vergrößert</div>
  </div>
@@ -487,6 +499,43 @@ function drawHero(){
  }
  if(AVAL&&AVAL.hz)st.push(['Lawinengefahr',`<i class="lv l${AVAL.hz}">${AVAL.hz}</i>`,AVAL.hzt]);
  $('hstats').innerHTML=st.map(([l,v,e])=>`<div class="stat"><small>${l}</small><b>${v}</b><small>${e}</small></div>`).join('');
+ drawSum();
+}
+/* Tageszusammenfassung (Berg, Skizeit 8-16 Uhr) */
+const SUMCAT=c=>c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c<=1?'sun':c===2?'part':'cloud';
+const SUMW={sun:'sonnig',part:'wechselnd bewölkt',cloud:'bedeckt',fog:'Nebel',snow:'Schneefall',rain:'Regen',storm:'Gewitter'};
+const SUMP={storm:7,snow:6,rain:5,fog:4,cloud:3,part:2,sun:1};
+function drawSum(){
+ const el=$('sum'),d=DATA.berg,h=d&&d.hourly;
+ if(!h||!h.weather_code){el.innerHTML='';return}
+ const now=new Date(),late=now.getHours()>=15;
+ const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(late?1:0));
+ const ds=`${day.getFullYear()}-${pad(day.getMonth()+1)}-${pad(day.getDate())}`;
+ const idx={};h.time.forEach((t,i)=>{if(t.slice(0,10)===ds)idx[+t.slice(11,13)]=i});
+ const hrs=[8,9,10,11,12,13,14,15,16].filter(x=>idx[x]!=null&&h.weather_code[idx[x]]!=null);
+ if(hrs.length<5){el.innerHTML='';return}
+ const blocks=[];
+ for(const b of[8,10,12,14]){
+  const cs=[b,b+1].filter(x=>idx[x]!=null&&h.weather_code[idx[x]]!=null).map(x=>SUMCAT(h.weather_code[idx[x]]));
+  if(!cs.length)continue;
+  const n={};cs.forEach(c=>n[c]=(n[c]||0)+1);
+  const c=Object.keys(n).sort((a,z)=>n[z]-n[a]||SUMP[z]-SUMP[a])[0];
+  if(blocks.length&&blocks[blocks.length-1].c===c)continue;
+  blocks.push({c,from:b});
+ }
+ let s1;
+ if(blocks.length===1)s1=`den ganzen Skitag ${SUMW[blocks[0].c]}`;
+ else s1=blocks.map((b,i)=>i===0?SUMW[b.c]:`ab ${b.from} Uhr ${SUMW[b.c]}`).join(', ');
+ const tt=hrs.map(x=>h.temperature_2m[idx[x]]).filter(v=>v!=null);
+ const gg=hrs.map(x=>(h.wind_gusts_10m||[])[idx[x]]).filter(v=>v!=null);
+ let sn=0;for(let x=0;x<=16;x++)if(idx[x]!=null)sn+=(h.snowfall||[])[idx[x]]||0;
+ const parts=[];
+ if(tt.length){const a=r0(Math.min(...tt)),z=r0(Math.max(...tt));parts.push(a===z?`${a}°`:`${a} bis ${z}°`)}
+ const gmax=gg.length?Math.max(...gg):null;
+ if(gmax!=null)parts.push(`Böen bis ${r0(gmax)} km/h`);
+ if(sn>=1)parts.push(`${r0(sn)} cm Neuschnee bis 16 Uhr`);
+ const lead=late?'Morgen am Berg':'Heute am Berg';
+ el.innerHTML=`<b>${lead}:</b> ${esc(s1.charAt(0).toUpperCase()+s1.slice(1))}.`+(parts.length?` ${esc(parts.join(', '))}.`:'')+(gmax!=null&&gmax>=60?' <span class="warn">Sturm: Sessel- und Gondelbahnen können stehen.</span>':'');
 }
 function heroImg(){const im=$('heroimg');im.onerror=()=>{im.style.visibility='hidden'};im.onload=()=>{im.style.visibility=''};im.src=bust(HERO.big)}
 $('heroimg').addEventListener('click',()=>openLb(HERO.big,'Kaltenbach'));
