@@ -256,7 +256,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
    <label>Anreise <input type="date" id="arr"></label>
    <label>Abreise <input type="date" id="dep"></label>
    <button class="btn" id="reload" type="button">Aktualisieren</button>
-   <button class="btn" id="share" type="button" hidden>Mit Reisedaten teilen</button>
+   <button class="btn" id="share" type="button">Mit Reisedaten teilen</button>
   </div>
  </div>
 </div>
@@ -463,9 +463,9 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.se
  if(ok(q.get('an'))){trip.arr=q.get('an');trip.dep=ok(q.get('ab'))&&q.get('ab')>=trip.arr?q.get('ab'):'';store.set('trip',trip);
   history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>toast('Reisedaten aus dem Link übernommen'),600)}}
 $('arr').value=trip.arr;$('dep').value=trip.dep;
-const shareBtn=()=>{$('share').hidden=!trip.arr};shareBtn();
-function onTrip(){trip.arr=$('arr').value;trip.dep=$('dep').value;store.set('trip',trip);shareBtn();drawCount();drawAll()}
+function onTrip(){trip.arr=$('arr').value;trip.dep=$('dep').value;store.set('trip',trip);drawCount();drawAll()}
 $('share').addEventListener('click',async()=>{
+ if(!trip.arr){toast('Bitte zuerst die Anreise eintragen');$('arr').focus();return}
  const u=location.origin+location.pathname+'?'+new URLSearchParams(trip.dep?{an:trip.arr,ab:trip.dep}:{an:trip.arr});
  const fmt=d=>{const t=parseDay(d);return`${t.getDate()}.${t.getMonth()+1}.`};
  const text=`Skiurlaub Kaltenbach ${fmt(trip.arr)}${trip.dep?'–'+fmt(trip.dep):''}: Wetter, Webcams, Anreise`;
