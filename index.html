@@ -7,18 +7,19 @@
 <meta name="theme-color" content="#0d1117">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f5f7,#0b0f14);--card:light-dark(#ffffff,#121922);--ink:light-dark(#0d1117,#eef2f5);
 --mute:light-dark(#5d6873,#8e9aa6);--line:light-dark(#dde3e8,#1f2a35);--soft:light-dark(#e9eef2,#17212b);
 --blue:#0a5fb4;--blue-t:light-dark(rgba(10,95,180,.09),rgba(64,140,220,.16));--red:#e30613;--sun:#f2b705;--snow:light-dark(#5aa2e0,#7db8ec);
---disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--text:"Instrument Sans",system-ui,sans-serif}
+--disp:"Archivo",system-ui,sans-serif;--text:"Archivo",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);overflow-x:clip;font-variant-numeric:tabular-nums}
-h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;line-height:.95;letter-spacing:.005em}
-h3{font-size:26px}
+h1,h2,h3,.htemp,.stat b,.count,.hr b,.kv b,.best b,.lvl b,.sos b,.cam .cap b,.stop b,.brand,.hday,.daycard h3,footer b{font-stretch:115%;letter-spacing:-.01em}
+h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;line-height:1}
+h3{font-size:22px}
 a{color:inherit;text-underline-offset:3px}
 p{margin:0}
 button,input{font:inherit;color:inherit}
@@ -29,7 +30,7 @@ button,input{font:inherit;color:inherit}
 /* Kopfzeile */
 .top{background:#0d1117;color:#fff}
 .top .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between;padding-block:8px}
-.brand{font-family:var(--disp);font-size:26px;font-weight:900;display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
+.brand{font-family:var(--disp);font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
 .brand i{width:14px;height:14px;background:var(--red);border-radius:50%}
 .nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .nav a{flex:none;text-decoration:none;font-size:15px;padding:10px 12px;border-radius:8px;color:#c9d2da}
@@ -44,7 +45,7 @@ button,input{font:inherit;color:inherit}
 .live{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#fff}
 .live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(227,6,19,.32)}
 .hnow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px}
-.htemp{font-family:var(--disp);font-weight:900;font-size:clamp(128px,22vw,250px);line-height:.78;letter-spacing:-.02em}
+.htemp{font-family:var(--disp);font-weight:800;font-size:clamp(104px,18vw,200px);line-height:.8;letter-spacing:-.04em}
 .hcond{display:grid;gap:6px;padding-bottom:8px}
 .hcond b{font-size:clamp(22px,3vw,30px);font-weight:600;display:flex;align-items:center;gap:10px}
 .hcond span{color:#c9d2da}
@@ -53,7 +54,7 @@ button,input{font:inherit;color:inherit}
 .stat+.stat{padding-left:18px;border-left:1px solid rgba(255,255,255,.18)}
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(odd){padding-left:0;border-left:0}}
 .stat small{display:block;color:#b8c3cc;font-size:14px}
-.stat b{font-family:var(--disp);font-size:46px;font-weight:800;line-height:1.05;display:flex;align-items:center;gap:8px}
+.stat b{font-family:var(--disp);font-size:36px;font-weight:800;line-height:1.05;display:flex;align-items:center;gap:8px}
 .stat em{font-style:normal;font-size:15px;color:#dfe6ec;font-family:var(--text);font-weight:500}
 .stat .lv{font-style:normal;color:#0d1117;padding:0 12px;border-radius:8px}
 .credit{font-size:13px;color:#aab6c2}
@@ -61,7 +62,7 @@ button,input{font:inherit;color:inherit}
 /* Reise-Leiste */
 .tripbar{background:var(--card);border-bottom:1px solid var(--line)}
 .tripbar .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding-block:14px}
-.count{font-family:var(--disp);font-weight:800;font-size:36px;line-height:1}
+.count{font-family:var(--disp);font-weight:800;font-size:28px;line-height:1}
 .count small{font-family:var(--text);font-weight:500;font-size:15px;color:var(--mute);margin-left:8px}
 .dates{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
 .dates label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
@@ -72,7 +73,7 @@ button,input{font:inherit;color:inherit}
 /* Abschnitte */
 section{padding:72px 0 0}
 .sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:14px 48px;align-items:end;margin-bottom:26px}
-.sh h2{font-size:clamp(46px,6.6vw,80px)}
+.sh h2{font-size:clamp(36px,5vw,60px);letter-spacing:-.02em}
 .sh p{color:var(--mute);font-size:17px}
 @media(max-width:820px){.sh{grid-template-columns:1fr}}
 .kicker{display:block;font-family:var(--text);font-size:16px;font-weight:600;color:var(--red);margin-bottom:10px;line-height:1.3}
@@ -85,13 +86,13 @@ section{padding:72px 0 0}
 .hours{display:flex;overflow-x:auto;scroll-snap-type:x proximity;background:var(--card);border:1px solid var(--line);border-radius:16px}
 .hr{flex:none;width:80px;scroll-snap-align:start;padding:14px 6px 14px;text-align:center;display:grid;gap:6px;justify-items:center;border-right:1px solid var(--line);font-size:14px}
 .hr .t{color:var(--mute);font-weight:600}
-.hr b{font-family:var(--disp);font-size:32px;font-weight:800;line-height:1}
+.hr b{font-family:var(--disp);font-size:24px;font-weight:800;line-height:1}
 .hr .s{color:var(--blue);font-weight:700}.hr .s0{color:var(--mute);opacity:.45}
 .hr .g{font-size:13px;color:var(--mute);padding:0 7px}
 .hr.now{background:var(--blue-t)}.hr.now .t{color:var(--ink)}
 .seg button[aria-pressed=true] .m{color:var(--mute)}
 .hr.gust .g{color:#fff;background:#d98a00;border-radius:999px}
-.hday{flex:none;scroll-snap-align:start;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--disp);font-weight:800;font-size:20px;padding:12px 8px;background:var(--soft);color:var(--mute);text-align:center}
+.hday{flex:none;scroll-snap-align:start;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--disp);font-weight:700;font-size:16px;padding:12px 8px;background:var(--soft);color:var(--mute);text-align:center}
 
 /* 16 Tage */
 .fc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -99,7 +100,7 @@ section{padding:72px 0 0}
 .chart svg{display:block;cursor:pointer}
 .chart text{font-family:var(--text);fill:var(--ink)}
 .chart .lab{font-size:13px;fill:var(--mute)}
-.chart .wd{font-family:var(--disp);font-weight:800;font-size:20px}
+.chart .wd{font-weight:700;font-size:16px}
 .chart .tv{font-size:13px;font-weight:600}
 .chart .tn{font-size:13px;font-weight:600;fill:var(--mute)}
 .chart .sv{font-size:13px;font-weight:700;fill:var(--blue)}
@@ -110,25 +111,25 @@ section{padding:72px 0 0}
 .chart .bar{fill:var(--snow)}
 .daycard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 36px;padding:22px;border-top:1px solid var(--line)}
 @media(max-width:760px){.daycard{grid-template-columns:1fr}}
-.daycard h3{font-size:44px}
+.daycard h3{font-size:34px}
 .daycard .wx{display:flex;gap:10px;align-items:center;font-size:18px;margin-top:8px}
 .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 22px}
 .kv small{display:block;color:var(--mute);font-size:14px}
-.kv b{font-family:var(--disp);font-size:32px;font-weight:800;line-height:1.1}
+.kv b{font-family:var(--disp);font-size:26px;font-weight:800;line-height:1.1}
 .kv b span{font-family:var(--text);font-size:15px;font-weight:500;color:var(--mute);margin-left:4px}
 .best{display:flex;gap:18px;align-items:center;padding:18px 22px;border-radius:16px;background:#0d1117;color:#fff;margin-bottom:18px}
 .best svg{flex:none}
-.best b{font-family:var(--disp);font-size:clamp(32px,4.4vw,46px);font-weight:800;line-height:1;display:block;margin:4px 0 6px}
+.best b{font-family:var(--disp);font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1;display:block;margin:4px 0 6px}
 .best small{color:#b8c3cc;font-size:15px}
 .note{font-size:14px;color:var(--mute);margin-top:12px}
 
 /* Webcams */
-.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
-.cgrp{grid-column:1/-1;font-size:28px;margin-top:10px}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.cgrp{grid-column:1/-1;font-size:22px;margin-top:10px}
 .cam{position:relative;margin:0;border-radius:16px;overflow:hidden;background:#1a2430;aspect-ratio:16/9;color:#fff}
 .cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
 .cam .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(0deg,rgba(13,17,23,.9),rgba(13,17,23,0));pointer-events:none;font-size:14px;color:#d3dbe2}
-.cam .cap b{display:block;font-family:var(--disp);font-size:30px;font-weight:800;line-height:1;color:#fff;margin-bottom:2px}
+.cam .cap b{display:block;font-family:var(--disp);font-size:24px;font-weight:800;line-height:1;color:#fff;margin-bottom:2px}
 .cam .cap a{pointer-events:auto;color:#fff}
 .cam .msg{position:absolute;inset:0;display:none;place-items:center;padding:20px;text-align:center;color:#c9d2da;font-size:15px}
 .cam.bad img{visibility:hidden}.cam.bad .msg{display:grid}
@@ -153,7 +154,7 @@ section{padding:72px 0 0}
 .stop::after{content:"";position:absolute;top:2px;left:0;width:20px;height:20px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
 .stop.crit::after{border-color:var(--red);background:var(--red)}
 .stop.crit b{color:var(--red)}
-.stop b{display:block;color:var(--ink);font-family:var(--disp);font-size:24px;font-weight:800;line-height:1.05;margin-bottom:3px}
+.stop b{display:block;color:var(--ink);font-family:var(--disp);font-size:18px;font-weight:800;line-height:1.05;margin-bottom:3px}
 @media(max-width:760px){
  .route{grid-template-columns:1fr}
  .stop{padding:0 0 20px 40px}
@@ -176,9 +177,9 @@ section{padding:72px 0 0}
 /* Lawine */
 .aval{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-bottom:16px}
 .lvl{display:flex;gap:14px;align-items:center;margin:12px 0}
-.lvl i{flex:none;width:56px;height:56px;border-radius:10px;display:grid;place-items:center;font:900 36px var(--disp);font-style:normal;color:#0d1117}
+.lvl i{flex:none;width:56px;height:56px;border-radius:10px;display:grid;place-items:center;font:800 30px var(--disp);font-style:normal;color:#0d1117}
 .l1{background:#ccff66}.l2{background:#ffff00}.l3{background:#ff9900}.l4{background:#ff0000;color:#fff!important}.l5{background:repeating-conic-gradient(#000 0 25%,#ff0000 0 50%) 0 0/14px 14px;color:#fff!important}
-.lvl b{font-family:var(--disp);font-size:30px;font-weight:800;line-height:1}
+.lvl b{font-family:var(--disp);font-size:24px;font-weight:800;line-height:1}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .tag{padding:3px 10px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:500}
 
@@ -192,13 +193,13 @@ section{padding:72px 0 0}
 .check input:checked+span{color:var(--mute);text-decoration:line-through}
 .sos{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .sos div{padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--mute)}
-.sos b{display:block;font-family:var(--disp);font-size:50px;font-weight:900;line-height:1;color:var(--red)}
+.sos b{display:block;font-family:var(--disp);font-size:40px;font-weight:800;line-height:1;color:var(--red)}
 .sos .wide{grid-column:1/-1;display:flex;gap:16px;align-items:center}
-.sos .wide b{font-size:80px}
+.sos .wide b{font-size:64px}
 
 footer{margin-top:80px;background:#0d1117;color:#aab6c2;font-size:14px}
 footer .wrap{padding-block:30px 44px;display:grid;gap:6px}
-footer b{color:#fff;font-family:var(--disp);font-size:26px;font-weight:900}
+footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 .err{color:var(--red)}
 </style>
 </head>
@@ -265,10 +266,11 @@ footer b{color:#fff;font-family:var(--disp);font-size:26px;font-weight:900}
 <section id="webcams">
  <div class="sh">
   <h2><span class="kicker">Webcams</span>So sieht es gerade aus</h2>
-  <p>Livebilder von foto-webcam.eu, je nach Kamera alle 10 bis 30 Minuten neu. Antippen vergrößert, die Uhrzeit steht im Bild.</p>
+  <p>Kaltenbach im Tal und zwei Kameras oben in Hochzillertal, alle paar Minuten neu. Antippen vergrößert, Uhrzeit und Temperatur stehen im Bild.</p>
  </div>
  <div class="cams" id="cams"></div>
- <h3 style="margin:36px 0 14px">Weitere Kameras</h3>
+ <h3 style="margin:36px 0 6px">Achensee</h3>
+ <p class="m" style="margin-bottom:14px;max-width:70ch">Die Kamerabetreiber am Achensee erlauben nicht, ihre Bilder auf anderen Seiten einzubinden. Die Livebilder gibt es über diese Links.</p>
  <div class="links" id="camlinks"></div>
  <form class="add" id="addcam">
   <input id="camurl" type="url" placeholder="Eigene Webcam: Bild-Adresse einfügen (…/current/1200.jpg)" aria-label="Bild-Adresse einer weiteren Webcam">
@@ -376,17 +378,18 @@ const FW='https://www.foto-webcam.eu/webcam/';
 const fw=(id,o)=>({...o,img:FW+id+'/current/720.jpg',big:FW+id+'/current/1200.jpg',page:FW+id+'/'});
 const fwp=(id,o)=>({...o,img:FW+'tmp/partner/'+id+'/current/400.jpg',big:FW+'tmp/partner/'+id+'/current/400.jpg',page:'https://www.foto-webcam.org/webcam/'+id+'/'});
 const HERO=fw('das-kaltenbach',{});
+const HZ='https://webcamshochzillertal.schultz.at/webcam/';
+const hz=(id,o)=>({...o,img:HZ+id+'/current/720.jpg',big:HZ+id+'/current/1200.jpg',page:HZ+id+'/'});
 const CAMS=[
- fw('tuxertal',{grp:'Zillertal',title:'Wanglspitz',sub:'2.420 m, Tuxertal, 13 km südlich'}),
- fw('mayrhofen',{grp:'Zillertal',title:'Mayrhofen',sub:'633 m, Blick nach Südwesten'}),
- fwp('tegernseewest',{grp:'Anreise',title:'Tegernsee',sub:'780 m, Anfahrt über die B307'}),
- fwp('buchstein',{grp:'Anreise',title:'Buchstein',sub:'1.650 m, Blick Richtung Achenpass'})
+ fw('das-kaltenbach',{grp:'Kaltenbach',title:'Kaltenbach Tal',sub:'Ort, Blick nach Norden'}),
+ hz('marendalm',{grp:'Kaltenbach',title:'Marendalm',sub:'Hochzillertal, Piste an der Marendalm'}),
+ hz('wedelhuette-Wedelexpress',{grp:'Kaltenbach',title:'Wedelhütte',sub:'Hochzillertal, Bergstation Wedelexpress'})
 ];
 const CAMLINKS=[
- {t:'Hochzillertal Bergstationen',s:'360°-Kameras Schneeexpress und Kristallexpress',u:'https://www.skiresort.info/ski-resort/kaltenbach-hochzillertalhochfuegen-ski-optimal/webcams'},
- {t:'Achenkirch',s:'Nordufer Achensee',u:'https://en.addicted-sports.com/webcam/achensee/achenkirch/'},
- {t:'Pertisau',s:'Blick über den Achensee',u:'https://www.feratel.com/en/webcams/austria/tyrol/pertisau-karwendel'},
- {t:'Rofan',s:'Bergstation über Maurach',u:'https://www.bergfex.at/rofan/webcams/c9369/'}
+ {t:'Achensee-Webcams',s:'Achenkirch, Maurach, Pertisau – offizielle Seite',u:'https://www.achensee.com/en/weather-webcams/'},
+ {t:'Christlum',s:'Achenkirch, Blick auf den See (feratel)',u:'https://www.feratel.com/en/webcams/austria/tyrol/achenkirch-christlum-5501'},
+ {t:'Rofan',s:'Bergstation über Maurach (feratel)',u:'https://www.feratel.com/en/webcams/austria/tyrol/maurach-rofan-seilbahn-bergstation-5502'},
+ {t:'Alle Hochzillertal-Kameras',s:'Inklusive Livestreams der Bergbahn',u:'https://www.hochzillertal.com/aktuelles/live-cams'}
 ];
 const CHECK=['Skipass oder Online-Ticket','Buchungsbestätigung (Fahrverbote)','Schneeketten, einmal Anlegen üben','Eiskratzer, Handbesen, Frostschutz','Warnweste, Warndreieck, Verbandskasten','Helm, Skibrille, Rückenprotektor','Sonnencreme, Lippenschutz','Ski oder Board gewachst','Europäische Krankenversicherungskarte','Bargeld für Hütten','Ladegerät, Powerbank','Ausweis'];
 
@@ -632,7 +635,7 @@ async function loadAval(){
 
 /* Webcams */
 const own=store.get('cams',[]);
-const GRP={Zillertal:'Zillertal',Anreise:'Unterwegs am Tegernsee',Eigene:'Eigene Kameras'};
+const GRP={Kaltenbach:'Kaltenbach, Tal und Berg',Eigene:'Eigene Kameras'};
 function camList(){return CAMS.concat(own.map(u=>({grp:'Eigene',title:'Eigene Webcam',sub:u,img:u,big:u,page:u,own:true})))}
 function drawCams(){
  let g='';
