@@ -80,6 +80,7 @@ button,input{font:inherit;color:inherit}
 .dates input{font-size:16px;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
 .btn:hover{border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d1117;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 
 /* Abschnitte */
 section{padding:72px 0 0}
@@ -255,6 +256,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
    <label>Anreise <input type="date" id="arr"></label>
    <label>Abreise <input type="date" id="dep"></label>
    <button class="btn" id="reload" type="button">Aktualisieren</button>
+   <button class="btn" id="share" type="button" hidden>Mit Reisedaten teilen</button>
   </div>
  </div>
 </div>
@@ -455,8 +457,21 @@ function icon(kind,size=26,night=false,x=null,y=null){
 
 /* Reisedaten */
 const trip=store.get('trip',{arr:'',dep:''});
+// Reisedaten aus einem geteilten Link übernehmen (?an=JJJJ-MM-TT&ab=JJJJ-MM-TT)
+function toast(t){const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}
+{const q=new URLSearchParams(location.search),ok=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+ if(ok(q.get('an'))){trip.arr=q.get('an');trip.dep=ok(q.get('ab'))&&q.get('ab')>=trip.arr?q.get('ab'):'';store.set('trip',trip);
+  history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>toast('Reisedaten aus dem Link übernommen'),600)}}
 $('arr').value=trip.arr;$('dep').value=trip.dep;
-function onTrip(){trip.arr=$('arr').value;trip.dep=$('dep').value;store.set('trip',trip);drawCount();drawAll()}
+const shareBtn=()=>{$('share').hidden=!trip.arr};shareBtn();
+function onTrip(){trip.arr=$('arr').value;trip.dep=$('dep').value;store.set('trip',trip);shareBtn();drawCount();drawAll()}
+$('share').addEventListener('click',async()=>{
+ const u=location.origin+location.pathname+'?'+new URLSearchParams(trip.dep?{an:trip.arr,ab:trip.dep}:{an:trip.arr});
+ const fmt=d=>{const t=parseDay(d);return`${t.getDate()}.${t.getMonth()+1}.`};
+ const text=`Skiurlaub Kaltenbach ${fmt(trip.arr)}${trip.dep?'–'+fmt(trip.dep):''}: Wetter, Webcams, Anreise`;
+ if(navigator.share){try{await navigator.share({title:'Skiurlaub Kaltenbach',text,url:u})}catch(e){}return}
+ try{await navigator.clipboard.writeText(u);toast('Link kopiert – Notizen und Packliste bleiben bei dir')}catch(e){prompt('Link kopieren:',u)}
+});
 $('arr').addEventListener('change',onTrip);$('dep').addEventListener('change',onTrip);
 const isTrip=d=>!!trip.arr&&d>=trip.arr&&d<=(trip.dep||trip.arr);
 function drawCount(){
@@ -505,7 +520,18 @@ async function loadAll(){
  if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});$('stamp').textContent=`Stand ${hm(Date.now())}`}
  else if(!useCache())$('stamp').textContent='Wetter gerade nicht erreichbar';
  drawAll();
- loadEns();
+ loadEns();loadPast();
+}
+
+/* Neuschnee der letzten 3 Tage (Modellschätzung, Berg) */
+let PAST=store.get('past',null);
+const yesterday=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+async function loadPast(){
+ try{const r=await fetch(url(PLACES[0],{daily:'snowfall_sum',past_days:3,forecast_days:1}));if(!r.ok)throw 0;
+  const dy=(await r.json()).daily,t=todayStr(),v=dy.time.map((d,i)=>[d,dy.snowfall_sum[i]]).filter(([d,x])=>d<t&&x!=null);
+  if(v.length===3){PAST={sum:v.reduce((a,[,x])=>a+x,0),y:v[2][1],last:v[2][0]};store.set('past',PAST)}
+ }catch(e){}
+ drawHero();
 }
 
 /* Ensemble: 51 ECMWF-Läufe, Bandbreite 10.-90. Perzentil */
@@ -556,6 +582,7 @@ function drawHero(){
   st.push(['Neuschnee oben',`${r0(b.daily.snowfall_sum[0]??0)}<em>cm heute</em>`,`morgen ${r0(b.daily.snowfall_sum[1]??0)} cm`]);
   if(c.snow_depth!=null)st.push(['Schneehöhe oben',`${r0(c.snow_depth*100)}<em>cm</em>`,'Schätzung aus dem Modell']);
  }
+ if(PAST&&PAST.last===yesterday())st.push(['Neuschnee letzte 3 Tage',`${r0(PAST.sum)}<em>cm</em>`,`gestern ${r0(PAST.y)} cm · Modellschätzung`]);
  if(AVAL&&AVAL.hz)st.push(['Lawinengefahr',`<i class="lv l${AVAL.hz}">${AVAL.hz}</i>`,AVAL.hzt]);
  $('hstats').innerHTML=st.map(([l,v,e])=>`<div class="stat"><small>${l}</small><b>${v}</b><small>${e}</small></div>`).join('');
  drawSum();
