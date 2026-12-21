@@ -133,6 +133,15 @@ section{padding:72px 0 0}
 .best b{font-family:var(--disp);font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1;display:block;margin:4px 0 6px}
 .best small{color:#b8c3cc;font-size:15px}
 .note{font-size:14px;color:var(--mute);margin-top:12px}
+.chart .ens{fill:#e30613;fill-opacity:.13}.chart .ensn{fill:#0a5fb4;fill-opacity:.13}
+.chart .whis{stroke:var(--blue);stroke-width:2;stroke-linecap:round;opacity:.5}
+.chart .sl{font-size:12px;fill:var(--mute)}
+.chart .nt{fill:var(--ink)}
+.dnote{grid-column:1/-1;display:grid;gap:6px}
+.dnote label{font-size:14px;color:var(--mute)}
+.dnote input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#fff);color:var(--ink);width:100%}
+.ensbox{grid-column:1/-1;font-size:15px;color:var(--mute);border-top:1px dashed var(--line);padding-top:12px}
+.ensbox b{color:var(--ink)}
 
 /* Webcams */
 .cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
@@ -272,7 +281,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
   <div class="chart" id="chart"></div>
   <div class="daycard" id="daycard"></div>
  </div>
- <p class="note">Rote Linie Höchst-, blaue Linie Tiefsttemperatur, Balken Neuschnee in cm. Daten: Open-Meteo, Mix aus ECMWF, ICON, GFS u. a., höhenkorrigiert. Zum Gegenchecken: <a href="https://www.geosphere.at">GeoSphere Austria</a>.</p>
+ <p class="note">Rote Linie Höchst-, blaue Linie Tiefsttemperatur, Balken Neuschnee in cm. Die blassen Flächen und Striche zeigen die Bandbreite aus 51 Läufen des ECMWF-Ensembles (die mittleren 80 %): je breiter, desto unsicherer. Das Ensemble rechnet gröber (25 km), seine Werte passen deshalb nicht exakt zur Hauptprognose. Unter den Balken: ungefähre Schneefallgrenze an Tagen mit Niederschlag (Nullgradgrenze minus 300 m, Faustregel). Schwarzer Punkt: Tag mit Notiz. Daten: Open-Meteo, Mix aus ECMWF, ICON, GFS u. a., höhenkorrigiert. Zum Gegenchecken: <a href="https://www.geosphere.at">GeoSphere Austria</a>.</p>
 </section>
 
 <section id="webcams">
@@ -340,6 +349,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="links">
   <a class="lnk" href="https://lawinen.report"><b>Lawinenlagebericht</b><span>Vollständiger Bericht mit Karte</span></a>
   <a class="lnk" href="https://www.hochzillertal.com"><b>Hochzillertal</b><span>Lifte, Pisten, Schneebericht, Tickets</span></a>
+  <a class="lnk" href="https://www.hochzillertal.com/skiregion/pistenpanorama"><b>Pistenpanorama</b><span>Hochzillertal und Hochfügen, offizieller Pistenplan</span></a>
   <a class="lnk" href="https://www.zillertal.at"><b>Zillertal</b><span>Superskipass, Skibus-Fahrpläne</span></a>
   <a class="lnk" href="https://www.zillertalbahn.at"><b>Zillertalbahn</b><span>Jenbach – Kaltenbach – Mayrhofen</span></a>
   <a class="lnk" href="https://www.vvt.at"><b>VVT Tirol</b><span>Fahrplanauskunft Bus und Bahn</span></a>
@@ -456,6 +466,7 @@ function drawCount(){
 }
 
 /* Wetterdaten */
+const NOTES=store.get('notes',{});
 const DATA={};let sel=store.get('tab2','berg'),pick=0,picked=false,AVAL=null;
 if(!PLACES.some(p=>p.id===sel))sel='berg';
 const FULL={current:'temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,snow_depth,is_day',
@@ -468,13 +479,61 @@ async function load(p){
  for(const q of[FULL,BASIC]){try{const r=await fetch(url(p,q));if(r.ok)return await r.json()}catch(e){}}
  throw new Error('offline');
 }
+/* Offline: letzte Daten im Handy merken, alte Tage abschneiden */
+const hm=ts=>{const t=new Date(ts);return`${pad(t.getHours())}:${pad(t.getMinutes())} Uhr`};
+const dstamp=ts=>{const t=new Date(ts);return(new Date(ts).toDateString()===new Date().toDateString()?'':`${t.getDate()}.${t.getMonth()+1}., `)+hm(ts)};
+function trimDays(d){
+ if(!d)return d;const today=todayStr();
+ for(const k of['daily','hourly']){
+  const o=d[k];if(!o||!o.time)continue;
+  const i=o.time.findIndex(t=>t.slice(0,10)>=today);if(i<=0)continue;
+  for(const f in o)if(Array.isArray(o[f]))o[f]=o[f].slice(i);
+ }
+ return d;
+}
+let FROM_CACHE=false;
+function useCache(){
+ const c=store.get('wx',null);if(!c||!c.data)return false;
+ for(const id in c.data)if(!DATA[id])DATA[id]=trimDays(c.data[id]);
+ const ce=store.get('ens',null);if(ce&&ce.data)for(const id in ce.data)if(!ENS[id])ENS[id]=ce.data[id];
+ FROM_CACHE=true;$('stamp').textContent=`Offline · gespeicherter Stand ${dstamp(c.t)}`;return true;
+}
 async function loadAll(){
  const res=await Promise.allSettled(PLACES.map(load));
  res.forEach((r,i)=>{if(r.status==='fulfilled')DATA[PLACES[i].id]=r.value});
- const t=new Date(),ok=res.some(r=>r.status==='fulfilled');
- $('stamp').textContent=ok?`Stand ${pad(t.getHours())}:${pad(t.getMinutes())} Uhr`:'Wetter gerade nicht erreichbar';
+ const ok=res.some(r=>r.status==='fulfilled');
+ if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});$('stamp').textContent=`Stand ${hm(Date.now())}`}
+ else if(!useCache())$('stamp').textContent='Wetter gerade nicht erreichbar';
  drawAll();
+ loadEns();
 }
+
+/* Ensemble: 51 ECMWF-Läufe, Bandbreite 10.-90. Perzentil */
+const ENS={};
+const EVARS=['temperature_2m_max','temperature_2m_min','snowfall_sum'];
+const eurl=p=>'https://ensemble-api.open-meteo.com/v1/ensemble?'+new URLSearchParams({latitude:p.lat,longitude:p.lon,elevation:p.ele,timezone:'Europe/Vienna',forecast_days:15,models:'ecmwf_ifs025_ensemble',daily:EVARS.join(',')});
+const qtl=(a,q)=>{const i=(a.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)};
+function ensStats(js){
+ const dy=js&&js.daily;if(!dy||!dy.time)return null;
+ const out={time:dy.time};
+ for(const v of EVARS){
+  const keys=Object.keys(dy).filter(k=>k===v||k.startsWith(v+'_member'));
+  if(keys.length<10)return null;
+  out[v]=dy.time.map((_,i)=>{const a=keys.map(k=>dy[k][i]).filter(x=>x!=null).sort((x,y)=>x-y);if(a.length<10)return null;
+   return{p10:qtl(a,.1),p50:qtl(a,.5),p90:qtl(a,.9),n:a.length,ge5:v==='snowfall_sum'?a.filter(x=>x>=5).length/a.length:null}});
+ }
+ return out;
+}
+async function loadEns(){
+ const res=await Promise.allSettled(PLACES.map(async p=>{const r=await fetch(eurl(p));if(!r.ok)throw 0;return ensStats(await r.json())}));
+ let ok=false;
+ res.forEach((r,i)=>{if(r.status==='fulfilled'&&r.value){ENS[PLACES[i].id]=r.value;ok=true}});
+ if(ok)store.set('ens',{t:Date.now(),data:ENS});
+ drawChart();drawDay();
+}
+const ensAt=(id,day)=>{const e=ENS[id];if(!e)return null;const i=e.time.indexOf(day);if(i<0)return null;const o={};for(const v of EVARS)o[v]=e[v][i];return o};
+addEventListener('online',()=>{if(FROM_CACHE)loadAll()});
+addEventListener('offline',()=>{$('stamp').textContent='Offline · '+$('stamp').textContent.replace(/^Offline · /,'')});
 function frzByDay(d){
  const h=d.hourly;if(!h||!h.freezing_level_height)return{};
  const out={};h.time.forEach((t,i)=>{const hr=+t.slice(11,13);if(hr<9||hr>16)return;const v=h.freezing_level_height[i];if(v==null)return;const k=t.slice(0,10);out[k]=Math.max(out[k]??-1e9,v)});
@@ -535,7 +594,17 @@ function drawSum(){
  if(gmax!=null)parts.push(`Böen bis ${r0(gmax)} km/h`);
  if(sn>=1)parts.push(`${r0(sn)} cm Neuschnee bis 16 Uhr`);
  const lead=late?'Morgen am Berg':'Heute am Berg';
- el.innerHTML=`<b>${lead}:</b> ${esc(s1.charAt(0).toUpperCase()+s1.slice(1))}.`+(parts.length?` ${esc(parts.join(', '))}.`:'')+(gmax!=null&&gmax>=60?' <span class="warn">Sturm: Sessel- und Gondelbahnen können stehen.</span>':'');
+ // Hochnebel: unten Nebel/bedeckt, oben sonnig (8-12 Uhr)
+ let inv='';const tv=DATA.tal&&DATA.tal.hourly;
+ if(tv&&tv.weather_code){
+  const ti={};tv.time.forEach((x,i)=>{if(x.slice(0,10)===ds)ti[+x.slice(11,13)]=i});
+  let n=0,warm=0;
+  for(const x of[8,9,10,11,12]){if(ti[x]==null||idx[x]==null)continue;const a=SUMCAT(tv.weather_code[ti[x]]),b=SUMCAT(h.weather_code[idx[x]]);
+   if((a==='fog'||a==='cloud')&&(b==='sun'||b==='part')){n++;if(h.temperature_2m[idx[x]]>tv.temperature_2m[ti[x]])warm++}}
+  if(n>=2)inv=` <b>Im Tal vermutlich Hochnebel, oben Sonne${warm>=2?', am Berg sogar wärmer als unten':''} – rauffahren lohnt sich.</b>`;
+ }
+ const note=NOTES[ds]?` Eure Notiz: ${esc(NOTES[ds])}.`:'';
+ el.innerHTML=`<b>${lead}:</b> ${esc(s1.charAt(0).toUpperCase()+s1.slice(1))}.`+(parts.length?` ${esc(parts.join(', '))}.`:'')+inv+(gmax!=null&&gmax>=60?' <span class="warn">Sturm: Sessel- und Gondelbahnen können stehen.</span>':'')+note;
 }
 function heroImg(){const im=$('heroimg');im.onerror=()=>{im.style.visibility='hidden'};im.onload=()=>{im.style.visibility=''};im.src=bust(HERO.big)}
 $('heroimg').addEventListener('click',()=>openLb(HERO.big,'Kaltenbach'));
@@ -584,18 +653,25 @@ function drawBest(){
 function drawChart(){
  const d=DATA[sel],el=$('chart');
  if(!d){el.innerHTML='<p class="m" style="padding:20px">Keine Daten für diesen Ort.</p>';return}
- const dy=d.daily,n=dy.time.length,W=Math.max(el.clientWidth||600,n*60),H=330,cw=W/n;
+ const dy=d.daily,n=dy.time.length,W=Math.max(el.clientWidth||600,n*60),H=346,cw=W/n;
  const tn=dy.temperature_2m_min,tx=dy.temperature_2m_max,sn=dy.snowfall_sum.map(v=>v??0);
- const lo=Math.min(...tn.filter(v=>v!=null))-2,hi=Math.max(...tx.filter(v=>v!=null))+2;
+ const lo0=Math.min(...tn.filter(v=>v!=null))-2,hi0=Math.max(...tx.filter(v=>v!=null))+2;
+ const ens=dy.time.map(t=>ensAt(sel,t));
+ const eT=ens.flatMap(e=>e?[e.temperature_2m_max&&e.temperature_2m_max.p90,e.temperature_2m_min&&e.temperature_2m_min.p10]:[]).filter(v=>v!=null);
+ const lo=Math.min(lo0,...eT)-1,hi=Math.max(hi0,...eT)+1;
  const T0=102,T1=214,ty=v=>T1-(v-lo)/(hi-lo||1)*(T1-T0);
- const S1=300,SH=50,smax=Math.max(15,...sn),sy=v=>v/smax*SH,cx=i=>i*cw+cw/2;
+ const eS=ens.map(e=>e&&e.snowfall_sum?e.snowfall_sum.p90:0);
+ const S1=300,SH=50,smax=Math.max(15,...sn,...eS),sy=v=>v/smax*SH,cx=i=>i*cw+cw/2;
+ const fz=frzByDay(d);
  let s='';
  for(let i=0;i<n;i++){
   if(isTrip(dy.time[i]))s+=`<rect class="trip" x="${i*cw}" y="0" width="${cw}" height="${H}"/>`;
   if(i===pick)s+=`<rect class="pick" x="${i*cw+2}" y="2" width="${cw-4}" height="${H-4}" rx="10"/>`;
  }
- if(n>7){const x=7*cw;s+=`<line class="grid" x1="${x}" y1="0" x2="${x}" y2="${H}" stroke-dasharray="3 4"/><text class="lab" x="${x+8}" y="${H-6}">ab hier Trend</text>`}
+ if(n>7){const x=7*cw;s+=`<line class="grid" x1="${x}" y1="0" x2="${x}" y2="${H}" stroke-dasharray="3 4"/><text class="lab" x="${x+8}" y="${H-2}">ab hier Trend</text>`}
  if(lo<0&&hi>0)s+=`<line class="grid" x1="0" x2="${W}" y1="${ty(0)}" y2="${ty(0)}" stroke-dasharray="2 4"/><text class="lab" x="4" y="${ty(0)-4}">0°</text>`;
+ const band=(key,lo_,hi_,cls)=>{const pts=[],bot=[];ens.forEach((e,i)=>{const v=e&&e[key];if(v){pts.push(cx(i)+','+ty(v[hi_]).toFixed(1));bot.unshift(cx(i)+','+ty(v[lo_]).toFixed(1))}});return pts.length>1?`<polygon class="${cls}" points="${pts.concat(bot).join(' ')}"/>`:''};
+ s+=band('temperature_2m_max','p10','p90','ens')+band('temperature_2m_min','p10','p90','ensn');
  const line=(arr,col)=>`<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${arr.map((v,i)=>v==null?'':cx(i)+','+ty(v).toFixed(1)).join(' ')}"/>`;
  s+=line(tx,'#e30613')+line(tn,'#0a5fb4');
  for(let i=0;i<n;i++){
@@ -604,6 +680,11 @@ function drawChart(){
   s+=icon(k,30,false,(cx(i)-15).toFixed(1),52);
   if(tx[i]!=null)s+=`<circle cx="${cx(i)}" cy="${ty(tx[i])}" r="4.5" fill="#e30613"/><text class="tv" x="${cx(i)}" y="${ty(tx[i])-11}" text-anchor="middle">${r0(tx[i])}°</text>`;
   if(tn[i]!=null)s+=`<circle cx="${cx(i)}" cy="${ty(tn[i])}" r="4.5" fill="#0a5fb4"/><text class="tn" x="${cx(i)}" y="${ty(tn[i])+21}" text-anchor="middle">${r0(tn[i])}°</text>`;
+  const es=ens[i]&&ens[i].snowfall_sum;
+  if(es&&es.p90>=1)s+=`<line class="whis" x1="${cx(i)+cw*.36}" x2="${cx(i)+cw*.36}" y1="${S1-sy(es.p10)}" y2="${S1-sy(es.p90)}"/>`;
+  const fzv=fz[dy.time[i]];
+  if(fzv!=null&&(dy.precipitation_sum[i]??0)>=1)s+=`<text class="sl" x="${cx(i)}" y="${S1+20}" text-anchor="middle">${Math.max(0,Math.round((fzv-300)/100)*100).toLocaleString('de-AT')}</text>`;
+  if(NOTES[dy.time[i]])s+=`<circle class="nt" cx="${cx(i)+cw/2-11}" cy="14" r="4.5"/>`;
   if(sn[i]>=0.5)s+=`<rect class="bar" x="${cx(i)-cw*.28}" y="${S1-bh}" width="${cw*.56}" height="${bh}" rx="3"/><text class="sv" x="${cx(i)}" y="${S1-bh-6}" text-anchor="middle">${r0(sn[i])}</text>`;
   s+='</g>';
  }
@@ -622,6 +703,7 @@ function roadLevel(d,i){
 }
 function drawDay(){
  const d=DATA[sel],el=$('daycard');if(!d){el.innerHTML='';return}
+ if(document.activeElement&&document.activeElement.id==='dnote')return;
  const dy=d.daily,i=Math.min(pick,dy.time.length-1),t=dy.time[i],dt=parseDay(t),[k,txt]=wx(dy.weather_code[i]),fz=frzByDay(d)[t];
  const kv=[['Tiefst / Höchst',`${r0(dy.temperature_2m_min[i])}° / ${r0(dy.temperature_2m_max[i])}°`],['Neuschnee',`${r1(dy.snowfall_sum[i])}<span>cm</span>`],['Niederschlag',`${r1(dy.precipitation_sum[i])}<span>mm</span>`]];
  if(dy.precipitation_probability_max&&dy.precipitation_probability_max[i]!=null)kv.push(['Wahrscheinlichkeit',`${dy.precipitation_probability_max[i]}<span>%</span>`]);
@@ -632,8 +714,15 @@ function drawDay(){
  const p=PLACES.find(x=>x.id===sel);
  let extra='';
  if(sel==='pass'){const[l,s]=roadLevel(d,i);extra=`<div class="amp" style="border:0;padding:14px 0 0"><span class="light ${l}"></span><div><b>Straße</b><small>${s}</small></div></div>`}
- el.innerHTML=`<div><span class="kicker" style="margin-bottom:6px">${esc(p.note)}${isTrip(t)?' · Urlaubstag':''}${i===bestIdx&&sel==='berg'?' · bester Skitag':''}${i>=7?' · Trend':''}</span><h3>${i===0?'Heute':i===1?'Morgen':WDL[dt.getDay()]}, ${dt.getDate()}.${dt.getMonth()+1}.</h3><div class="wx">${icon(k,36)}${esc(txt)}</div>${extra}</div><div class="kv">${kv.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>`;
+ const e=ensAt(sel,t);let eb='';
+ if(e&&e.snowfall_sum&&e.temperature_2m_max){const es=e.snowfall_sum;
+  eb=`<div class="ensbox"><b>Bandbreite aus ${es.n} ECMWF-Läufen:</b> Neuschnee ${r0(es.p10)} bis ${r0(es.p90)} cm, Höchstwert ${r0(e.temperature_2m_max.p10)} bis ${r0(e.temperature_2m_max.p90)}°. In ${Math.round(es.ge5*100)} % der Läufe fallen mindestens 5 cm.</div>`}
+ if(fz!=null&&(dy.precipitation_sum[i]??0)>=1)kv.push(['Schneefallgrenze ca.',`${m100(Math.max(0,fz-300))}<span>m</span>`]);
+ const nb=`<div class="dnote"><label for="dnote">Eure Notiz für diesen Tag (bleibt nur auf diesem Gerät)</label><input id="dnote" data-day="${t}" maxlength="120" placeholder="z. B. Hochfügen, Hütte reserviert" value="${esc(NOTES[t]||'')}"></div>`;
+ el.innerHTML=`<div><span class="kicker" style="margin-bottom:6px">${esc(p.note)}${isTrip(t)?' · Urlaubstag':''}${i===bestIdx&&sel==='berg'?' · bester Skitag':''}${i>=7?' · Trend':''}</span><h3>${i===0?'Heute':i===1?'Morgen':WDL[dt.getDay()]}, ${dt.getDate()}.${dt.getMonth()+1}.</h3><div class="wx">${icon(k,36)}${esc(txt)}</div>${extra}</div><div class="kv">${kv.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>${eb}${nb}`;
 }
+$('daycard').addEventListener('input',e=>{const f=e.target;if(f.id!=='dnote')return;const v=f.value.trim();if(v)NOTES[f.dataset.day]=v;else delete NOTES[f.dataset.day];store.set('notes',NOTES)});
+$('daycard').addEventListener('change',e=>{if(e.target.id==='dnote'){drawChart();drawSum()}});
 function drawRoad(){
  const d=DATA.pass,el=$('road');
  if(!d){el.innerHTML='<p class="m">Keine Daten.</p>';return}
@@ -678,7 +767,12 @@ async function loadAval(){
     ${b.avalancheActivity&&b.avalancheActivity.highlights?`<p>${esc(b.avalancheActivity.highlights)}</p>`:''}
     ${max>=3?'<p style="margin-top:10px"><b>Abseits der Piste nur mit Erfahrung und Ausrüstung.</b> Auf geöffneten Pisten seid ihr geschützt.</p>':''}</div>`;
   }).join('');
- }catch(e){el.innerHTML='<p class="err">Lawinenbericht gerade nicht abrufbar. Bitte direkt auf lawinen.report nachsehen.</p>'}
+  store.set('aval',{t:Date.now(),html:el.innerHTML,a:AVAL});
+ }catch(e){
+  const c=store.get('aval',null);
+  if(c&&c.html){AVAL=c.a;el.innerHTML=`<p class="err" style="grid-column:1/-1">Offline: gespeicherter Bericht von ${dstamp(c.t)}. Gültigkeit unten beachten.</p>`+c.html}
+  else el.innerHTML='<p class="err">Lawinenbericht gerade nicht abrufbar. Bitte direkt auf lawinen.report nachsehen.</p>';
+ }
  drawHero();
 }
 
@@ -719,7 +813,8 @@ $('check').innerHTML=CHECK.map((t,i)=>`<li><label><input type="checkbox" data-k=
 $('check').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;store.set('check',ticks)});
 
 $('reload').addEventListener('click',()=>{loadAll();refreshCams();loadAval()});
-drawCount();drawCams();drawAll();loadAll();loadAval();
+drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;drawAll();loadAll();loadAval();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);
 }
 </script>
