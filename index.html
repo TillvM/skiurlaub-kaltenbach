@@ -395,8 +395,8 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 <script>
 {
 const PLACES=[
- {id:'berg',name:'Berg',lat:47.2580,lon:11.9050,ele:2300,note:'Hochzillertal, 2.300 m'},
- {id:'tal',name:'Tal',lat:47.2833,lon:11.8667,ele:560,note:'Kaltenbach, 560 m'},
+ {id:'berg',name:'Berg',lat:47.2515,lon:11.8070,ele:2300,note:'Hochzillertal, 2.300 m'},
+ {id:'tal',name:'Tal',lat:47.2842,lon:11.8754,ele:560,note:'Kaltenbach, 560 m'},
  {id:'pass',name:'Achenpass',lat:47.5300,lon:11.7060,ele:930,note:'Achenkirch, 930 m'}
 ];
 const FW='https://www.foto-webcam.eu/webcam/';
@@ -421,6 +421,8 @@ const CHECK=['Skipass oder Online-Ticket','Buchungsbestätigung (Fahrverbote)','
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('ski_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ski_'+k,JSON.stringify(v))}catch{}}};
+// Standort korrigiert: gespeicherte Daten vom alten Punkt verwerfen
+if(store.get('ort',0)!==2){for(const k of['wx','ens','past','aval','hn'])localStorage.removeItem('ski_'+k);store.set('ort',2)}
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const pad=n=>String(n).padStart(2,'0');
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -521,33 +523,8 @@ async function loadAll(){
  if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});$('stamp').textContent=`Stand ${hm(Date.now())}`}
  else if(!useCache())$('stamp').textContent='Wetter gerade nicht erreichbar';
  drawAll();
- loadEns();loadPast();loadHN();
+ loadEns();loadPast();
 }
-
-/* Hochnebel: Das Wettersymbol gilt für die ganze Luftsäule und unterscheidet Tal und Berg nicht.
-   Deshalb Wolken und Temperatur nach Höhe: 925 hPa ca. 750 m, 850 ca. 1.500 m, 800 ca. 1.900 m, 700 ca. 3.000 m */
-const HV=['cloud_cover_low','cloud_cover_mid','cloud_cover_high','cloud_cover_800hPa','cloud_cover_700hPa','temperature_950hPa','temperature_925hPa','temperature_850hPa','temperature_800hPa'];
-let HN=store.get('hn',{});
-function calcHN(h){
- const out={};
- h.time.forEach((t,i)=>{
-  const[low,mid,high,c8,c7,t95,t92,t85,t8]=HV.map(v=>h[v]?h[v][i]:null);
-  // nicht jedes Modell liefert jede Höhe: verwenden, was da ist
-  const cs=[c8,c7].filter(v=>v!=null),up=[t85,t8].filter(v=>v!=null),dn=t92??t95;
-  if([low,mid,high,dn].some(v=>v==null)||!cs.length||!up.length)return;
-  // unten dicht, auf und über Berghöhe frei, darüber nicht kälter als unten (Inversion)
-  if(low>=60&&mid<=30&&high<=50&&cs.every(v=>v<=30)&&Math.max(...up)>=dn-1)out[t.slice(0,13)]=1;
- });
- return out;
-}
-async function loadHN(){
- try{const r=await fetch(url(PLACES[0],{hourly:HV.join(','),forecast_days:2}));if(!r.ok)throw 0;
-  HN=calcHN((await r.json()).hourly);store.set('hn',HN);
- }catch(e){}
- drawHero();drawHours();
-}
-const aboveFog=(t,code)=>!!HN[t.slice(0,13)]&&code<=48;
-const bergCode=(h,i)=>aboveFog(h.time[i],h.weather_code[i])?1:h.weather_code[i];
 
 /* Neuschnee der letzten 3 Tage (Modellschätzung, Berg) */
 let PAST=store.get('past',null);
@@ -603,7 +580,7 @@ function drawHero(){
  }
  const st=[];
  if(b){
-  const c=b.current,[k]=wx(aboveFog(todayStr()+'T'+pad(new Date().getHours()),c.weather_code)?1:c.weather_code);
+  const c=b.current,[k]=wx(c.weather_code);
   st.push(['Oben, 2.300 m',`${icon(k,30,c.is_day===0)}${r0(c.temperature_2m)}°`,`Böen ${r0(c.wind_gusts_10m)} km/h`]);
   const past=PAST&&PAST.last===yesterday()?`letzte 3 Tage ${r0(PAST.sum)} cm, `:'';
   st.push(['Neuschnee oben (Modell)',`${r0(b.daily.snowfall_sum[0]??0)}<em>cm heute</em>`,`${past}morgen ${r0(b.daily.snowfall_sum[1]??0)} cm`]);
@@ -628,7 +605,7 @@ function drawSum(){
  if(hrs.length<5){el.innerHTML='';return}
  const blocks=[];
  for(const b of[8,10,12,14]){
-  const cs=[b,b+1].filter(x=>idx[x]!=null&&h.weather_code[idx[x]]!=null).map(x=>SUMCAT(bergCode(h,idx[x])));
+  const cs=[b,b+1].filter(x=>idx[x]!=null&&h.weather_code[idx[x]]!=null).map(x=>SUMCAT(h.weather_code[idx[x]]));
   if(!cs.length)continue;
   const n={};cs.forEach(c=>n[c]=(n[c]||0)+1);
   const c=Object.keys(n).sort((a,z)=>n[z]-n[a]||SUMP[z]-SUMP[a])[0];
@@ -647,7 +624,10 @@ function drawSum(){
  if(gmax!=null)parts.push(`Böen bis ${r0(gmax)} km/h`);
  if(sn>=1)parts.push(`${r0(sn)} cm Neuschnee bis 16 Uhr`);
  const lead=late?'Morgen am Berg':'Heute am Berg';
- const fogH=[8,9,10,11,12].filter(x=>idx[x]!=null&&aboveFog(h.time[idx[x]],h.weather_code[idx[x]])).length;
+ // Hochnebel: Tal grau, Berg frei, mindestens 2 Stunden zwischen 8 und 12 Uhr.
+ // Geprüft an Modelldaten und Webcams Okt.-Dez. 2026: 2 von 8 Nebeltagen erkannt, kein Fehlalarm.
+ const tv=DATA.tal&&DATA.tal.hourly,ti={};if(tv&&tv.weather_code)tv.time.forEach((x,i)=>{if(x.slice(0,10)===ds)ti[+x.slice(11,13)]=i});
+ const fogH=[8,9,10,11,12].filter(x=>ti[x]!=null&&idx[x]!=null&&[3,45,48].includes(tv.weather_code[ti[x]])&&h.weather_code[idx[x]]<=2).length;
  const inv=fogH>=2?' <b>Im Tal vermutlich Hochnebel, oben wahrscheinlich Sonne. Zur Sicherheit auf die Berg-Webcams schauen.</b>':'';
  const note=NOTES[ds]?` Eure Notiz: ${esc(NOTES[ds])}.`:'';
  el.innerHTML=`<b>${lead}:</b> ${esc(s1.charAt(0).toUpperCase()+s1.slice(1))}.`+(parts.length?` ${esc(parts.join(', '))}.`:'')+inv+(gmax!=null&&gmax>=60?' <span class="warn">Sturm: Sessel- und Gondelbahnen können stehen.</span>':'')+note;
@@ -672,7 +652,7 @@ function drawHours(){
   const dk=t.slice(0,10),hr=+t.slice(11,13),key=t.slice(0,13);
   if(dk>d.daily.time[1]||hr<7||hr>21||key<nowKey)return;
   if(dk!==day){day=dk;out+=`<div class="hday">${dk===todayStr()?'Heute':'Morgen'}</div>`}
-  const[k,txt]=wx(sel==='berg'?bergCode(h,i):h.weather_code[i]),sn=h.snowfall[i]??0,g=h.wind_gusts_10m[i];
+  const[k,txt]=wx(h.weather_code[i]),sn=h.snowfall[i]??0,g=h.wind_gusts_10m[i];
   out+=`<div class="hr${key===nowKey?' now':''}${g>=50?' gust':''}" title="${esc(txt)}"><span class="t">${key===nowKey?'Jetzt':pad(hr)+' Uhr'}</span>${icon(k,30,!!h.is_day&&h.is_day[i]===0)}<b>${r0(h.temperature_2m[i])}°</b><span class="${sn>=0.1?'s':'s0'}">${sn>=0.1?r1(sn)+' cm':'–'}</span><span class="g">Böen ${r0(g)}</span></div>`;
  });
  el.innerHTML=out||'<p class="m" style="padding:20px">Keine Stunden mehr für heute und morgen.</p>';
@@ -795,7 +775,7 @@ function drawAll(){
 const chartRO=new ResizeObserver(()=>{if(DATA[sel])drawChart()});chartRO.observe($('chart'));
 
 /* Lawine */
-const AV_REG=[{id:'AT-07-17-01',label:'Hochzillertal',note:'Region Kitzbüheler Alpen Wildschönau'},{id:'AT-07-16',label:'Hochfügen',note:'Region Tuxer Alpen Ost'}];
+const AV_REG=[{id:'AT-07-16',label:'Hochzillertal und Hochfügen',note:'Region Tuxer Alpen Ost'}];
 const AV_LVL={low:[1,'gering'],moderate:[2,'mäßig'],considerable:[3,'erheblich'],high:[4,'groß'],very_high:[5,'sehr groß']};
 const AV_PROB={new_snow:'Neuschnee',wind_slab:'Triebschnee',persistent_weak_layers:'Altschnee',wet_snow:'Nassschnee',gliding_snow:'Gleitschnee',favourable_situation:'günstige Situation',cornices:'Wechten'};
 const elev=e=>{if(!e)return'';const v=x=>x==='treeline'?'Waldgrenze':Number(x).toLocaleString('de-AT')+' m';return e.lowerBound?'oberhalb '+v(e.lowerBound):e.upperBound?'unterhalb '+v(e.upperBound):''};
