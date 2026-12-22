@@ -191,6 +191,11 @@ section{padding:72px 0 0}
 .light{flex:none;width:30px;height:30px;border-radius:50%;margin-top:2px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}
 .light.g{background:#2f9e55}.light.y{background:#f0a500}.light.r{background:var(--red)}.light.n{background:#aab6c2}
 .amp b{font-weight:600}
+.rd{flex:1;min-width:0}
+.rpts{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:5px;font-size:14px}
+.rpts li{display:grid;grid-template-columns:12px minmax(88px,auto) 1fr;gap:8px;align-items:center}
+.rpts .light{width:12px;height:12px;margin:0;box-shadow:none}
+.rpts span{color:var(--mute);text-align:right}
 .amp small{color:var(--mute);font-size:14px;display:block}
 .rules{display:grid;gap:14px;margin:0}
 .rules dt{font-weight:700}
@@ -319,7 +324,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="grid3">
   <div class="box">
    <h3>Straßenampel</h3>
-   <p class="m" style="font-size:14px;margin-bottom:6px">Aus der Prognose für die Passhöhe, 941 m. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost unter −2 °C.</p>
+   <p class="m" style="font-size:14px;margin-bottom:6px">Prognose für Achenpass, Achenkirch und Kanzelkehre, die schlechteste Stelle zählt. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost ab −2 °C. Räumung und Sperren kennt die Ampel nicht. cm = Neuschnee.</p>
    <div id="road"></div>
   </div>
   <div class="box">
@@ -398,6 +403,12 @@ const PLACES=[
  {id:'berg',name:'Berg',lat:47.2515,lon:11.8070,ele:2300,note:'Hochzillertal, 2.300 m'},
  {id:'tal',name:'Tal',lat:47.2842,lon:11.8754,ele:560,note:'Kaltenbach, 560 m'},
  {id:'pass',name:'Achenpass',lat:47.6033,lon:11.6356,ele:941,note:'Achenpass, 941 m'}
+];
+// Straßenampel: drei Stellen der Strecke, die schlechteste zählt
+const ROADPTS=[
+ {id:'pass',name:'Achenpass'},
+ {id:'kirch',name:'Achenkirch',lat:47.5300,lon:11.7060,ele:915},
+ {id:'kehre',name:'Kanzelkehre',lat:47.4125,lon:11.7610,ele:940}
 ];
 const FW='https://www.foto-webcam.eu/webcam/';
 const fw=(id,o)=>({...o,img:FW+id+'/current/720.jpg',big:FW+id+'/current/1200.jpg',page:FW+id+'/'});
@@ -517,7 +528,9 @@ function useCache(){
  FROM_CACHE=true;$('stamp').textContent=`Offline · gespeicherter Stand ${dstamp(c.t)}`;return true;
 }
 async function loadAll(){
+ const extra=Promise.allSettled(ROADPTS.filter(p=>p.lat).map(async p=>{const r=await fetch(url(p,{daily:BASIC.daily}));if(!r.ok)throw 0;DATA[p.id]=await r.json()}));
  const res=await Promise.allSettled(PLACES.map(load));
+ await extra;
  res.forEach((r,i)=>{if(r.status==='fulfilled')DATA[PLACES[i].id]=r.value});
  const ok=res.some(r=>r.status==='fulfilled');
  if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});$('stamp').textContent=`Stand ${hm(Date.now())}`}
@@ -731,6 +744,19 @@ function roadLevel(d,i){
  if(tmin<=-2)return['y','Frost, stellenweise Glätte möglich'];
  return['g','Voraussichtlich normale Winterbedingungen'];
 }
+// Alle drei Stellen für einen Tag bewerten; fehlende Daten werden nie als grün gezeigt
+function roadDay(day){
+ const rank={r:3,y:2,g:1};
+ const pts=ROADPTS.map(p=>{const d=DATA[p.id],i=d?d.daily.time.indexOf(day):-1;
+  if(i<0||d.daily.temperature_2m_min[i]==null||d.daily.snowfall_sum[i]==null)return{name:p.name,l:'n'};
+  const[l,s]=roadLevel(d,i);return{name:p.name,l,s,sn:d.daily.snowfall_sum[i],lo:d.daily.temperature_2m_min[i],hi:d.daily.temperature_2m_max[i]}});
+ const ok=pts.filter(p=>p.l!=='n');
+ if(!ok.length)return{l:'n',s:'Keine Prognose verfügbar',pts};
+ const w=ok.reduce((a,p)=>rank[p.l]>rank[a.l]||(p.l===a.l&&(p.sn>a.sn||(p.sn===a.sn&&p.lo<a.lo)))?p:a);
+ if(w.l==='g')return ok.length<pts.length?{l:'n',s:'Unvollständig, nicht alle Stellen haben Daten',pts}:{l:'g',s:w.s,pts};
+ return{l:w.l,s:`${w.name}: ${w.s}`,pts};
+}
+const roadPts=r=>`<ul class="rpts">${r.pts.map(p=>`<li><i class="light ${p.l}"></i><b>${p.name}</b><span>${p.l==='n'?'keine Daten':`${r0(p.lo)}° bis ${r0(p.hi)}°, ${r1(p.sn)} cm`}</span></li>`).join('')}</ul>`;
 function drawDay(){
  const d=DATA[sel],el=$('daycard');if(!d){el.innerHTML='';return}
  if(document.activeElement&&document.activeElement.id==='dnote')return;
@@ -743,7 +769,7 @@ function drawDay(){
  if(dy.sunrise)kv.push(['Hell',`${dy.sunrise[i].slice(11)}–${dy.sunset[i].slice(11)}`]);
  const p=PLACES.find(x=>x.id===sel);
  let extra='';
- if(sel==='pass'){const[l,s]=roadLevel(d,i);extra=`<div class="amp" style="border:0;padding:14px 0 0"><span class="light ${l}"></span><div><b>Straße</b><small>${s}</small></div></div>`}
+ if(sel==='pass'){const r=roadDay(t);extra=`<div class="amp" style="border:0;padding:14px 0 0"><span class="light ${r.l}"></span><div><b>Straße, ganze Strecke</b><small>${r.s}</small></div></div>`}
  const e=ensAt(sel,t);let eb='';
  if(e&&e.snowfall_sum&&e.temperature_2m_max){const es=e.snowfall_sum;
   eb=`<div class="ensbox"><b>Bandbreite aus ${es.n} ECMWF-Läufen:</b> Neuschnee ${r0(es.p10)} bis ${r0(es.p90)} cm, Höchstwert ${r0(e.temperature_2m_max.p10)} bis ${r0(e.temperature_2m_max.p90)}°. In ${Math.round(es.ge5*100)} % der Läufe fallen mindestens 5 cm.</div>`}
@@ -763,8 +789,8 @@ function drawRoad(){
  el.innerHTML=days.map(([lab,day])=>{
   const i=t0.indexOf(day),dt=parseDay(day),ds=`${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.`;
   if(i<0)return`<div class="amp"><span class="light n"></span><div><b>${lab}, ${ds}</b><small>${day<t0[0]?'liegt in der Vergangenheit':'noch mehr als 16 Tage entfernt, Prognose folgt'}</small></div></div>`;
-  const[l,s]=roadLevel(d,i);
-  return`<div class="amp"><span class="light ${l}"></span><div><b>${lab}, ${ds}</b>${i>=7?' <span class="m">(Trend)</span>':''}<br>${s}<small>${r0(d.daily.temperature_2m_min[i])}° bis ${r0(d.daily.temperature_2m_max[i])}°, ${r1(d.daily.snowfall_sum[i])} cm Neuschnee${dt.getDay()===6?'. Samstag: Fahrverbote 7–19 Uhr, mit Stau rechnen':''}</small></div></div>`;
+  const r=roadDay(day);
+  return`<div class="amp"><span class="light ${r.l}"></span><div class="rd"><b>${lab}, ${ds}</b>${i>=7?' <span class="m">(Trend)</span>':''}<br>${r.s}${roadPts(r)}${dt.getDay()===6?'<small>Samstag: Fahrverbote 7–19 Uhr, mit Stau rechnen</small>':''}</div></div>`;
  }).join('');
 }
 function drawAll(){
