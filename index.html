@@ -309,7 +309,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  </div>
  <div class="route">
   <div class="stop"><b>Tegernsee</b>Kreuth, B307</div>
-  <div class="stop"><b>Achenpass</b>941 m, Grenze</div>
+  <div class="stop"><b>Achenpass</b>941 m, kurz vor der Grenze</div>
   <div class="stop"><b>Achenkirch</b>Nordufer, B181</div>
   <div class="stop"><b>Maurach</b>Südende des Sees</div>
   <div class="stop crit"><b>Kanzelkehre</b>Steile Kehren nach Wiesing</div>
@@ -319,7 +319,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="grid3">
   <div class="box">
    <h3>Straßenampel</h3>
-   <p class="m" style="font-size:14px;margin-bottom:6px">Aus der Prognose für Achenkirch, 930 m. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost unter −2 °C.</p>
+   <p class="m" style="font-size:14px;margin-bottom:6px">Aus der Prognose für die Passhöhe, 941 m. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost unter −2 °C.</p>
    <div id="road"></div>
   </div>
   <div class="box">
@@ -397,7 +397,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 const PLACES=[
  {id:'berg',name:'Berg',lat:47.2515,lon:11.8070,ele:2300,note:'Hochzillertal, 2.300 m'},
  {id:'tal',name:'Tal',lat:47.2842,lon:11.8754,ele:560,note:'Kaltenbach, 560 m'},
- {id:'pass',name:'Achenpass',lat:47.5300,lon:11.7060,ele:930,note:'Achenkirch, 930 m'}
+ {id:'pass',name:'Achenpass',lat:47.6033,lon:11.6356,ele:941,note:'Achenpass, 941 m'}
 ];
 const FW='https://www.foto-webcam.eu/webcam/';
 const fw=(id,o)=>({...o,img:FW+id+'/current/720.jpg',big:FW+id+'/current/1200.jpg',page:FW+id+'/'});
@@ -422,7 +422,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('ski_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ski_'+k,JSON.stringify(v))}catch{}}};
 // Standort korrigiert: gespeicherte Daten vom alten Punkt verwerfen
-if(store.get('ort',0)!==2){for(const k of['wx','ens','past','aval','hn'])localStorage.removeItem('ski_'+k);store.set('ort',2)}
+if(store.get('ort',0)!==3){for(const k of['wx','ens','past','aval','hn'])localStorage.removeItem('ski_'+k);store.set('ort',3)}
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const pad=n=>String(n).padStart(2,'0');
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
