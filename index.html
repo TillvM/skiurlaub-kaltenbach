@@ -133,6 +133,7 @@ section{padding:72px 0 0}
 .best svg{flex:none}
 .best b{font-family:var(--disp);font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1;display:block;margin:4px 0 6px}
 .best small{color:#b8c3cc;font-size:15px}
+.best .why{display:block;font-size:13px;margin-top:8px;max-width:75ch}
 .note{font-size:14px;color:var(--mute);margin-top:12px}
 .chart .ens{fill:#e30613;fill-opacity:.13}.chart .ensn{fill:#0a5fb4;fill-opacity:.13}
 .chart .whis{stroke:var(--blue);stroke-width:2;stroke-linecap:round;opacity:.5}
@@ -520,8 +521,33 @@ async function loadAll(){
  if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});$('stamp').textContent=`Stand ${hm(Date.now())}`}
  else if(!useCache())$('stamp').textContent='Wetter gerade nicht erreichbar';
  drawAll();
- loadEns();loadPast();
+ loadEns();loadPast();loadHN();
 }
+
+/* Hochnebel: Das Wettersymbol gilt für die ganze Luftsäule und unterscheidet Tal und Berg nicht.
+   Deshalb Wolken und Temperatur nach Höhe: 925 hPa ca. 750 m, 850 ca. 1.500 m, 800 ca. 1.900 m, 700 ca. 3.000 m */
+const HV=['cloud_cover_low','cloud_cover_mid','cloud_cover_high','cloud_cover_800hPa','cloud_cover_700hPa','temperature_950hPa','temperature_925hPa','temperature_850hPa','temperature_800hPa'];
+let HN=store.get('hn',{});
+function calcHN(h){
+ const out={};
+ h.time.forEach((t,i)=>{
+  const[low,mid,high,c8,c7,t95,t92,t85,t8]=HV.map(v=>h[v]?h[v][i]:null);
+  // nicht jedes Modell liefert jede Höhe: verwenden, was da ist
+  const cs=[c8,c7].filter(v=>v!=null),up=[t85,t8].filter(v=>v!=null),dn=t92??t95;
+  if([low,mid,high,dn].some(v=>v==null)||!cs.length||!up.length)return;
+  // unten dicht, auf und über Berghöhe frei, darüber nicht kälter als unten (Inversion)
+  if(low>=60&&mid<=30&&high<=50&&cs.every(v=>v<=30)&&Math.max(...up)>=dn-1)out[t.slice(0,13)]=1;
+ });
+ return out;
+}
+async function loadHN(){
+ try{const r=await fetch(url(PLACES[0],{hourly:HV.join(','),forecast_days:2}));if(!r.ok)throw 0;
+  HN=calcHN((await r.json()).hourly);store.set('hn',HN);
+ }catch(e){}
+ drawHero();drawHours();
+}
+const aboveFog=(t,code)=>!!HN[t.slice(0,13)]&&code<=48;
+const bergCode=(h,i)=>aboveFog(h.time[i],h.weather_code[i])?1:h.weather_code[i];
 
 /* Neuschnee der letzten 3 Tage (Modellschätzung, Berg) */
 let PAST=store.get('past',null);
@@ -577,12 +603,12 @@ function drawHero(){
  }
  const st=[];
  if(b){
-  const c=b.current,[k]=wx(c.weather_code);
+  const c=b.current,[k]=wx(aboveFog(todayStr()+'T'+pad(new Date().getHours()),c.weather_code)?1:c.weather_code);
   st.push(['Oben, 2.300 m',`${icon(k,30,c.is_day===0)}${r0(c.temperature_2m)}°`,`Böen ${r0(c.wind_gusts_10m)} km/h`]);
-  st.push(['Neuschnee oben',`${r0(b.daily.snowfall_sum[0]??0)}<em>cm heute</em>`,`morgen ${r0(b.daily.snowfall_sum[1]??0)} cm`]);
+  const past=PAST&&PAST.last===yesterday()?`letzte 3 Tage ${r0(PAST.sum)} cm, `:'';
+  st.push(['Neuschnee oben (Modell)',`${r0(b.daily.snowfall_sum[0]??0)}<em>cm heute</em>`,`${past}morgen ${r0(b.daily.snowfall_sum[1]??0)} cm`]);
   if(c.snow_depth!=null)st.push(['Schneehöhe oben',`${r0(c.snow_depth*100)}<em>cm</em>`,'Schätzung aus dem Modell']);
  }
- if(PAST&&PAST.last===yesterday())st.push(['Neuschnee letzte 3 Tage',`${r0(PAST.sum)}<em>cm</em>`,`gestern ${r0(PAST.y)} cm · Modellschätzung`]);
  if(AVAL&&AVAL.hz)st.push(['Lawinengefahr',`<i class="lv l${AVAL.hz}">${AVAL.hz}</i>`,AVAL.hzt]);
  $('hstats').innerHTML=st.map(([l,v,e])=>`<div class="stat"><small>${l}</small><b>${v}</b><small>${e}</small></div>`).join('');
  drawSum();
@@ -602,7 +628,7 @@ function drawSum(){
  if(hrs.length<5){el.innerHTML='';return}
  const blocks=[];
  for(const b of[8,10,12,14]){
-  const cs=[b,b+1].filter(x=>idx[x]!=null&&h.weather_code[idx[x]]!=null).map(x=>SUMCAT(h.weather_code[idx[x]]));
+  const cs=[b,b+1].filter(x=>idx[x]!=null&&h.weather_code[idx[x]]!=null).map(x=>SUMCAT(bergCode(h,idx[x])));
   if(!cs.length)continue;
   const n={};cs.forEach(c=>n[c]=(n[c]||0)+1);
   const c=Object.keys(n).sort((a,z)=>n[z]-n[a]||SUMP[z]-SUMP[a])[0];
@@ -621,15 +647,8 @@ function drawSum(){
  if(gmax!=null)parts.push(`Böen bis ${r0(gmax)} km/h`);
  if(sn>=1)parts.push(`${r0(sn)} cm Neuschnee bis 16 Uhr`);
  const lead=late?'Morgen am Berg':'Heute am Berg';
- // Hochnebel: unten Nebel/bedeckt, oben sonnig (8-12 Uhr)
- let inv='';const tv=DATA.tal&&DATA.tal.hourly;
- if(tv&&tv.weather_code){
-  const ti={};tv.time.forEach((x,i)=>{if(x.slice(0,10)===ds)ti[+x.slice(11,13)]=i});
-  let n=0,warm=0;
-  for(const x of[8,9,10,11,12]){if(ti[x]==null||idx[x]==null)continue;const a=SUMCAT(tv.weather_code[ti[x]]),b=SUMCAT(h.weather_code[idx[x]]);
-   if((a==='fog'||a==='cloud')&&(b==='sun'||b==='part')){n++;if(h.temperature_2m[idx[x]]>tv.temperature_2m[ti[x]])warm++}}
-  if(n>=2)inv=` <b>Im Tal vermutlich Hochnebel, oben Sonne${warm>=2?', am Berg sogar wärmer als unten':''} – rauffahren lohnt sich.</b>`;
- }
+ const fogH=[8,9,10,11,12].filter(x=>idx[x]!=null&&aboveFog(h.time[idx[x]],h.weather_code[idx[x]])).length;
+ const inv=fogH>=2?' <b>Im Tal vermutlich Hochnebel, oben wahrscheinlich Sonne. Zur Sicherheit auf die Berg-Webcams schauen.</b>':'';
  const note=NOTES[ds]?` Eure Notiz: ${esc(NOTES[ds])}.`:'';
  el.innerHTML=`<b>${lead}:</b> ${esc(s1.charAt(0).toUpperCase()+s1.slice(1))}.`+(parts.length?` ${esc(parts.join(', '))}.`:'')+inv+(gmax!=null&&gmax>=60?' <span class="warn">Sturm: Sessel- und Gondelbahnen können stehen.</span>':'')+note;
 }
@@ -653,27 +672,31 @@ function drawHours(){
   const dk=t.slice(0,10),hr=+t.slice(11,13),key=t.slice(0,13);
   if(dk>d.daily.time[1]||hr<7||hr>21||key<nowKey)return;
   if(dk!==day){day=dk;out+=`<div class="hday">${dk===todayStr()?'Heute':'Morgen'}</div>`}
-  const[k,txt]=wx(h.weather_code[i]),sn=h.snowfall[i]??0,g=h.wind_gusts_10m[i];
+  const[k,txt]=wx(sel==='berg'?bergCode(h,i):h.weather_code[i]),sn=h.snowfall[i]??0,g=h.wind_gusts_10m[i];
   out+=`<div class="hr${key===nowKey?' now':''}${g>=50?' gust':''}" title="${esc(txt)}"><span class="t">${key===nowKey?'Jetzt':pad(hr)+' Uhr'}</span>${icon(k,30,!!h.is_day&&h.is_day[i]===0)}<b>${r0(h.temperature_2m[i])}°</b><span class="${sn>=0.1?'s':'s0'}">${sn>=0.1?r1(sn)+' cm':'–'}</span><span class="g">Böen ${r0(g)}</span></div>`;
  });
  el.innerHTML=out||'<p class="m" style="padding:20px">Keine Stunden mehr für heute und morgen.</p>';
 }
 
 /* Bester Skitag */
-let bestIdx=-1;
+let bestIdx=-1,bestOk=false;
 function drawBest(){
  const d=DATA.berg,el=$('best');bestIdx=-1;
  if(!d){el.hidden=true;return}
  const dy=d.daily,n=Math.min(7,dy.time.length);
  let idx=[...Array(n).keys()];
+ if(new Date().getHours()>=15&&n>1)idx.shift(); // Skitag heute ist vorbei
  const inTrip=idx.filter(i=>isTrip(dy.time[i]));
  if(inTrip.length)idx=inTrip;
  const score=i=>{const sun=dy.sunshine_duration?dy.sunshine_duration[i]/3600:5,prev=i>0?dy.snowfall_sum[i-1]??0:0,sn=dy.snowfall_sum[i]??0,g=dy.wind_gusts_10m_max[i]??0;return sun+Math.min(prev,30)/3-(sn>=2?3:0)-Math.max(0,g-40)/5};
  const b=idx.reduce((a,i)=>score(i)>score(a)?i:a,idx[0]),dt=parseDay(dy.time[b]),prev=b>0?dy.snowfall_sum[b-1]??0:0;
  bestIdx=b;
+ bestOk=(!dy.sunshine_duration||dy.sunshine_duration[b]>=3*3600)&&(dy.wind_gusts_10m_max[b]??0)<60;
+ const dn=`${b===0?'Heute':b===1?'Morgen':WDL[dt.getDay()]}, ${dt.getDate()}.${dt.getMonth()+1}.`,[bk,btxt]=wx(dy.weather_code[b]);
  const parts=[];if(dy.sunshine_duration)parts.push(`${r0(dy.sunshine_duration[b]/3600)} h Sonne`);parts.push(`Böen bis ${r0(dy.wind_gusts_10m_max[b])} km/h`);if(prev>=1)parts.push(`${r0(prev)} cm Neuschnee am Vortag`);
  el.hidden=false;
- el.innerHTML=`${icon('sun',56)}<div><small>${inTrip.length?'Bester Skitag in eurem Urlaub, soweit die 7-Tage-Prognose reicht':'Bester Skitag der nächsten 7 Tage'}</small><b>${b===0?'Heute':b===1?'Morgen':WDL[dt.getDay()]}, ${dt.getDate()}.${dt.getMonth()+1}.</b><small>${parts.join(' · ')}</small></div>`;
+ const span=inTrip.length?'in eurem Urlaub, soweit die 7-Tage-Prognose reicht':'der nächsten 7 Tage';
+ el.innerHTML=`${icon(bk,56)}<div><small>${bestOk?'Bester Skitag '+span:'Kein richtig guter Skitag '+(inTrip.length?span:'in den nächsten 7 Tagen')+'. Am ehesten:'}</small><b>${dn}</b><small>${esc([btxt,...parts].join(' · '))}</small><small class="why">Auswahl nach eigener Faustformel: viel Sonne, Neuschnee vom Vortag, wenig Wind und kaum Schneefall am Tag selbst. „Gut“ heißt mindestens 3 Stunden Sonne und Böen unter 60 km/h.</small></div>`;
 }
 
 /* 16-Tage-Kurve */
@@ -746,7 +769,7 @@ function drawDay(){
   eb=`<div class="ensbox"><b>Bandbreite aus ${es.n} ECMWF-Läufen:</b> Neuschnee ${r0(es.p10)} bis ${r0(es.p90)} cm, Höchstwert ${r0(e.temperature_2m_max.p10)} bis ${r0(e.temperature_2m_max.p90)}°. In ${Math.round(es.ge5*100)} % der Läufe fallen mindestens 5 cm.</div>`}
  if(fz!=null&&(dy.precipitation_sum[i]??0)>=1)kv.push(['Schneefallgrenze ca.',`${m100(Math.max(0,fz-300))}<span>m</span>`]);
  const nb=`<div class="dnote"><label for="dnote">Eure Notiz für diesen Tag (bleibt nur auf diesem Gerät)</label><input id="dnote" data-day="${t}" maxlength="120" placeholder="z. B. Hochfügen, Hütte reserviert" value="${esc(NOTES[t]||'')}"></div>`;
- el.innerHTML=`<div><span class="kicker" style="margin-bottom:6px">${esc(p.note)}${isTrip(t)?' · Urlaubstag':''}${i===bestIdx&&sel==='berg'?' · bester Skitag':''}${i>=7?' · Trend':''}</span><h3>${i===0?'Heute':i===1?'Morgen':WDL[dt.getDay()]}, ${dt.getDate()}.${dt.getMonth()+1}.</h3><div class="wx">${icon(k,36)}${esc(txt)}</div>${extra}</div><div class="kv">${kv.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>${eb}${nb}`;
+ el.innerHTML=`<div><span class="kicker" style="margin-bottom:6px">${esc(p.note)}${isTrip(t)?' · Urlaubstag':''}${i===bestIdx&&sel==='berg'?(bestOk?' · bester Skitag':' · am ehesten geeignet'):''}${i>=7?' · Trend':''}</span><h3>${i===0?'Heute':i===1?'Morgen':WDL[dt.getDay()]}, ${dt.getDate()}.${dt.getMonth()+1}.</h3><div class="wx">${icon(k,36)}${esc(txt)}</div>${extra}</div><div class="kv">${kv.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>${eb}${nb}`;
 }
 $('daycard').addEventListener('input',e=>{const f=e.target;if(f.id!=='dnote')return;const v=f.value.trim();if(v)NOTES[f.dataset.day]=v;else delete NOTES[f.dataset.day];store.set('notes',NOTES)});
 $('daycard').addEventListener('change',e=>{if(e.target.id==='dnote'){drawChart();drawSum()}});
