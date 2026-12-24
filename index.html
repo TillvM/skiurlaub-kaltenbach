@@ -704,7 +704,7 @@ function drawHero(){
   $('hcond').innerHTML=icon(k,34,c.is_day===0)+esc(txt);
   $('hfeel').textContent=(c.apparent_temperature!=null&&!mst('tal')?`Gefühlt ${r0(c.apparent_temperature)}°, `:'')+`Wind ${r0(c.wind_speed_10m)} km/h`+(c.wind_gusts_10m!=null?`, Böen ${r0(c.wind_gusts_10m)}`:'');
  }
- const mt=mst('tal');if(mt)$('htemp').textContent=r0(mt.m.TL)+'°';
+ const mt=mst('tal');if(mt)$('htemp').textContent=r0(mt.m.TL)+'°';else if(!t)$('htemp').textContent='–°';
  $('hmeas').textContent=mt?`Gemessen ${ht(mt.m.t)} Uhr, ${mt.n}`:'';
  const st=[],mb=mst('berg'),sn=snowNow();
  if(b||mb){
@@ -938,27 +938,31 @@ const STALT={tal:{id:'11330',n:'Mayrhofen',e:'640 m, 14 km von Kaltenbach'},berg
 const STSNOW=[['Sonntagsköpfl','Sonntagsköpfl, 2.060 m'],['Wilde Krimml','Wilde Krimml, 2.124 m']];
 const MS={};
 // nur frische Messungen (höchstens 90 Minuten alt), sonst nichts
-const meas=id=>{const m=MS[id];return m&&m.TL!=null&&Date.now()-m.t<54e5&&m.t-Date.now()<6e5?m:null};
+const meas=(id,f='TL')=>{const m=MS[id];return m&&m[f]!=null&&Date.now()-m.t<54e5&&m.t-Date.now()<6e5?m:null};
 const mst=k=>{const a=ST.find(x=>x.k===k);let m=meas(a.id);if(m)return{...a,m};const b=STALT[k];return b&&(m=meas(b.id))?{...a,...b,m}:null};
-const snowNow=()=>{for(const[id,n]of STSNOW){const m=meas(id);if(m&&m.HS!=null)return{n,m}}return null};
+const snowNow=()=>{for(const[id,n]of STSNOW){const m=meas(id,'HS');if(m)return{n,m}}return null};
 const g1=v=>r1(v).replace('-','−'),ht=t=>hm(t).replace(' Uhr','');
+// Abruf mit Zeitlimit, damit eine hängende Quelle nicht ewig wartet
+async function getJson(u,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('http');return await r.json()}finally{clearTimeout(t)}}
+function showMeas(){drawHero();drawMeas();drawRoad();if(DATA[sel])drawDay()}
 async function loadMeas(){
+ // jede Quelle zeichnet für sich, sobald sie da ist
  await Promise.allSettled([
-  (async()=>{const r=await fetch('https://static.avalanche.report/weather_stations/stations.geojson');if(!r.ok)throw 0;
-   for(const f of(await r.json()).features){const q=f.properties,t=Date.parse(q.date);if(t)MS[q.name]={t,TL:q.LT??null,FFX:q.WG_BOE??null,HS:q.HS??null,H24:q.HSD24??null,N24:q.N24??null}}})(),
-  (async()=>{const r=await fetch('https://dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min?parameters=TL,TS,RR,FFX&station_ids=11266,11330');if(!r.ok)throw 0;
-   const j=await r.json(),t=Date.parse(j.timestamps[0]);if(!t)throw 0;
-   for(const f of j.features){const q=f.properties.parameters,v=k=>q[k]&&q[k].data?q[k].data[0]:null,w=v('FFX');MS[f.properties.station]={t,TL:v('TL'),TS:v('TS'),RR:v('RR'),FFX:w==null?null:w*3.6}}})()
+  (async()=>{const j=await getJson('https://static.avalanche.report/weather_stations/stations.geojson');
+   for(const f of j.features){const q=f.properties,t=Date.parse(q.date);if(t)MS[q.name]={t,TL:q.LT??null,FFX:q.WG_BOE??null,HS:q.HS??null,H24:q.HSD24??null,N24:q.N24??null}}})().finally(showMeas),
+  (async()=>{const j=await getJson('https://dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min?parameters=TL,TS,RR,FFX&station_ids=11266,11330'),t=Date.parse(j.timestamps[0]);if(!t)throw 0;
+   for(const f of j.features){const q=f.properties.parameters,v=k=>q[k]&&q[k].data?q[k].data[0]:null,w=v('FFX');MS[f.properties.station]={t,TL:v('TL'),TS:v('TS'),RR:v('RR'),FFX:w==null?null:w*3.6}}})().finally(showMeas)
  ]);
- drawHero();drawMeas();drawRoad();if(DATA[sel])drawDay();
 }
 const PASSST='Achenkirch-Mühleggerköpfl'; // 900 m, 2,5 km vom Achenpass
 // Gemessene Glättegefahr in Achenkirch und nahe dem Achenpass: Luft oder Boden (5 cm) um den Gefrierpunkt
+// Beide Stationen zählen unabhängig; ein fehlender Niederschlagswert gilt als unbekannt, nicht als trocken
 function measIce(){
- const m=meas('11266');if(!m)return null;
- const p=meas(PASSST),lo=Math.min(m.TL,m.TS??99,p?p.TL:99);
- if(lo<=1&&m.RR>0)return'Niederschlag um den Gefrierpunkt gemessen, Glätte möglich';
- return lo<=0?'Frost gemessen, Glätte möglich':'';
+ const m=meas('11266'),g=meas('11266','TS'),p=meas(PASSST);if(!m&&!g&&!p)return null;
+ const lo=Math.min(m?m.TL:99,g?g.TS:99,p?p.TL:99),rr=meas('11266','RR');
+ if(lo<=1&&rr&&rr.RR>0)return'Niederschlag um den Gefrierpunkt gemessen, Glätte möglich';
+ if(lo<=0)return'Frost gemessen, Glätte möglich';
+ return lo<=1&&!rr?'Nahe am Gefrierpunkt, Niederschlag unbekannt, Glätte möglich':'';
 }
 function drawMeas(){
  const el=$('meas'),v=ST.map(x=>mst(x.k)).filter(Boolean),sn=snowNow();
@@ -968,7 +972,10 @@ function drawMeas(){
   if(k==='berg'&&sn&&sn.n.startsWith(n))x.push(`Schnee ${r0(sn.m.HS)} cm`);
   return`<div><small>${n}</small><b>${g1(m.TL)}°</b><small>${e}<br>${x.join(' · ')}</small></div>`}).join('')}</div>`;
  const a=meas('11266'),ps=meas(PASSST),ice=measIce();
- $('rmeas').innerHTML=a?`<div class="amp"><span class="light ${ice?'y':'n'}"></span><div class="rd"><b>Achenkirch, gemessen ${ht(a.t)} Uhr</b><br>${g1(a.TL)}°${a.TS!=null?`, am Boden ${g1(a.TS)}°`:''}${a.RR>0?`, ${r1(a.RR)} mm Niederschlag in 10 min`:', kein Niederschlag'}${ps?`. Nahe Achenpass ${g1(ps.TL)}°`:''}${ice?`<small>${ice}</small>`:'<small>Kein Frost gemessen. Schattige Stellen können trotzdem glatt sein.</small>'}</div></div>`:'';
+ const q=a||ps,tx=[];
+ if(a)tx.push(`${g1(a.TL)}°`+(a.TS!=null?`, am Boden ${g1(a.TS)}°`:'')+(a.RR==null?', Niederschlag unbekannt':a.RR>0?`, ${r1(a.RR)} mm Niederschlag in 10 min`:', kein Niederschlag'));
+ if(ps)tx.push(a?`Nahe Achenpass ${g1(ps.TL)}°`:`${g1(ps.TL)}°, Niederschlag unbekannt`);
+ $('rmeas').innerHTML=q?`<div class="amp"><span class="light ${ice?'y':'n'}"></span><div class="rd"><b>${a?'Achenkirch':'Nahe Achenpass'}, gemessen ${ht(q.t)} Uhr</b><br>${tx.join('. ')}<small>${ice||'Kein Frost gemessen. Schattige Stellen können trotzdem glatt sein.'}</small></div></div>`:'';
 }
 
 /* Lifte und Pisten: Daten des offiziellen Pistenplans (Intermaps) */
@@ -990,15 +997,19 @@ async function loadLift(){
  }catch(e){lerr=true}
  drawLift();
 }
+// nur neu zeichnen, wenn sich etwas geändert hat (sonst gehen Fokus und Scrollstand verloren)
+function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 function drawLift(){
  const el=$('lbox'),lnk=`<a href="${LIFTMAP}" target="_blank" rel="noopener">Offizieller Pistenplan mit Karte</a>`;
- if(!LIFT){$('ltabs').innerHTML='';el.innerHTML=lerr?`<p class="err">Liftstatus gerade nicht abrufbar.</p><p>${lnk}</p>`:'<p class="m">Lade Liftstatus …</p>';return}
+ if(!LIFT){setH($('ltabs'),'');setH(el,lerr?`<p class="err">Liftstatus gerade nicht abrufbar.</p><p>${lnk}</p>`:'<p class="m">Lade Liftstatus …</p>');return}
  const day=LIFT.u.slice(0,10),fresh=day===viLocal(Date.now()).slice(0,10),dt=parseDay(day),hhmm=LIFT.u.slice(11,16);
  $('lstamp').textContent=`Lifte und Pisten · Stand ${fresh?'heute':WD[dt.getDay()]+' '+dt.getDate()+'.'+(dt.getMonth()+1)+'.'}, ${hhmm} Uhr`;
  const has=LAREA.filter(([k])=>LIFT.l.concat(LIFT.p).some(x=>larea(x.i)===k));if(!has.some(([k])=>k===lsel))lsel=has[0][0];
- $('ltabs').innerHTML=has.map(([k,n])=>`<button type="button" data-id="${k}" aria-pressed="${k===lsel}">${n}</button>`).join('');
+ setH($('ltabs'),has.map(([k,n])=>`<button type="button" data-id="${k}" aria-pressed="${k===lsel}">${n}</button>`).join(''));
  const nt=viLocal(Date.now()),nm=+nt.slice(11,13)*60+ +nt.slice(14,16),H=LHRS[lsel],before=H&&nm<H[0],after=H&&nm>=H[1],live=fresh&&!before&&!after;
- const lab=x=>x.s==='open'&&!live?'zuletzt offen':LST[x.s]||'unbekannt',ow=live?'offen':'zuletzt offen';
+ // Das Shuttle gehört zu Hochfügen und fährt nach dessen Zeiten, egal welcher Reiter offen ist
+ const clive=fresh&&nm>=LHRS.hf[0]&&nm<LHRS.hf[1];
+ const lab=(x,on=live)=>x.s==='open'&&!on?'zuletzt offen':LST[x.s]||'unbekannt',ow=live?'offen':'zuletzt offen';
  const by=a=>a.filter(x=>larea(x.i)===lsel).map((x,n)=>({...x,n})).sort((a,b)=>lsort[lcol(a.s)]-lsort[lcol(b.s)]||a.n-b.n);
  const l=by(LIFT.l),q=by(LIFT.p),cnt=a=>a.filter(x=>x.s==='open').length;
  const dif={easy:['b','leicht'],intermediate:['r','mittel'],medium:['r','mittel'],difficult:['s','schwer']};
@@ -1009,13 +1020,13 @@ function drawLift(){
   return(o.length?`<h4><i class="light ${live?'g':'n'}"></i>${live?'Offen':'Zuletzt offen'}</h4><ul class="chips">${o.map(x=>li(x,ps)).join('')}</ul>`:'')+(z.length?`<h4><i class="light ${live?'r':'n'}"></i>Nicht offen</h4><ul class="chips off">${z.map(x=>li(x,ps)).join('')}</ul>`:'')};
  const con=LIFT.l.find(x=>x.i==='23404');
  const val=q.filter(x=>/Talabfahrt/.test(x.u)&&(lsel!=='hf'));
- el.innerHTML=`${!fresh||lerr?`<p class="err" style="margin-bottom:12px">${fresh?'Gerade nicht abrufbar, das ist der letzte gespeicherte Stand.':'Dieser Stand ist nicht von heute. Bitte im offiziellen Pistenplan nachsehen.'}</p>`:''}
+ setH(el,`${!fresh||lerr?`<p class="err" style="margin-bottom:12px">${fresh?'Gerade nicht abrufbar, das ist der letzte gespeicherte Stand.':'Dieser Stand ist nicht von heute. Bitte im offiziellen Pistenplan nachsehen.'}</p>`:''}
  ${fresh&&!live?`<p class="lend"><b>${after?'Betrieb für heute beendet':'Noch kein Betrieb'}</b> ${after?`Laut Schneebericht bis ${lhm(H[1])} Uhr. Die Angaben sind von heute, ${hhmm} Uhr.`:`Laut Schneebericht ab ${lhm(H[0])} Uhr. Bis dahin kann sich der Stand von ${hhmm} Uhr noch ändern.`}</p>`:''}
- <div class="lsum"><div><b>${cnt(l)}<small>/${l.length}</small></b><span>Lifte ${ow}</span></div><div><b>${cnt(q)}<small>/${q.length}</small></b><span>Pisten ${ow}</span></div>${con&&lsel!=='sj'?`<div class="con"><i class="light ${live?lcol(con.s):'n'}"></i><span>Zillertal Shuttle, Verbindung Hochzillertal – Hochfügen: <b>${lab(con)}</b></span></div>`:''}</div>
+ <div class="lsum"><div><b>${cnt(l)}<small>/${l.length}</small></b><span>Lifte ${ow}</span></div><div><b>${cnt(q)}<small>/${q.length}</small></b><span>Pisten ${ow}</span></div>${con&&lsel!=='sj'?`<div class="con"><i class="light ${clive?lcol(con.s):'n'}"></i><span>Zillertal Shuttle, Verbindung Hochzillertal – Hochfügen: <b>${lab(con,clive)}</b></span></div>`:''}</div>
  ${val.length?`<h3 class="lh">Talabfahrten</h3><ul class="ll">${val.map(x=>`<li><i class="light ${live?lcol(x.s):'n'}"></i><span>${esc(x.t)}</span><b>${lab(x)}</b></li>`).join('')}</ul>`:''}
  <details class="fold" data-k="l"${lopen.l?' open':''}><summary>Alle Lifte <small>${cnt(l)} ${ow}, ${l.length-cnt(l)} nicht offen</small></summary>${grp(l)}</details>
  <details class="fold" data-k="p"${lopen.p?' open':''}><summary>Alle Pisten <small>${cnt(q)} ${ow}, ${q.length-cnt(q)} nicht offen</small></summary><p class="m leg"><em class="df b"></em>leicht <em class="df r"></em>mittel <em class="df s"></em>schwer</p>${grp(q,true)}</details>
- <p class="note">${lnk}. Schlepplifte und Zauberteppiche zählen mit.${H?` Betriebszeit laut Schneebericht ${lhm(H[0])}–${lhm(H[1])} Uhr, einzelne Lifte können früher schließen.`:''}</p>`;
+ <p class="note">${lnk}. Schlepplifte und Zauberteppiche zählen mit.${H?` Betriebszeit laut Schneebericht ${lhm(H[0])}–${lhm(H[1])} Uhr, einzelne Lifte können früher schließen.`:''}</p>`);
 }
 const lopen={l:true,p:false};
 $('lbox').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)lopen[k]=e.target.open},true);
@@ -1102,7 +1113,10 @@ $('reload').addEventListener('click',()=>{omPause=0;loadAll();refreshCams();load
 drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;orderPage();drawAll();drawLift();loadAll();loadAval();loadLift();loadMeas();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden){loadLift();loadMeas()}},10*6e4);
-let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();orderPage();loadAll();loadLift();loadMeas();loadAval();refreshCams()}});
+// Betriebszeit und Alter der Messwerte hängen an der Uhr: ohne Netzabruf neu bewerten
+function tick(){if(!document.hidden){drawLift();drawHero();drawMeas();drawRoad()}}
+setInterval(tick,6e4);
+let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();orderPage();loadAll();loadLift();loadMeas();loadAval();refreshCams()}});
 }
 </script>
 </body>
