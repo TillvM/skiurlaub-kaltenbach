@@ -69,6 +69,7 @@ button,input{font:inherit;color:inherit}
 .sum b{font-weight:700}
 .sum .warn{color:#ffb4a8;font-weight:600}
 .credit{font-size:13px;color:#aab6c2}
+.src{font-size:14px;color:#ffd98a;max-width:75ch}
 
 /* Reise-Leiste */
 .tripbar{background:var(--card);border-bottom:1px solid var(--line)}
@@ -227,7 +228,57 @@ section{padding:72px 0 0}
 footer{margin-top:80px;background:#0d1117;color:#aab6c2;font-size:14px}
 footer .wrap{padding-block:30px 44px;display:grid;gap:6px}
 footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
+.fold.box,.fold.box[open]{padding:0 18px}.fold.box[open]{padding-bottom:18px}
+.hero .wrap{text-shadow:0 1px 3px rgba(0,0,0,.65)}#hfeel{color:#fff}
 .err{color:var(--red)}
+
+/* Einklappen */
+.fold{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:12px;padding:0 18px}
+.fold>summary{cursor:pointer;font-weight:600;min-height:50px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;list-style:none;padding:8px 0}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"+";margin-left:auto;font-size:24px;line-height:1;color:var(--mute);font-weight:400}
+.fold[open]>summary::after{content:"–"}
+.fold>summary small{color:var(--mute);font-weight:400;font-size:14px}
+.fold[open]{padding-bottom:18px}
+.fold>summary{flex-wrap:nowrap}
+.fold .route{margin:14px 0 0}
+.mini{font-size:14px;border-top:1px solid var(--line);padding-top:4px}.mini summary{cursor:pointer;min-height:40px;display:list-item;padding:9px 0;color:var(--mute)}
+.fold.box.box{margin-top:0;align-self:start;padding-top:0}.fold.box:not([open]){padding-bottom:0}
+.sos a{color:inherit;text-decoration:none}
+.tight{grid-template-columns:1fr 1fr!important;gap:8px}.tight .lnk{padding:10px 12px}
+
+/* Lifte */
+.lsum{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:center;margin-bottom:6px}
+.lsum>div>b{display:block;font-family:var(--disp);font-size:46px;font-weight:800;line-height:1}
+.lsum>div>b small{font-size:24px;color:var(--mute)}
+.lsum>div>span{color:var(--mute);font-size:15px}
+.lsum .con{display:flex;gap:10px;align-items:center;flex:1 1 260px}.lsum .con b{color:var(--ink)}
+.lsum .light,.ll .light{width:14px;height:14px;margin:0;box-shadow:none}
+.lh{margin:18px 0 4px;font-size:18px}
+.ll{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:32px}
+.ll li{break-inside:avoid;display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.ll b{font-size:14px;font-weight:600}
+.fold h4{margin:12px 0 8px;font-size:15px;display:flex;gap:8px;align-items:center}
+.fold h4 .light{width:12px;height:12px;margin:0;box-shadow:none}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{padding:5px 10px;border-radius:8px;background:var(--soft);font-size:14px;line-height:1.35}
+.chips.off li{color:var(--mute);background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.leg{font-size:14px}.leg .df{margin-left:10px}.leg .df:first-child{margin-left:0}
+.df{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;background:var(--mute)}
+.df.b{background:#1f6fd0}.df.r{background:#e30613}.df.s{background:light-dark(#111,#fff)}
+
+@media(max-width:760px){
+ section{padding-top:42px}
+ .sh{gap:8px;margin-bottom:16px}.sh h2{font-size:32px}.sh p{font-size:15px;line-height:1.45}.kicker{margin-bottom:6px;font-size:15px}
+ .dates{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:0}
+ .dates label{flex-direction:column;align-items:stretch;gap:2px;font-size:14px}
+ .dates .btn{padding:0 8px;font-size:15px}
+ .box{padding:18px}
+ footer{margin-top:52px}
+ .cams{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px;scrollbar-width:none}
+ .cams .cgrp{display:none}
+ .cam{flex:0 0 88%;scroll-snap-align:start}
+}
 </style>
 </head>
 <body>
@@ -236,7 +287,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="wrap">
   <a class="brand" href="#start"><i></i>Kaltenbach</a>
   <nav class="nav" aria-label="Abschnitte">
-   <a href="#stunden">Stunden</a><a href="#prognose">16 Tage</a><a href="#webcams">Webcams</a><a href="#anreise">Anreise</a><a href="#lawine">Lawine</a><a href="#liste">Packliste</a>
+   <a href="#stunden">Stunden</a><a href="#lifte">Lifte</a><a href="#prognose">16 Tage</a><a href="#webcams">Webcams</a><a href="#anreise">Anreise</a><a href="#lawine">Lawine</a><a href="#liste">Notruf</a>
   </nav>
  </div>
 </div>
@@ -250,6 +301,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
    <div class="hcond"><b id="hcond">&nbsp;</b><span id="hfeel"></span></div>
   </div>
   <p class="sum" id="sum"></p>
+  <p class="src" id="src" hidden></p>
   <div class="stats" id="hstats"></div>
   <div class="credit">Livebild: foto-webcam.eu · antippen vergrößert</div>
  </div>
@@ -278,6 +330,15 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="hours" id="hours"><p class="m" style="padding:20px">Lade …</p></div>
 </section>
 
+<section id="lifte">
+ <div class="sh">
+  <h2><span class="kicker" id="lstamp">Lifte und Pisten</span>Was ist offen?</h2>
+  <p>Direkt aus dem Pistenplan der Bergbahnen. Außerhalb der Betriebszeiten sagt der Status wenig aus. Vor Ort gilt immer die Anzeige am Lift.</p>
+ </div>
+ <div class="seg" id="ltabs"></div>
+ <div id="lbox"><p class="m">Lade Liftstatus …</p></div>
+</section>
+
 <section id="prognose">
  <div class="sh">
   <h2><span class="kicker">16 Tage</span>Wetter am Berg</h2>
@@ -289,7 +350,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
   <div class="chart" id="chart"></div>
   <div class="daycard" id="daycard"></div>
  </div>
- <p class="note">Rote Linie Höchst-, blaue Linie Tiefsttemperatur, Balken Neuschnee in cm. Die blassen Flächen und Striche zeigen die Bandbreite aus 51 Läufen des ECMWF-Ensembles (die mittleren 80 %): je breiter, desto unsicherer. Das Ensemble rechnet gröber (25 km), seine Werte passen deshalb nicht exakt zur Hauptprognose. Unter den Balken: ungefähre Schneefallgrenze an Tagen mit Niederschlag (Nullgradgrenze minus 300 m, Faustregel). Schwarzer Punkt: Tag mit Notiz. Daten: Open-Meteo, Mix aus ECMWF, ICON, GFS u. a., höhenkorrigiert. Zum Gegenchecken: <a href="https://www.geosphere.at">GeoSphere Austria</a>.</p>
+ <details class="fold"><summary>So lest ihr Diagramm und Skitag-Tipp</summary><p class="note">Bester Skitag: Auswahl nach eigener Faustformel: viel Sonne, Neuschnee vom Vortag, wenig Wind und kaum Schneefall am Tag selbst. „Gut“ heißt mindestens 3 Stunden Sonne und Böen unter 60 km/h.</p><p class="note">Rote Linie Höchst-, blaue Linie Tiefsttemperatur, Balken Neuschnee in cm. Die blassen Flächen und Striche zeigen die Bandbreite aus 51 Läufen des ECMWF-Ensembles (die mittleren 80 %): je breiter, desto unsicherer. Das Ensemble rechnet gröber (25 km), seine Werte passen deshalb nicht exakt zur Hauptprognose. Unter den Balken: ungefähre Schneefallgrenze an Tagen mit Niederschlag (Nullgradgrenze minus 300 m, Faustregel). Schwarzer Punkt: Tag mit Notiz. Daten: Open-Meteo, Mix aus ECMWF, ICON, GFS u. a., höhenkorrigiert. Zum Gegenchecken: <a href="https://www.geosphere.at">GeoSphere Austria</a>.</p></details>
 </section>
 
 <section id="webcams">
@@ -298,13 +359,14 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
   <p>Kaltenbach im Tal und zwei Kameras oben in Hochzillertal, alle paar Minuten neu. Antippen vergrößert, Uhrzeit und Temperatur stehen im Bild.</p>
  </div>
  <div class="cams" id="cams"></div>
- <h3 style="margin:36px 0 6px">Achensee</h3>
+ <details class="fold"><summary>Achensee und weitere Kameras</summary>
  <p class="m" style="margin-bottom:14px;max-width:70ch">Die Kamerabetreiber am Achensee erlauben nicht, ihre Bilder auf anderen Seiten einzubinden. Die Livebilder gibt es über diese Links.</p>
  <div class="links" id="camlinks"></div>
  <form class="add" id="addcam">
   <input id="camurl" type="url" placeholder="Eigene Webcam: Bild-Adresse einfügen (…/current/1200.jpg)" aria-label="Bild-Adresse einer weiteren Webcam">
   <button class="btn" type="submit">Hinzufügen</button>
  </form>
+ </details>
 </section>
 
 <section id="anreise">
@@ -312,6 +374,31 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
   <h2><span class="kicker">Anreise</span>Über den Achensee</h2>
   <p>Von Bayern über Tegernsee und Achenpass ins Zillertal, ohne Autobahn und ohne Vignette, wenn ihr ab Wiesing über Jenbach fahrt. Bei Schnee ist die steile Kanzelkehre hinunter ins Inntal die heikle Stelle.</p>
  </div>
+ <div class="grid3">
+  <div class="box">
+   <h3>Straßenampel</h3>
+   <div id="road"></div>
+   <details class="mini"><summary>So rechnet die Ampel</summary><p class="m">Prognose für Achenpass, Achenkirch und Kanzelkehre, die schlechteste Stelle zählt. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost ab −2 °C. Räumung und Sperren kennt die Ampel nicht. cm = Neuschnee.</p></details>
+  </div>
+  <details class="fold box"><summary>Was gilt: Reifen, Maut, Fahrverbote</summary>
+   <dl class="rules">
+    <div><dt>Winterreifen</dt><dd>Pflicht bei winterlichen Verhältnissen (1.11.–15.4.), mind. 4 mm Profil. Ketten mitnehmen, Kettenpflicht kommt per Schild.</dd></div>
+    <div><dt>Vignette</dt><dd>B307, B181, B171 und B169 sind mautfrei. Nur wer bei Wiesing auf die A12 fährt, braucht eine.</dd></div>
+    <div><dt>Samstags-Fahrverbote</dt><dd>Bezirk Schwaz, 19.12.2026 bis 3.4.2027, samstags 7–19 Uhr, gegen Ausweichverkehr. Mit Unterkunft im Zillertal dürft ihr fahren, Buchungsbestätigung griffbereit.</dd></div>
+    <div><dt>Dosierampel Achenwald</dt><dd>Angaben des Landes widersprüchlich, Einsatz „bei Bedarf“. Samstags Stau einplanen.</dd></div>
+   </dl>
+  </details>
+  <div class="box">
+   <h3>Verkehr live</h3>
+   <div class="links tight" style="grid-template-columns:1fr">
+    <a class="lnk" href="https://www.asfinag.at/verkehr/"><b>ASFINAG</b><span>Staus, Sperren, Kameras auf der A12</span></a>
+    <a class="lnk" href="https://www.oeamtc.at/"><b>ÖAMTC</b><span>Passstraßen, Kettenpflicht</span></a>
+    <a class="lnk" href="https://www.tirol.gv.at/verkehr/"><b>Land Tirol</b><span>Fahrverbote, Dosierampeln</span></a>
+    <a class="lnk" href="https://www.adac.de/verkehr/verkehrsinformationen/"><b>ADAC</b><span>Anfahrt durch Bayern</span></a>
+   </div>
+  </div>
+ </div>
+ <details class="fold"><summary>Strecke Tegernsee – Kaltenbach</summary>
  <div class="route">
   <div class="stop"><b>Tegernsee</b>Kreuth, B307</div>
   <div class="stop"><b>Achenpass</b>941 m, kurz vor der Grenze</div>
@@ -321,31 +408,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
   <div class="stop"><b>Jenbach</b>B171 bis Strass, mautfrei</div>
   <div class="stop"><b>Kaltenbach</b>B169 Zillertalstraße</div>
  </div>
- <div class="grid3">
-  <div class="box">
-   <h3>Straßenampel</h3>
-   <p class="m" style="font-size:14px;margin-bottom:6px">Prognose für Achenpass, Achenkirch und Kanzelkehre, die schlechteste Stelle zählt. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost ab −2 °C. Räumung und Sperren kennt die Ampel nicht. cm = Neuschnee.</p>
-   <div id="road"></div>
-  </div>
-  <div class="box">
-   <h3>Was gilt</h3>
-   <dl class="rules">
-    <div><dt>Winterreifen</dt><dd>Pflicht bei winterlichen Verhältnissen (1.11.–15.4.), mind. 4 mm Profil. Ketten mitnehmen, Kettenpflicht kommt per Schild.</dd></div>
-    <div><dt>Vignette</dt><dd>B307, B181, B171 und B169 sind mautfrei. Nur wer bei Wiesing auf die A12 fährt, braucht eine.</dd></div>
-    <div><dt>Samstags-Fahrverbote</dt><dd>Bezirk Schwaz, 19.12.2026 bis 3.4.2027, samstags 7–19 Uhr, gegen Ausweichverkehr. Mit Unterkunft im Zillertal dürft ihr fahren, Buchungsbestätigung griffbereit.</dd></div>
-    <div><dt>Dosierampel Achenwald</dt><dd>Angaben des Landes widersprüchlich, Einsatz „bei Bedarf“. Samstags Stau einplanen.</dd></div>
-   </dl>
-  </div>
-  <div class="box">
-   <h3>Verkehr live</h3>
-   <div class="links" style="grid-template-columns:1fr">
-    <a class="lnk" href="https://www.asfinag.at/verkehr/"><b>ASFINAG</b><span>Staus, Sperren, Kameras auf der A12</span></a>
-    <a class="lnk" href="https://www.oeamtc.at/"><b>ÖAMTC</b><span>Passstraßen, Kettenpflicht</span></a>
-    <a class="lnk" href="https://www.tirol.gv.at/verkehr/"><b>Land Tirol</b><span>Fahrverbote, Dosierampeln</span></a>
-    <a class="lnk" href="https://www.adac.de/verkehr/verkehrsinformationen/"><b>ADAC</b><span>Anfahrt durch Bayern</span></a>
-   </div>
-  </div>
- </div>
+ </details>
 </section>
 
 <section id="lawine">
@@ -356,6 +419,9 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="aval" id="aval"><p class="m">Lade Lawinenbericht …</p></div>
  <div class="links">
   <a class="lnk" href="https://lawinen.report"><b>Lawinenlagebericht</b><span>Vollständiger Bericht mit Karte</span></a>
+  </div>
+ <details class="fold"><summary>Weitere Links: Skigebiet, Bus und Bahn</summary>
+ <div class="links">
   <a class="lnk" href="https://www.hochzillertal.com"><b>Hochzillertal</b><span>Lifte, Pisten, Schneebericht, Tickets</span></a>
   <a class="lnk" href="https://www.hochzillertal.com/skiregion/pistenpanorama"><b>Pistenpanorama</b><span>Hochzillertal und Hochfügen, offizieller Pistenplan</span></a>
   <a class="lnk" href="https://www.zillertal.at"><b>Zillertal</b><span>Superskipass, Skibus-Fahrpläne</span></a>
@@ -363,26 +429,24 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
   <a class="lnk" href="https://www.vvt.at"><b>VVT Tirol</b><span>Fahrplanauskunft Bus und Bahn</span></a>
   <a class="lnk" href="https://www.skiresort.info/ski-resort/kaltenbach-hochzillertalhochfuegen-ski-optimal/"><b>Skiresort.info</b><span>Pistenplan, Testberichte</span></a>
  </div>
+ </details>
 </section>
 
 <section id="liste">
  <div class="sh">
-  <h2><span class="kicker">Vor der Abfahrt</span>Packliste</h2>
-  <p>Häkchen werden nur auf diesem Gerät gespeichert.</p>
+  <h2><span class="kicker">Notruf und Packliste</span>Für den Notfall</h2>
+  <p>Bergrettung <a href="tel:140">140</a>, Euro-Notruf <a href="tel:112">112</a>. Antippen ruft an.</p>
  </div>
- <div class="two">
-  <div class="box"><ul class="check" id="check"></ul></div>
-  <div class="box">
-   <h3>Notruf Österreich</h3>
+ <details class="fold"><summary>Alle Notrufnummern</summary>
    <div class="sos">
-    <div class="wide"><b>140</b><span>Bergrettung, für Unfälle auf und neben der Piste</span></div>
-    <div><b>112</b>Euro-Notruf</div>
-    <div><b>144</b>Rettung</div>
-    <div><b>133</b>Polizei</div>
-    <div><b>122</b>Feuerwehr</div>
+    <div class="wide"><b><a href="tel:140">140</a></b><span>Bergrettung, für Unfälle auf und neben der Piste</span></div>
+    <div><b><a href="tel:112">112</a></b>Euro-Notruf</div>
+    <div><b><a href="tel:144">144</a></b>Rettung</div>
+    <div><b><a href="tel:133">133</a></b>Polizei</div>
+    <div><b><a href="tel:122">122</a></b>Feuerwehr</div>
    </div>
-  </div>
- </div>
+ </details>
+ <details class="fold"><summary>Packliste <small>nur auf diesem Gerät gespeichert</small></summary><ul class="check" id="check"></ul></details>
 </section>
 
 </main>
@@ -392,7 +456,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 <footer>
  <div class="wrap">
   <b>Kaltenbach</b>
-  <span>Wetter: Open-Meteo.com (CC BY 4.0). Lawinen: Lawinenwarndienst Tirol, avalanche.report. Webcams: foto-webcam.eu und Partner.</span>
+  <span>Wetter: Open-Meteo.com, Reserve MET Norway (beide CC BY 4.0). Liftstatus: Pistenplan der Bergbahnen (Intermaps). Lawinen: Lawinenwarndienst Tirol, avalanche.report. Webcams: foto-webcam.eu und Partner.</span>
   <span>Verkehrsregeln Stand Dezember 2026, vor der Fahrt prüfen.</span>
  </div>
 </footer>
@@ -477,7 +541,7 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.se
  if(ok(q.get('an'))){trip.arr=q.get('an');trip.dep=ok(q.get('ab'))&&q.get('ab')>=trip.arr?q.get('ab'):'';store.set('trip',trip);
   history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>toast('Reisedaten aus dem Link übernommen'),600)}}
 $('arr').value=trip.arr;$('dep').value=trip.dep;
-function onTrip(){trip.arr=$('arr').value;trip.dep=$('dep').value;store.set('trip',trip);drawCount();drawAll()}
+function onTrip(){trip.arr=$('arr').value;trip.dep=$('dep').value;store.set('trip',trip);orderPage();drawCount();drawAll()}
 $('share').addEventListener('click',async()=>{
  if(!trip.arr){toast('Bitte zuerst die Anreise eintragen');$('arr').focus();return}
  const u=location.origin+location.pathname+'?'+new URLSearchParams(trip.dep?{an:trip.arr,ab:trip.dep}:{an:trip.arr});
@@ -504,9 +568,51 @@ const FULL={current:'temperature_2m,apparent_temperature,weather_code,wind_speed
 const BASIC={current:'temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m',
  daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_gusts_10m_max'};
 const url=(p,q)=>'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:p.lat,longitude:p.lon,elevation:p.ele,timezone:'Europe/Vienna',forecast_days:16,wind_speed_unit:'kmh',...q});
-async function load(p){
- for(const q of[FULL,BASIC]){try{const r=await fetch(url(p,q));if(r.ok)return await r.json()}catch(e){}}
- throw new Error('offline');
+// Reserve: MET Norway, wenn Open-Meteo ausfällt oder das Tageslimit des Anschlusses erreicht ist.
+// Liefert ca. 9 Tage, keine Böen, keine Schneehöhe. Umgerechnet in das Format von Open-Meteo.
+let omPause=0,omLimit=false;
+const OMKEEP=3*3600e3;
+async function omFetch(p,q){
+ if(Date.now()<omPause)throw new Error('limit');
+ const r=await fetch(url(p,q));
+ if(r.status===429){omLimit=true;omPause=Date.now()+20*6e4;throw new Error('limit')}
+ if(!r.ok)throw new Error('http');
+ omLimit=false;const d=await r.json();d._src='om';d._t=Date.now();return d;
+}
+const METC={clearsky:0,fair:1,partlycloudy:2,cloudy:3,fog:45,lightrain:61,rain:63,heavyrain:65,lightrainshowers:80,rainshowers:81,heavyrainshowers:82,lightsnow:71,snow:73,heavysnow:75,lightsnowshowers:85,snowshowers:85,heavysnowshowers:86,lightsleet:71,sleet:73,heavysleet:75,lightsleetshowers:85,sleetshowers:85,heavysleetshowers:86};
+const metCode=y=>{const b=String(y||'').replace(/_(day|night|polartwilight)$/,'');return/thunder/.test(b)?95:METC[b]??3};
+const viParts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const viLocal=iso=>viParts.format(new Date(iso)).replace(' ','T');
+async function loadMet(p){
+ const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${(+p.lat).toFixed(4)}&lon=${(+p.lon).toFixed(4)}&altitude=${p.ele}`);
+ if(!r.ok)throw new Error('met');
+ const ts=(await r.json()).properties.timeseries,h={time:[],temperature_2m:[],snowfall:[],weather_code:[],wind_gusts_10m:[],is_day:[]},days={};
+ for(const e of ts){
+  const D=e.data,I=D.instant.details,n=D.next_1_hours||D.next_6_hours;if(!n)continue;
+  const len=D.next_1_hours?1:6,t=viLocal(e.time),day=t.slice(0,10),hr=+t.slice(11,13),y=n.summary.symbol_code,mm=n.details.precipitation_amount||0;
+  // Schnee nur, wenn das Symbol Schnee meldet; Schneeregen halb. 1 mm Wasser = 0,7 cm, wie bei Open-Meteo
+  const cm=/snow/.test(y)?mm*.7:/sleet/.test(y)?mm*.35:0;
+  if(len===1){h.time.push(t);h.temperature_2m.push(I.air_temperature);h.snowfall.push(cm);h.weather_code.push(metCode(y));h.wind_gusts_10m.push(null);h.is_day.push(/_night/.test(y)?0:/_day/.test(y)?1:(hr>=8&&hr<17?1:0))}
+  const d=days[day]??={T:[],mm:0,cm:0,c:[],sun:[]};
+  d.T.push(I.air_temperature);if(len===6)d.T.push(n.details.air_temperature_max,n.details.air_temperature_min);
+  d.mm+=mm;d.cm+=cm;
+  if(hr>=(len===6?6:8)&&hr<17){d.c.push(metCode(y));d.sun.push(1-(I.cloud_area_fraction??100)/100)}
+ }
+ const k=Object.keys(days).sort().filter(x=>days[x].T.length>1),dy={time:k,weather_code:[],temperature_2m_max:[],temperature_2m_min:[],precipitation_sum:[],snowfall_sum:[],wind_gusts_10m_max:[],sunshine_duration:[]};
+ for(const x of k){const d=days[x],T=d.T.filter(v=>v!=null),n={};d.c.forEach(c=>n[c]=(n[c]||0)+1);
+  // häufigstes Tagwetter, bei Gleichstand das schlechtere
+  const c=Object.keys(n).map(Number).sort((a,b)=>n[b]-n[a]||b-a)[0];
+  dy.weather_code.push(c??3);dy.temperature_2m_max.push(Math.max(...T));dy.temperature_2m_min.push(Math.min(...T));
+  dy.precipitation_sum.push(d.mm);dy.snowfall_sum.push(d.cm);dy.wind_gusts_10m_max.push(null);
+  dy.sunshine_duration.push(d.sun.length?d.sun.reduce((a,b)=>a+b,0)/d.sun.length*8*3600:0)}
+ const I=ts[0].data.instant.details;
+ return{_src:'met',_t:Date.now(),current:{temperature_2m:I.air_temperature,apparent_temperature:I.apparent_air_temperature??null,weather_code:h.weather_code[0],wind_speed_10m:I.wind_speed*3.6,wind_gusts_10m:null,snow_depth:null,is_day:h.is_day[0]},daily:dy,hourly:h};
+}
+async function load(p,qs=[FULL,BASIC]){
+ for(const q of qs){try{return await omFetch(p,q)}catch(e){if(e.message==='limit')break}}
+ // frische Open-Meteo-Daten sind besser als die Reserve
+ const old=DATA[p.id];if(old&&old._src==='om'&&Date.now()-old._t<OMKEEP&&old.daily.time[0]===todayStr())return old;
+ return loadMet(p);
 }
 /* Offline: letzte Daten im Handy merken, alte Tage abschneiden */
 const hm=ts=>{const t=new Date(ts);return`${pad(t.getHours())}:${pad(t.getMinutes())} Uhr`};
@@ -528,13 +634,15 @@ function useCache(){
  FROM_CACHE=true;$('stamp').textContent=`Offline · gespeicherter Stand ${dstamp(c.t)}`;return true;
 }
 async function loadAll(){
- const extra=Promise.allSettled(ROADPTS.filter(p=>p.lat).map(async p=>{const r=await fetch(url(p,{daily:BASIC.daily}));if(!r.ok)throw 0;DATA[p.id]=await r.json()}));
- const res=await Promise.allSettled(PLACES.map(load));
+ const extra=Promise.allSettled(ROADPTS.filter(p=>p.lat).map(async p=>{DATA[p.id]=await load(p,[{daily:BASIC.daily}])}));
+ const res=await Promise.allSettled(PLACES.map(p=>load(p)));
  await extra;
  res.forEach((r,i)=>{if(r.status==='fulfilled')DATA[PLACES[i].id]=r.value});
  const ok=res.some(r=>r.status==='fulfilled');
- if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});$('stamp').textContent=`Stand ${hm(Date.now())}`}
- else if(!useCache())$('stamp').textContent='Wetter gerade nicht erreichbar';
+ if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});const v=PLACES.map(p=>DATA[p.id]).filter(Boolean),met=v.some(d=>d._src==='met'),t=Math.min(...v.map(d=>d._t||Date.now()));
+  $('stamp').textContent=`Stand ${dstamp(t)}`+(met?' · Reserve MET Norway':'');
+  $('src').hidden=!met;$('src').textContent=met?`Open-Meteo ${omLimit?'hat das Tageslimit für deinen Internetanschluss erreicht':'antwortet gerade nicht'}. Die Werte kommen deshalb ganz oder teilweise von MET Norway: nur etwa 9 Tage, keine Böen und keine Schneehöhe, Sonnenstunden aus der Bewölkung geschätzt. Der heutige Tag zählt erst ab jetzt.`:''}
+ else if(!useCache())$('stamp').textContent=navigator.onLine===false?'Offline, noch keine Daten gespeichert':omLimit?'Tageslimit bei Open-Meteo erreicht, Reserve antwortet nicht':'Wetterdienste gerade nicht erreichbar';
  drawAll();
  loadEns();loadPast();
 }
@@ -589,12 +697,12 @@ function drawHero(){
   const c=t.current,[k,txt]=wx(c.weather_code);
   $('htemp').textContent=r0(c.temperature_2m)+'°';
   $('hcond').innerHTML=icon(k,34,c.is_day===0)+esc(txt);
-  $('hfeel').textContent=(c.apparent_temperature!=null?`Gefühlt ${r0(c.apparent_temperature)}°, `:'')+`Wind ${r0(c.wind_speed_10m)} km/h, Böen ${r0(c.wind_gusts_10m)}`;
+  $('hfeel').textContent=(c.apparent_temperature!=null?`Gefühlt ${r0(c.apparent_temperature)}°, `:'')+`Wind ${r0(c.wind_speed_10m)} km/h`+(c.wind_gusts_10m!=null?`, Böen ${r0(c.wind_gusts_10m)}`:'');
  }
  const st=[];
  if(b){
   const c=b.current,[k]=wx(c.weather_code);
-  st.push(['Oben, 2.300 m',`${icon(k,30,c.is_day===0)}${r0(c.temperature_2m)}°`,`Böen ${r0(c.wind_gusts_10m)} km/h`]);
+  st.push(['Oben, 2.300 m',`${icon(k,30,c.is_day===0)}${r0(c.temperature_2m)}°`,c.wind_gusts_10m!=null?`Böen ${r0(c.wind_gusts_10m)} km/h`:`Wind ${r0(c.wind_speed_10m)} km/h`]);
   const past=PAST&&PAST.last===yesterday()?`letzte 3 Tage ${r0(PAST.sum)} cm, `:'';
   st.push(['Neuschnee oben (Modell)',`${r0(b.daily.snowfall_sum[0]??0)}<em>cm heute</em>`,`${past}morgen ${r0(b.daily.snowfall_sum[1]??0)} cm`]);
   if(c.snow_depth!=null)st.push(['Schneehöhe oben',`${r0(c.snow_depth*100)}<em>cm</em>`,'Schätzung aus dem Modell']);
@@ -666,7 +774,7 @@ function drawHours(){
   if(dk>d.daily.time[1]||hr<7||hr>21||key<nowKey)return;
   if(dk!==day){day=dk;out+=`<div class="hday">${dk===todayStr()?'Heute':'Morgen'}</div>`}
   const[k,txt]=wx(h.weather_code[i]),sn=h.snowfall[i]??0,g=h.wind_gusts_10m[i];
-  out+=`<div class="hr${key===nowKey?' now':''}${g>=50?' gust':''}" title="${esc(txt)}"><span class="t">${key===nowKey?'Jetzt':pad(hr)+' Uhr'}</span>${icon(k,30,!!h.is_day&&h.is_day[i]===0)}<b>${r0(h.temperature_2m[i])}°</b><span class="${sn>=0.1?'s':'s0'}">${sn>=0.1?r1(sn)+' cm':'–'}</span><span class="g">Böen ${r0(g)}</span></div>`;
+  out+=`<div class="hr${key===nowKey?' now':''}${g>=50?' gust':''}" title="${esc(txt)}"><span class="t">${key===nowKey?'Jetzt':pad(hr)+' Uhr'}</span>${icon(k,30,!!h.is_day&&h.is_day[i]===0)}<b>${r0(h.temperature_2m[i])}°</b><span class="${sn>=0.1?'s':'s0'}">${sn>=0.1?r1(sn)+' cm':'–'}</span><span class="g">${g==null?'–':'Böen '+r0(g)}</span></div>`;
  });
  el.innerHTML=out||'<p class="m" style="padding:20px">Keine Stunden mehr für heute und morgen.</p>';
 }
@@ -684,12 +792,13 @@ function drawBest(){
  const score=i=>{const sun=dy.sunshine_duration?dy.sunshine_duration[i]/3600:5,prev=i>0?dy.snowfall_sum[i-1]??0:0,sn=dy.snowfall_sum[i]??0,g=dy.wind_gusts_10m_max[i]??0;return sun+Math.min(prev,30)/3-(sn>=2?3:0)-Math.max(0,g-40)/5};
  const b=idx.reduce((a,i)=>score(i)>score(a)?i:a,idx[0]),dt=parseDay(dy.time[b]),prev=b>0?dy.snowfall_sum[b-1]??0:0;
  bestIdx=b;
+ const noWind=dy.wind_gusts_10m_max[b]==null;
  bestOk=(!dy.sunshine_duration||dy.sunshine_duration[b]>=3*3600)&&(dy.wind_gusts_10m_max[b]??0)<60;
  const dn=`${b===0?'Heute':b===1?'Morgen':WDL[dt.getDay()]}, ${dt.getDate()}.${dt.getMonth()+1}.`,[bk,btxt]=wx(dy.weather_code[b]);
- const parts=[];if(dy.sunshine_duration)parts.push(`${r0(dy.sunshine_duration[b]/3600)} h Sonne`);parts.push(`Böen bis ${r0(dy.wind_gusts_10m_max[b])} km/h`);if(prev>=1)parts.push(`${r0(prev)} cm Neuschnee am Vortag`);
+ const parts=[];if(dy.sunshine_duration)parts.push(`${r0(dy.sunshine_duration[b]/3600)} h Sonne`);parts.push(noWind?'Böen unbekannt':`Böen bis ${r0(dy.wind_gusts_10m_max[b])} km/h`);if(prev>=1)parts.push(`${r0(prev)} cm Neuschnee am Vortag`);
  el.hidden=false;
  const span=inTrip.length?'in eurem Urlaub, soweit die 7-Tage-Prognose reicht':'der nächsten 7 Tage';
- el.innerHTML=`${icon(bk,56)}<div><small>${bestOk?'Bester Skitag '+span:'Kein richtig guter Skitag '+(inTrip.length?span:'in den nächsten 7 Tagen')+'. Am ehesten:'}</small><b>${dn}</b><small>${esc([btxt,...parts].join(' · '))}</small><small class="why">Auswahl nach eigener Faustformel: viel Sonne, Neuschnee vom Vortag, wenig Wind und kaum Schneefall am Tag selbst. „Gut“ heißt mindestens 3 Stunden Sonne und Böen unter 60 km/h.</small></div>`;
+ el.innerHTML=`${icon(bk,56)}<div><small>${bestOk?(noWind?'Voraussichtlich bester Skitag ':'Bester Skitag ')+span:'Kein richtig guter Skitag '+(inTrip.length?span:'in den nächsten 7 Tagen')+'. Am ehesten:'}</small><b>${dn}</b><small>${esc([btxt,...parts].join(' · '))}</small></div>`;
 }
 
 /* 16-Tage-Kurve */
@@ -764,7 +873,7 @@ function drawDay(){
  const kv=[['Tiefst / Höchst',`${r0(dy.temperature_2m_min[i])}° / ${r0(dy.temperature_2m_max[i])}°`],['Neuschnee',`${r1(dy.snowfall_sum[i])}<span>cm</span>`],['Niederschlag',`${r1(dy.precipitation_sum[i])}<span>mm</span>`]];
  if(dy.precipitation_probability_max&&dy.precipitation_probability_max[i]!=null)kv.push(['Wahrscheinlichkeit',`${dy.precipitation_probability_max[i]}<span>%</span>`]);
  if(dy.sunshine_duration)kv.push(['Sonne',`${r0(dy.sunshine_duration[i]/3600)}<span>h</span>`]);
- kv.push(['Böen bis',`${r0(dy.wind_gusts_10m_max[i])}<span>km/h</span>`]);
+ if(dy.wind_gusts_10m_max[i]!=null)kv.push(['Böen bis',`${r0(dy.wind_gusts_10m_max[i])}<span>km/h</span>`]);
  if(fz!=null)kv.push(['Nullgradgrenze',`${m100(fz)}<span>m</span>`]);
  if(dy.sunrise)kv.push(['Hell',`${dy.sunrise[i].slice(11)}–${dy.sunset[i].slice(11)}`]);
  const p=PLACES.find(x=>x.id===sel);
@@ -800,6 +909,60 @@ function drawAll(){
 }
 const chartRO=new ResizeObserver(()=>{if(DATA[sel])drawChart()});chartRO.observe($('chart'));
 
+/* Lifte und Pisten: Daten des offiziellen Pistenplans (Intermaps) */
+const LIFTURL='https://zillertal.intermaps.com/hochzillertal_spieljoch/data?lang=de',LIFTMAP='https://zillertal.intermaps.com/hochzillertal_spieljoch?lang=de';
+const LAREA=[['hz','Hochzillertal'],['hf','Hochfügen'],['sj','Spieljoch'],['x','Weitere']];
+const larea=id=>{id=+id;return id<=23390?'hz':(id>=23402&&id<=23452)||id===24624||id===25020?'hf':(id>=23611&&id<=23675)||id===24196||id===24251?'sj':'x'};
+const LST={open:'offen',in_preparation:'in Vorbereitung',closed:'geschlossen',closed_atmos:'zu, Wetter',closed_avalanche:'zu, Lawinengefahr',closed_outoforder:'zu, Störung'};
+const lsort={g:0,y:1,r:2,n:3},lcol=s=>s==='open'?'g':s==='in_preparation'?'y':/^closed/.test(s||'')?'r':'n';
+let LIFT=store.get('lift',null),lsel=store.get('lsel','hz'),lerr=false;
+async function loadLift(){
+ try{
+  const r=await fetch(LIFTURL);if(!r.ok)throw 0;const j=await r.json();
+  const pick=a=>(a||[]).map(x=>x.popup).filter(q=>q&&q.id&&q.title).map(q=>({i:q.id,t:q.title.replace(/(\S)- (?=\S)/g,'$1-'),s:q.status||'unknown',u:q.subtitle||'',d:q.difficulty||''}));
+  const L={u:j.lastUpdate,l:pick(j.lifts),p:pick(j.slopes)};
+  if(!L.l.length||!L.p.length||!L.u)throw 0;
+  LIFT=L;lerr=false;store.set('lift',L);
+ }catch(e){lerr=true}
+ drawLift();
+}
+function drawLift(){
+ const el=$('lbox'),lnk=`<a href="${LIFTMAP}" target="_blank" rel="noopener">Offizieller Pistenplan mit Karte</a>`;
+ if(!LIFT){$('ltabs').innerHTML='';el.innerHTML=lerr?`<p class="err">Liftstatus gerade nicht abrufbar.</p><p>${lnk}</p>`:'<p class="m">Lade Liftstatus …</p>';return}
+ const day=LIFT.u.slice(0,10),fresh=day===viLocal(Date.now()).slice(0,10),dt=parseDay(day),hhmm=LIFT.u.slice(11,16);
+ $('lstamp').textContent=`Lifte und Pisten · Stand ${fresh?'heute':WD[dt.getDay()]+' '+dt.getDate()+'.'+(dt.getMonth()+1)+'.'}, ${hhmm} Uhr`;
+ const has=LAREA.filter(([k])=>LIFT.l.concat(LIFT.p).some(x=>larea(x.i)===k));if(!has.some(([k])=>k===lsel))lsel=has[0][0];
+ $('ltabs').innerHTML=has.map(([k,n])=>`<button type="button" data-id="${k}" aria-pressed="${k===lsel}">${n}</button>`).join('');
+ const by=a=>a.filter(x=>larea(x.i)===lsel).map((x,n)=>({...x,n})).sort((a,b)=>lsort[lcol(a.s)]-lsort[lcol(b.s)]||a.n-b.n);
+ const l=by(LIFT.l),q=by(LIFT.p),cnt=a=>a.filter(x=>x.s==='open').length;
+ const dif={easy:['b','leicht'],intermediate:['r','mittel'],medium:['r','mittel'],difficult:['s','schwer']};
+ const dd=x=>dif[x.d]||(/leicht/.test(x.u)?dif.easy:/mittel/.test(x.u)?dif.medium:/schwer/.test(x.u)?dif.difficult:null);
+ const li=(x,ps)=>{const f=ps?dd(x):null,sp=x.s!=='open'&&x.s!=='closed'?LST[x.s]||'unbekannt':'';
+  return`<li${ps&&f?` title="${f[1]}"`:''}>${f?`<em class="df ${f[0]}"></em>`:''}${esc(x.t)}${sp?` <small>${esc(sp)}</small>`:''}</li>`};
+ const grp=(a,ps)=>{const o=a.filter(x=>x.s==='open'),z=a.filter(x=>x.s!=='open');
+  return(o.length?`<h4><i class="light ${fresh?'g':'n'}"></i>Offen</h4><ul class="chips">${o.map(x=>li(x,ps)).join('')}</ul>`:'')+(z.length?`<h4><i class="light ${fresh?'r':'n'}"></i>Nicht offen</h4><ul class="chips off">${z.map(x=>li(x,ps)).join('')}</ul>`:'')};
+ const con=LIFT.l.find(x=>x.i==='23404');
+ const val=q.filter(x=>/Talabfahrt/.test(x.u)&&(lsel!=='hf'));
+ el.innerHTML=`${!fresh||lerr?`<p class="err" style="margin-bottom:12px">${fresh?'Gerade nicht abrufbar, das ist der letzte gespeicherte Stand.':'Dieser Stand ist nicht von heute. Bitte im offiziellen Pistenplan nachsehen.'}</p>`:''}
+ <div class="lsum"><div><b>${cnt(l)}<small>/${l.length}</small></b><span>Lifte offen</span></div><div><b>${cnt(q)}<small>/${q.length}</small></b><span>Pisten offen</span></div>${con&&lsel!=='sj'?`<div class="con"><i class="light ${fresh?lcol(con.s):'n'}"></i><span>Zillertal Shuttle, Verbindung Hochzillertal – Hochfügen: <b>${LST[con.s]||'unbekannt'}</b></span></div>`:''}</div>
+ ${val.length?`<h3 class="lh">Talabfahrten</h3><ul class="ll">${val.map(x=>`<li><i class="light ${fresh?lcol(x.s):'n'}"></i><span>${esc(x.t)}</span><b>${LST[x.s]||'unbekannt'}</b></li>`).join('')}</ul>`:''}
+ <details class="fold" data-k="l"${lopen.l?' open':''}><summary>Alle Lifte <small>${cnt(l)} offen, ${l.length-cnt(l)} nicht offen</small></summary>${grp(l)}</details>
+ <details class="fold" data-k="p"${lopen.p?' open':''}><summary>Alle Pisten <small>${cnt(q)} offen, ${q.length-cnt(q)} nicht offen</small></summary><p class="m leg"><em class="df b"></em>leicht <em class="df r"></em>mittel <em class="df s"></em>schwer</p>${grp(q,true)}</details>
+ <p class="note">${lnk}. Schlepplifte und Zauberteppiche zählen mit.</p>`;
+}
+const lopen={l:true,p:false};
+$('lbox').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)lopen[k]=e.target.open},true);
+$('ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lsel=b.dataset.id;store.set('lsel',lsel);drawLift()});
+
+/* Reihenfolge nach Reisephase: im Urlaub zuerst Berg, an Reisetagen zuerst die Straße */
+function orderPage(){
+ const t=todayStr(),travel=!!trip.arr&&(t===trip.arr||t===trip.dep),on=isTrip(t);
+ const o=travel?['anreise','stunden','lifte','webcams','lawine','prognose','liste']:on?['stunden','lifte','webcams','lawine','prognose','anreise','liste']:['stunden','prognose','webcams','lifte','lawine','anreise','liste'];
+ const m=document.querySelector('main'),nav=document.querySelector('.nav');
+ if([...m.children].map(x=>x.id).join()===o.join())return;
+ for(const id of o){m.appendChild($(id));nav.appendChild(nav.querySelector(`[href="#${id}"]`))}
+}
+
 /* Lawine */
 const AV_REG=[{id:'AT-07-16',label:'Hochzillertal und Hochfügen',note:'Region Tuxer Alpen Ost'}];
 const AV_LVL={low:[1,'gering'],moderate:[2,'mäßig'],considerable:[3,'erheblich'],high:[4,'groß'],very_high:[5,'sehr groß']};
@@ -821,7 +984,7 @@ async function loadAval(){
     ${ratings.map(x=>{const[l,t]=AV_LVL[x.mainValue];return`<div class="lvl"><i class="l${l}">${l}</i><div><b>${t}</b><br><span class="m">${esc(elev(x.elevation))||'alle Höhen'}${x.validTimePeriod&&x.validTimePeriod!=='all_day'?(x.validTimePeriod==='earlier'?', vormittags':', nachmittags'):''}</span></div></div>`}).join('')}
     ${(b.avalancheProblems||[]).length?`<div class="tags">${[...new Set(b.avalancheProblems.map(p=>AV_PROB[p.problemType]||p.problemType))].map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
     ${b.avalancheActivity&&b.avalancheActivity.highlights?`<p>${esc(b.avalancheActivity.highlights)}</p>`:''}
-    ${max>=3?'<p style="margin-top:10px"><b>Abseits der Piste nur mit Erfahrung und Ausrüstung.</b> Auf geöffneten Pisten seid ihr geschützt.</p>':''}</div>`;
+    ${max>=3?'<p style="margin-top:10px"><b>Abseits der Piste nur mit Erfahrung und Ausrüstung.</b> Geöffnete Pisten werden vom Skigebiet gesichert. Sperren unbedingt beachten.</p>':''}</div>`;
   }).join('');
   store.set('aval',{t:Date.now(),html:el.innerHTML,a:AVAL});
  }catch(e){
@@ -868,10 +1031,11 @@ const ticks=store.get('check',{});
 $('check').innerHTML=CHECK.map((t,i)=>`<li><label><input type="checkbox" data-k="${i}" ${ticks[i]?'checked':''}><span>${esc(t)}</span></label></li>`).join('');
 $('check').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;store.set('check',ticks)});
 
-$('reload').addEventListener('click',()=>{loadAll();refreshCams();loadAval()});
-drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;drawAll();loadAll();loadAval();
+$('reload').addEventListener('click',()=>{omPause=0;loadAll();refreshCams();loadAval();loadLift()});
+drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;orderPage();drawAll();drawLift();loadAll();loadAval();loadLift();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);
+setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden)loadLift()},10*6e4);
+let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();orderPage();loadAll();loadLift();loadAval();refreshCams()}});
 }
 </script>
 </body>
