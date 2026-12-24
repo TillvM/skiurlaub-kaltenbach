@@ -229,7 +229,10 @@ footer{margin-top:80px;background:#0d1117;color:#aab6c2;font-size:14px}
 footer .wrap{padding-block:30px 44px;display:grid;gap:6px}
 footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 .fold.box,.fold.box[open]{padding:0 18px}.fold.box[open]{padding-bottom:18px}
-.hero .wrap{text-shadow:0 1px 3px rgba(0,0,0,.65)}#hfeel{color:#fff}
+.hero .wrap{text-shadow:0 1px 3px rgba(0,0,0,.65)}#hfeel,#hmeas{color:#fff}#hmeas{display:block}
+.meas{margin:0 0 16px}.meas h3{font-size:18px;margin-bottom:10px}.meas h3 small{font:400 14px var(--text);color:var(--mute);margin-left:6px}
+.meas>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px}.meas>div>div{border-left:3px solid var(--line);padding-left:12px}.meas div b{display:block;font-family:var(--disp);font-size:26px;font-weight:800;line-height:1.15}.meas div small{font-size:14px;color:var(--mute);display:block;line-height:1.4}
+@media(max-width:760px){.meas>div.mg{grid-template-columns:minmax(0,1fr);gap:0}.meas>.mg>div{border:0;border-bottom:1px solid var(--line);padding:7px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.meas .mg b{grid-row:1/3;grid-column:2;text-align:right;font-size:24px}.meas .mg small{grid-column:1;font-size:13px}.meas .mg small:first-child{color:var(--ink);font-weight:600;font-size:15px}}
 .err{color:var(--red)}
 
 /* Einklappen */
@@ -248,6 +251,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 .tight{grid-template-columns:1fr 1fr!important;gap:8px}.tight .lnk{padding:10px 12px}
 
 /* Lifte */
+.lend{padding:12px 16px;border-radius:12px;background:var(--soft);margin-bottom:14px;font-size:15px}.lend b{display:block}
 .lsum{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:center;margin-bottom:6px}
 .lsum>div>b{display:block;font-family:var(--disp);font-size:46px;font-weight:800;line-height:1}
 .lsum>div>b small{font-size:24px;color:var(--mute)}
@@ -298,7 +302,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
   <div class="kick"><span class="live">Live</span><span>Kaltenbach im Zillertal, 560 m</span><span id="stamp">Lade Wetter …</span></div>
   <div class="hnow">
    <div class="htemp" id="htemp">–°</div>
-   <div class="hcond"><b id="hcond">&nbsp;</b><span id="hfeel"></span></div>
+   <div class="hcond"><b id="hcond">&nbsp;</b><span id="hfeel"></span><span id="hmeas"></span></div>
   </div>
   <p class="sum" id="sum"></p>
   <p class="src" id="src" hidden></p>
@@ -327,13 +331,14 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
   <p>Von 7 bis 21 Uhr. Orange markierte Böen ab 50 km/h heißen: Exponierte Lifte können stehen.</p>
  </div>
  <div class="seg" id="tabs2"></div>
+ <div class="meas" id="meas" hidden></div>
  <div class="hours" id="hours"><p class="m" style="padding:20px">Lade …</p></div>
 </section>
 
 <section id="lifte">
  <div class="sh">
   <h2><span class="kicker" id="lstamp">Lifte und Pisten</span>Was ist offen?</h2>
-  <p>Direkt aus dem Pistenplan der Bergbahnen. Außerhalb der Betriebszeiten sagt der Status wenig aus. Vor Ort gilt immer die Anzeige am Lift.</p>
+  <p>Direkt aus dem Pistenplan der Bergbahnen. Vor Ort gilt immer die Anzeige am Lift.</p>
  </div>
  <div class="seg" id="ltabs"></div>
  <div id="lbox"><p class="m">Lade Liftstatus …</p></div>
@@ -377,8 +382,8 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="grid3">
   <div class="box">
    <h3>Straßenampel</h3>
-   <div id="road"></div>
-   <details class="mini"><summary>So rechnet die Ampel</summary><p class="m">Prognose für Achenpass, Achenkirch und Kanzelkehre, die schlechteste Stelle zählt. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost ab −2 °C. Räumung und Sperren kennt die Ampel nicht. cm = Neuschnee.</p></details>
+   <div id="rmeas"></div><div id="road"></div>
+   <details class="mini"><summary>So rechnet die Ampel</summary><p class="m">Prognose für Achenpass, Achenkirch und Kanzelkehre, die schlechteste Stelle zählt. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost ab −2 °C. Heute wird sie auch gelb, wenn in Achenkirch oder nahe dem Achenpass Frost gemessen wird. Räumung und Sperren kennt die Ampel nicht. cm = Neuschnee.</p></details>
   </div>
   <details class="fold box"><summary>Was gilt: Reifen, Maut, Fahrverbote</summary>
    <dl class="rules">
@@ -456,7 +461,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 <footer>
  <div class="wrap">
   <b>Kaltenbach</b>
-  <span>Wetter: Open-Meteo.com, Reserve MET Norway (beide CC BY 4.0). Liftstatus: Pistenplan der Bergbahnen (Intermaps). Lawinen: Lawinenwarndienst Tirol, avalanche.report. Webcams: foto-webcam.eu und Partner.</span>
+  <span>Wetter: Open-Meteo.com, Reserve MET Norway (beide CC BY 4.0). Liftstatus: Pistenplan der Bergbahnen (Intermaps). Messwerte: Lawinenwarndienst Tirol, Hydrographischer Dienst Tirol, GeoSphere Austria (CC BY 4.0). Lawinen: Lawinenwarndienst Tirol, avalanche.report. Webcams: foto-webcam.eu und Partner.</span>
   <span>Verkehrsregeln Stand Dezember 2026, vor der Fahrt prüfen.</span>
  </div>
 </footer>
@@ -641,7 +646,7 @@ async function loadAll(){
  const ok=res.some(r=>r.status==='fulfilled');
  if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});const v=PLACES.map(p=>DATA[p.id]).filter(Boolean),met=v.some(d=>d._src==='met'),t=Math.min(...v.map(d=>d._t||Date.now()));
   $('stamp').textContent=`Stand ${dstamp(t)}`+(met?' · Reserve MET Norway':'');
-  $('src').hidden=!met;$('src').textContent=met?`Open-Meteo ${omLimit?'hat das Tageslimit für deinen Internetanschluss erreicht':'antwortet gerade nicht'}. Die Werte kommen deshalb ganz oder teilweise von MET Norway: nur etwa 9 Tage, keine Böen und keine Schneehöhe, Sonnenstunden aus der Bewölkung geschätzt. Der heutige Tag zählt erst ab jetzt.`:''}
+  $('src').hidden=!met;$('src').textContent=met?`Open-Meteo ${omLimit?'hat das Tageslimit für deinen Internetanschluss erreicht':'antwortet gerade nicht'}. Die Werte kommen deshalb ganz oder teilweise von MET Norway: nur etwa 9 Tage, keine Böen-Vorhersage, Sonnenstunden aus der Bewölkung geschätzt. Der heutige Tag zählt erst ab jetzt.`:''}
  else if(!useCache())$('stamp').textContent=navigator.onLine===false?'Offline, noch keine Daten gespeichert':omLimit?'Tageslimit bei Open-Meteo erreicht, Reserve antwortet nicht':'Wetterdienste gerade nicht erreichbar';
  drawAll();
  loadEns();loadPast();
@@ -697,15 +702,21 @@ function drawHero(){
   const c=t.current,[k,txt]=wx(c.weather_code);
   $('htemp').textContent=r0(c.temperature_2m)+'°';
   $('hcond').innerHTML=icon(k,34,c.is_day===0)+esc(txt);
-  $('hfeel').textContent=(c.apparent_temperature!=null?`Gefühlt ${r0(c.apparent_temperature)}°, `:'')+`Wind ${r0(c.wind_speed_10m)} km/h`+(c.wind_gusts_10m!=null?`, Böen ${r0(c.wind_gusts_10m)}`:'');
+  $('hfeel').textContent=(c.apparent_temperature!=null&&!mst('tal')?`Gefühlt ${r0(c.apparent_temperature)}°, `:'')+`Wind ${r0(c.wind_speed_10m)} km/h`+(c.wind_gusts_10m!=null?`, Böen ${r0(c.wind_gusts_10m)}`:'');
  }
- const st=[];
- if(b){
-  const c=b.current,[k]=wx(c.weather_code);
-  st.push(['Oben, 2.300 m',`${icon(k,30,c.is_day===0)}${r0(c.temperature_2m)}°`,c.wind_gusts_10m!=null?`Böen ${r0(c.wind_gusts_10m)} km/h`:`Wind ${r0(c.wind_speed_10m)} km/h`]);
+ const mt=mst('tal');if(mt)$('htemp').textContent=r0(mt.m.TL)+'°';
+ $('hmeas').textContent=mt?`Gemessen ${ht(mt.m.t)} Uhr, ${mt.n}`:'';
+ const st=[],mb=mst('berg'),sn=snowNow();
+ if(b||mb){
+  const c=b?b.current:{},[k]=wx(c.weather_code),ic=b?icon(k,30,c.is_day===0):'';
+  if(mb)st.push(['Oben, gemessen',`${ic}${r0(mb.m.TL)}°`,(mb.m.FFX!=null?`Böen ${r0(mb.m.FFX)} km/h, `:'')+mb.n]);
+  else st.push(['Oben, 2.300 m',`${ic}${r0(c.temperature_2m)}°`,c.wind_gusts_10m!=null?`Böen ${r0(c.wind_gusts_10m)} km/h`:`Wind ${r0(c.wind_speed_10m)} km/h`]);
+  if(b){
   const past=PAST&&PAST.last===yesterday()?`letzte 3 Tage ${r0(PAST.sum)} cm, `:'';
   st.push(['Neuschnee oben (Modell)',`${r0(b.daily.snowfall_sum[0]??0)}<em>cm heute</em>`,`${past}morgen ${r0(b.daily.snowfall_sum[1]??0)} cm`]);
-  if(c.snow_depth!=null)st.push(['Schneehöhe oben',`${r0(c.snow_depth*100)}<em>cm</em>`,'Schätzung aus dem Modell']);
+  }
+  if(sn)st.push(['Schneehöhe, gemessen',`${r0(sn.m.HS)}<em>cm</em>`,`${sn.m.H24!=null?`${sn.m.H24>0.5?'+':''}${r0(sn.m.H24)} cm in 24 h, `:''}${sn.n}`]);
+  else if(c.snow_depth!=null)st.push(['Schneehöhe oben',`${r0(c.snow_depth*100)}<em>cm</em>`,'Schätzung aus dem Modell']);
  }
  if(AVAL&&AVAL.hz)st.push(['Lawinengefahr',`<i class="lv l${AVAL.hz}">${AVAL.hz}</i>`,AVAL.hzt]);
  $('hstats').innerHTML=st.map(([l,v,e])=>`<div class="stat"><small>${l}</small><b>${v}</b><small>${e}</small></div>`).join('');
@@ -855,6 +866,12 @@ function roadLevel(d,i){
 }
 // Alle drei Stellen für einen Tag bewerten; fehlende Daten werden nie als grün gezeigt
 function roadDay(day){
+ const r=roadCalc(day);
+ // Heute zählt auch die Messung: Frost in Achenkirch macht aus Grün oder Grau mindestens Gelb
+ const ice=day===todayStr()&&measIce();
+ return ice&&(r.l==='g'||r.l==='n')?{...r,l:'y',s:'Achenkirch/Achenpass: '+ice}:r;
+}
+function roadCalc(day){
  const rank={r:3,y:2,g:1};
  const pts=ROADPTS.map(p=>{const d=DATA[p.id],i=d?d.daily.time.indexOf(day):-1;
   if(i<0||d.daily.temperature_2m_min[i]==null||d.daily.snowfall_sum[i]==null)return{name:p.name,l:'n'};
@@ -909,10 +926,57 @@ function drawAll(){
 }
 const chartRO=new ResizeObserver(()=>{if(DATA[sel])drawChart()});chartRO.observe($('chart'));
 
+/* Messstationen, so nah wie möglich an Kaltenbach.
+   Netz des Lawinenwarndienstes Tirol (alle Betreiber in einer Datei) und GeoSphere Austria für Achenkirch und als Ersatz im Tal. */
+const ST=[
+ {k:'tal',id:'Ried im Zillertal',n:'Ried im Zillertal',e:'554 m, 3 km von Kaltenbach'},
+ {k:'mitte',id:'Loassattel',n:'Loassattel',e:'1.674 m, beim Spieljoch'},
+ {k:'berg',id:'Sonntagsköpfl Windstation',n:'Sonntagsköpfl',e:'2.244 m, bei Hochfügen'},
+ {k:'ache',id:'11266',n:'Achenkirch',e:'931 m, auf eurer Strecke'}];
+// Ersatz, falls die nächste Station ausfällt
+const STALT={tal:{id:'11330',n:'Mayrhofen',e:'640 m, 14 km von Kaltenbach'},berg:{id:'Rastkogel Windstation',n:'Rastkogel',e:'2.538 m, südlich von Hochfügen'}};
+const STSNOW=[['Sonntagsköpfl','Sonntagsköpfl, 2.060 m'],['Wilde Krimml','Wilde Krimml, 2.124 m']];
+const MS={};
+// nur frische Messungen (höchstens 90 Minuten alt), sonst nichts
+const meas=id=>{const m=MS[id];return m&&m.TL!=null&&Date.now()-m.t<54e5&&m.t-Date.now()<6e5?m:null};
+const mst=k=>{const a=ST.find(x=>x.k===k);let m=meas(a.id);if(m)return{...a,m};const b=STALT[k];return b&&(m=meas(b.id))?{...a,...b,m}:null};
+const snowNow=()=>{for(const[id,n]of STSNOW){const m=meas(id);if(m&&m.HS!=null)return{n,m}}return null};
+const g1=v=>r1(v).replace('-','−'),ht=t=>hm(t).replace(' Uhr','');
+async function loadMeas(){
+ await Promise.allSettled([
+  (async()=>{const r=await fetch('https://static.avalanche.report/weather_stations/stations.geojson');if(!r.ok)throw 0;
+   for(const f of(await r.json()).features){const q=f.properties,t=Date.parse(q.date);if(t)MS[q.name]={t,TL:q.LT??null,FFX:q.WG_BOE??null,HS:q.HS??null,H24:q.HSD24??null,N24:q.N24??null}}})(),
+  (async()=>{const r=await fetch('https://dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min?parameters=TL,TS,RR,FFX&station_ids=11266,11330');if(!r.ok)throw 0;
+   const j=await r.json(),t=Date.parse(j.timestamps[0]);if(!t)throw 0;
+   for(const f of j.features){const q=f.properties.parameters,v=k=>q[k]&&q[k].data?q[k].data[0]:null,w=v('FFX');MS[f.properties.station]={t,TL:v('TL'),TS:v('TS'),RR:v('RR'),FFX:w==null?null:w*3.6}}})()
+ ]);
+ drawHero();drawMeas();drawRoad();if(DATA[sel])drawDay();
+}
+const PASSST='Achenkirch-Mühleggerköpfl'; // 900 m, 2,5 km vom Achenpass
+// Gemessene Glättegefahr in Achenkirch und nahe dem Achenpass: Luft oder Boden (5 cm) um den Gefrierpunkt
+function measIce(){
+ const m=meas('11266');if(!m)return null;
+ const p=meas(PASSST),lo=Math.min(m.TL,m.TS??99,p?p.TL:99);
+ if(lo<=1&&m.RR>0)return'Niederschlag um den Gefrierpunkt gemessen, Glätte möglich';
+ return lo<=0?'Frost gemessen, Glätte möglich':'';
+}
+function drawMeas(){
+ const el=$('meas'),v=ST.map(x=>mst(x.k)).filter(Boolean),sn=snowNow();
+ el.hidden=!v.length;
+ if(v.length)el.innerHTML=`<h3>Gerade gemessen</h3><div class="mg">${v.map(({k,n,e,m})=>{
+  const x=[ht(m.t)+' Uhr'];if(m.FFX!=null)x.push(`Böen ${r0(m.FFX)} km/h`);if(m.RR>0)x.push(`${r1(m.RR)} mm in 10 min`);
+  if(k==='berg'&&sn&&sn.n.startsWith(n))x.push(`Schnee ${r0(sn.m.HS)} cm`);
+  return`<div><small>${n}</small><b>${g1(m.TL)}°</b><small>${e}<br>${x.join(' · ')}</small></div>`}).join('')}</div>`;
+ const a=meas('11266'),ps=meas(PASSST),ice=measIce();
+ $('rmeas').innerHTML=a?`<div class="amp"><span class="light ${ice?'y':'n'}"></span><div class="rd"><b>Achenkirch, gemessen ${ht(a.t)} Uhr</b><br>${g1(a.TL)}°${a.TS!=null?`, am Boden ${g1(a.TS)}°`:''}${a.RR>0?`, ${r1(a.RR)} mm Niederschlag in 10 min`:', kein Niederschlag'}${ps?`. Nahe Achenpass ${g1(ps.TL)}°`:''}${ice?`<small>${ice}</small>`:'<small>Kein Frost gemessen. Schattige Stellen können trotzdem glatt sein.</small>'}</div></div>`:'';
+}
+
 /* Lifte und Pisten: Daten des offiziellen Pistenplans (Intermaps) */
 const LIFTURL='https://zillertal.intermaps.com/hochzillertal_spieljoch/data?lang=de',LIFTMAP='https://zillertal.intermaps.com/hochzillertal_spieljoch?lang=de';
 const LAREA=[['hz','Hochzillertal'],['hf','Hochfügen'],['sj','Spieljoch'],['x','Weitere']];
 const larea=id=>{id=+id;return id<=23390?'hz':(id>=23402&&id<=23452)||id===24624||id===25020?'hf':(id>=23611&&id<=23675)||id===24196||id===24251?'sj':'x'};
+// Betriebszeiten laut Schneebericht der Bergbahnen (Stand Dezember 2026), Minuten seit Mitternacht
+const LHRS={hz:[450,960],hf:[495,960],sj:[510,990]},lhm=m=>Math.floor(m/60)+':'+pad(m%60);
 const LST={open:'offen',in_preparation:'in Vorbereitung',closed:'geschlossen',closed_atmos:'zu, Wetter',closed_avalanche:'zu, Lawinengefahr',closed_outoforder:'zu, Störung'};
 const lsort={g:0,y:1,r:2,n:3},lcol=s=>s==='open'?'g':s==='in_preparation'?'y':/^closed/.test(s||'')?'r':'n';
 let LIFT=store.get('lift',null),lsel=store.get('lsel','hz'),lerr=false;
@@ -933,6 +997,8 @@ function drawLift(){
  $('lstamp').textContent=`Lifte und Pisten · Stand ${fresh?'heute':WD[dt.getDay()]+' '+dt.getDate()+'.'+(dt.getMonth()+1)+'.'}, ${hhmm} Uhr`;
  const has=LAREA.filter(([k])=>LIFT.l.concat(LIFT.p).some(x=>larea(x.i)===k));if(!has.some(([k])=>k===lsel))lsel=has[0][0];
  $('ltabs').innerHTML=has.map(([k,n])=>`<button type="button" data-id="${k}" aria-pressed="${k===lsel}">${n}</button>`).join('');
+ const nt=viLocal(Date.now()),nm=+nt.slice(11,13)*60+ +nt.slice(14,16),H=LHRS[lsel],before=H&&nm<H[0],after=H&&nm>=H[1],live=fresh&&!before&&!after;
+ const lab=x=>x.s==='open'&&!live?'zuletzt offen':LST[x.s]||'unbekannt',ow=live?'offen':'zuletzt offen';
  const by=a=>a.filter(x=>larea(x.i)===lsel).map((x,n)=>({...x,n})).sort((a,b)=>lsort[lcol(a.s)]-lsort[lcol(b.s)]||a.n-b.n);
  const l=by(LIFT.l),q=by(LIFT.p),cnt=a=>a.filter(x=>x.s==='open').length;
  const dif={easy:['b','leicht'],intermediate:['r','mittel'],medium:['r','mittel'],difficult:['s','schwer']};
@@ -940,15 +1006,16 @@ function drawLift(){
  const li=(x,ps)=>{const f=ps?dd(x):null,sp=x.s!=='open'&&x.s!=='closed'?LST[x.s]||'unbekannt':'';
   return`<li${ps&&f?` title="${f[1]}"`:''}>${f?`<em class="df ${f[0]}"></em>`:''}${esc(x.t)}${sp?` <small>${esc(sp)}</small>`:''}</li>`};
  const grp=(a,ps)=>{const o=a.filter(x=>x.s==='open'),z=a.filter(x=>x.s!=='open');
-  return(o.length?`<h4><i class="light ${fresh?'g':'n'}"></i>Offen</h4><ul class="chips">${o.map(x=>li(x,ps)).join('')}</ul>`:'')+(z.length?`<h4><i class="light ${fresh?'r':'n'}"></i>Nicht offen</h4><ul class="chips off">${z.map(x=>li(x,ps)).join('')}</ul>`:'')};
+  return(o.length?`<h4><i class="light ${live?'g':'n'}"></i>${live?'Offen':'Zuletzt offen'}</h4><ul class="chips">${o.map(x=>li(x,ps)).join('')}</ul>`:'')+(z.length?`<h4><i class="light ${live?'r':'n'}"></i>Nicht offen</h4><ul class="chips off">${z.map(x=>li(x,ps)).join('')}</ul>`:'')};
  const con=LIFT.l.find(x=>x.i==='23404');
  const val=q.filter(x=>/Talabfahrt/.test(x.u)&&(lsel!=='hf'));
  el.innerHTML=`${!fresh||lerr?`<p class="err" style="margin-bottom:12px">${fresh?'Gerade nicht abrufbar, das ist der letzte gespeicherte Stand.':'Dieser Stand ist nicht von heute. Bitte im offiziellen Pistenplan nachsehen.'}</p>`:''}
- <div class="lsum"><div><b>${cnt(l)}<small>/${l.length}</small></b><span>Lifte offen</span></div><div><b>${cnt(q)}<small>/${q.length}</small></b><span>Pisten offen</span></div>${con&&lsel!=='sj'?`<div class="con"><i class="light ${fresh?lcol(con.s):'n'}"></i><span>Zillertal Shuttle, Verbindung Hochzillertal – Hochfügen: <b>${LST[con.s]||'unbekannt'}</b></span></div>`:''}</div>
- ${val.length?`<h3 class="lh">Talabfahrten</h3><ul class="ll">${val.map(x=>`<li><i class="light ${fresh?lcol(x.s):'n'}"></i><span>${esc(x.t)}</span><b>${LST[x.s]||'unbekannt'}</b></li>`).join('')}</ul>`:''}
- <details class="fold" data-k="l"${lopen.l?' open':''}><summary>Alle Lifte <small>${cnt(l)} offen, ${l.length-cnt(l)} nicht offen</small></summary>${grp(l)}</details>
- <details class="fold" data-k="p"${lopen.p?' open':''}><summary>Alle Pisten <small>${cnt(q)} offen, ${q.length-cnt(q)} nicht offen</small></summary><p class="m leg"><em class="df b"></em>leicht <em class="df r"></em>mittel <em class="df s"></em>schwer</p>${grp(q,true)}</details>
- <p class="note">${lnk}. Schlepplifte und Zauberteppiche zählen mit.</p>`;
+ ${fresh&&!live?`<p class="lend"><b>${after?'Betrieb für heute beendet':'Noch kein Betrieb'}</b> ${after?`Laut Schneebericht bis ${lhm(H[1])} Uhr. Die Angaben sind von heute, ${hhmm} Uhr.`:`Laut Schneebericht ab ${lhm(H[0])} Uhr. Bis dahin kann sich der Stand von ${hhmm} Uhr noch ändern.`}</p>`:''}
+ <div class="lsum"><div><b>${cnt(l)}<small>/${l.length}</small></b><span>Lifte ${ow}</span></div><div><b>${cnt(q)}<small>/${q.length}</small></b><span>Pisten ${ow}</span></div>${con&&lsel!=='sj'?`<div class="con"><i class="light ${live?lcol(con.s):'n'}"></i><span>Zillertal Shuttle, Verbindung Hochzillertal – Hochfügen: <b>${lab(con)}</b></span></div>`:''}</div>
+ ${val.length?`<h3 class="lh">Talabfahrten</h3><ul class="ll">${val.map(x=>`<li><i class="light ${live?lcol(x.s):'n'}"></i><span>${esc(x.t)}</span><b>${lab(x)}</b></li>`).join('')}</ul>`:''}
+ <details class="fold" data-k="l"${lopen.l?' open':''}><summary>Alle Lifte <small>${cnt(l)} ${ow}, ${l.length-cnt(l)} nicht offen</small></summary>${grp(l)}</details>
+ <details class="fold" data-k="p"${lopen.p?' open':''}><summary>Alle Pisten <small>${cnt(q)} ${ow}, ${q.length-cnt(q)} nicht offen</small></summary><p class="m leg"><em class="df b"></em>leicht <em class="df r"></em>mittel <em class="df s"></em>schwer</p>${grp(q,true)}</details>
+ <p class="note">${lnk}. Schlepplifte und Zauberteppiche zählen mit.${H?` Betriebszeit laut Schneebericht ${lhm(H[0])}–${lhm(H[1])} Uhr, einzelne Lifte können früher schließen.`:''}</p>`;
 }
 const lopen={l:true,p:false};
 $('lbox').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)lopen[k]=e.target.open},true);
@@ -1031,11 +1098,11 @@ const ticks=store.get('check',{});
 $('check').innerHTML=CHECK.map((t,i)=>`<li><label><input type="checkbox" data-k="${i}" ${ticks[i]?'checked':''}><span>${esc(t)}</span></label></li>`).join('');
 $('check').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;store.set('check',ticks)});
 
-$('reload').addEventListener('click',()=>{omPause=0;loadAll();refreshCams();loadAval();loadLift()});
-drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;orderPage();drawAll();drawLift();loadAll();loadAval();loadLift();
+$('reload').addEventListener('click',()=>{omPause=0;loadAll();refreshCams();loadAval();loadLift();loadMeas()});
+drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;orderPage();drawAll();drawLift();loadAll();loadAval();loadLift();loadMeas();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden)loadLift()},10*6e4);
-let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();orderPage();loadAll();loadLift();loadAval();refreshCams()}});
+setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden){loadLift();loadMeas()}},10*6e4);
+let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();orderPage();loadAll();loadLift();loadMeas();loadAval();refreshCams()}});
 }
 </script>
 </body>
