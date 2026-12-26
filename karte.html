@@ -98,12 +98,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 14px;font-size:15px}.leg span{display:flex;align-items:center;gap:9px}
 .leg i{flex:none;width:28px;height:0;border-top:5px solid var(--n);border-radius:3px}
 .fil{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:4px}.fil button{flex:none;border:1px solid var(--line);background:none;border-radius:99px;min-height:40px;padding:0 14px;font-size:15px}.fil button[aria-pressed=true]{background:light-dark(#0d1117,#eef2f5);color:light-dark(#fff,#0d1117);border-color:transparent;font-weight:600}
-.bus td:last-child{white-space:nowrap}
+.bus td:last-child{white-space:nowrap}.bus td .k{white-space:normal;display:block;line-height:1.35}
 .scr{overflow-x:auto;margin-inline:-18px;padding-inline:18px}.scr table{border-collapse:collapse;font-size:15px}.scr th,.scr td{padding:7px 10px 7px 0;border-top:1px solid var(--line);white-space:nowrap;text-align:left;font-weight:400}.scr tr:last-child td,.scr tr:last-child th{font-weight:700}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;gap:8px}details summary::before{content:"+";font-size:20px;width:14px}details[open] summary::before{content:"–"}
 .src{font-size:14px;color:var(--mute)}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:349px){.acts{grid-template-columns:1fr 1fr}}.acts button{border:0;border-radius:12px;background:var(--soft);min-height:74px;padding:10px 4px;display:grid;justify-items:center;align-content:center;gap:6px;font-size:13.5px;font-weight:600;line-height:1.2}.acts svg{width:24px;height:24px}
 .wf{display:grid;grid-template-columns:1fr 46px;gap:8px 10px;align-items:center}.wf label{display:grid;grid-template-columns:42px 1fr;align-items:center;font-size:15px;color:var(--mute);grid-column:1}.wf .x{grid-column:2;grid-row:1/3;border-radius:10px;height:64px;width:46px}.fld{font-size:15px;color:var(--mute)}
+.hs{display:grid;gap:4px;margin:0 0 14px;font-size:14px;color:var(--mute)}
 select,input[type=time]{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 10px}
 .fld{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sum b{font-size:24px;line-height:1.2}.wg>li{gap:12px;position:relative}.wg .no{font-style:normal;min-width:36px;height:30px;z-index:1}.wg .no svg{width:16px;height:16px}.wg .li{background:#5b2a9d}.wg em{font-style:normal;color:var(--red)}.wg em.u{color:var(--mute);font-weight:500;font-size:14px;white-space:nowrap}
@@ -141,6 +142,7 @@ progress{width:100%;height:10px;accent-color:var(--red)}
 <section id="sheet" aria-label="Infos zur Karte"><button type="button" class="grip" id="grip" aria-label="Infofeld größer oder kleiner"></button><div class="body" id="body"><p class="m">Lade Karte …</p></div></section>
 
 <script src="lib/maplibre-gl.js"></script>
+<script src="bus.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -155,9 +157,9 @@ const wide=()=>innerWidth>=900,calm=matchMedia('(prefers-reduced-motion:reduce)'
 async function getJson(u,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}}
 
 /* ---------- Feste Angaben ---------- */
-const AREA={hz:'Hochzillertal',hf:'Hochfügen',sj:'Spieljoch'};
+const AREA={hz:'Hochzillertal',hf:'Hochfügen'};
 // Betriebszeiten laut Schneebericht der Bergbahnen (Stand Dezember 2026), Minuten seit Mitternacht
-const HRS={hz:[450,960],hf:[495,960],sj:[510,990]};
+const HRS={hz:[450,960],hf:[495,960]};
 const LST={open:'offen',in_preparation:'in Vorbereitung',closed:'geschlossen',closed_atmos:'zu wegen Wetter',closed_avalanche:'zu wegen Lawinengefahr',closed_outoforder:'zu wegen Störung'};
 const DIF={leicht:'blau, leicht',mittel:'rot, mittel',schwer:'schwarz, schwer',route:'Skiroute, nicht präpariert'};
 const COL={leicht:'#1668c7',mittel:'#e30613',schwer:'#16202b',route:'#e8820c'};
@@ -168,32 +170,19 @@ const CAMS=[
  {i:'wedel',n:'Wedelhütte',p:[11.81062,47.25596],...hzc('wedelhuette-Wedelexpress')},
  {i:'wimbach',n:'Wimbachkopf',p:[11.82682,47.25818],u:1,...hzc('hochzillertal1')},
  {i:'marend',n:'Marendalm',p:[11.85263,47.26455],...hzc('marendalm')},
- {i:'sonnen',n:'Sonnenjet',p:[11.82586,47.26305],u:1,...hzc('SonnenJet-1')},
+ {i:'sonnen',n:'Sonnenjet, Blick nach oben',p:[11.82586,47.26305],u:1,...hzc('SonnenJet-1')},
+ {i:'sonnen2',n:'Sonnenjet, Piste und Hütten',...hzc('SonnenJet-2')},
+ {i:'schnee',n:'Schnee-Express, Snowpark',p:[11.83671,47.25308],u:1,...hzc('SchneeExpress-Snowpark'),l:FT+'aschau-im-zillertal-bergstation-schneeexpress-5566'},
  {i:'tal',n:'Kaltenbach Tal',p:[11.875363,47.284186],img:FW+'current/720.jpg',big:FW+'current/1200.jpg'},
+ {i:'uderns',n:'Talboden bei Uderns',p:[11.86059,47.31847],u:1,...hzc('golfclub-Zillertal')},
  {i:'kristall',n:'Kristall-Express',p:[11.83803,47.25188],l:FT+'aschau-im-zillertal-kristallexpress-5569'},
- {i:'schnee',n:'Schnee-Express',p:[11.83671,47.25308],l:FT+'aschau-im-zillertal-bergstation-schneeexpress-5566'},
  {i:'wimbex',n:'Wimbachexpress',p:[11.82682,47.25818],l:FT+'aschau-im-zillertal-wimbach-express-5565'},
  {i:'waid',n:'Waidoffen Bergstation',p:[11.75314,47.2439],l:FT+'hochfuegen-waidoffen-5561'},
- {i:'lamark',n:'Lamarkalm Hochfügen',l:FT+'hochfuegen-lamarkalm-5560'},
- {i:'onkel',n:'Onkeljoch',p:[11.79267,47.32556],l:FT+'fuegen-onkeljoch-5545'}];
+ {i:'lamark',n:'Lamarkalm Hochfügen',l:FT+'hochfuegen-lamarkalm-5560'}];
 // Messstationen und Modellpunkte (Open-Meteo, auf die Höhe umgerechnet)
 const STAT=['Ried im Zillertal','Loassattel','Sonntagsköpfl Windstation','Sonntagsköpfl','Rastkogel Windstation','Wilde Krimml'];
 const MOD=[{n:'Kaltenbach',h:560,p:[11.8759,47.2928]},{n:'Zentralstation',h:1760,p:[11.8456,47.2698]},{n:'Kristallhütte',h:2150,p:[11.83857,47.2502]},{n:'Wedelhütte',h:2350,p:[11.81062,47.25596]},{n:'Hochfügen',h:1480,p:[11.77723,47.27025]}];
-/* Skibusfahrplan 2026/27 der Bergbahn (PDF), übertragen am 26.12.2026.
-   r = Abfahrten ab Talstation, x = nur bei offener Skiroute Aschau */
-const BUSPDF='https://www.hochzillertal.com/fileadmin/Buspl%C3%A4ne/Skibusfahrplan26_27.pdf';
-const HALF=['14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00'];
-const BUS=[
- {l:'1',n:'Stumm',a:'2026-12-19',b:'2027-04-04',r:HALF,h:[
-  ['Dengg-Zöttlbauer','','8:32','','','','9:50','','11:10'],['Natur Resort Rissbacher','8:00','8:33','','9:20','','9:51','10:20','11:11'],['Bachererbrunnen','8:01','8:34','','9:21','','9:52','10:21','11:12'],['Feuerwehrhaus','8:03','8:36','','9:23','','9:54','10:23','11:14'],['Musikpavillon','8:05','8:38','','9:25','','9:56','10:25','11:16'],['Gasthof Märzenklamm','8:07','','9:00','','9:27','9:58','10:27','11:18'],['Laimböck','8:10','','9:03','','9:30','','',''],['Kashütte, Ortsteil März','8:12','','9:05','','9:32','10:00','10:29','11:20'],['Dr. Glaser','8:14','','9:07','','9:34','10:02','10:31','11:22'],['Talstation','8:19','8:44','9:12','9:31','9:39','10:07','10:36','11:27']]},
- {l:'2',n:'Ried',a:'2026-12-19',b:'2027-04-04',r:HALF,h:[
-  ['Hotel Alpina','8:13','8:42','9:18','9:58','10:30','11:30'],['Hotel Platzlhof','8:15','8:45','9:20','10:00','10:32','11:32'],['Hotel Magdalena','8:17','8:47','9:22','10:02','10:34','11:34'],['Hotel Almhof Lackner','8:18','8:48','9:23','10:03','10:35','11:35'],['Mari Pop Hotel','8:19','8:49','9:24','10:04','10:36','11:36'],['Gemeindeamt','8:20','8:50','9:25','10:05','10:37','11:37'],['Zillertalerhof','8:21','8:51','9:26','10:06','10:38','11:38'],['Aparthotel hin & weg','8:22','8:52','9:27','10:07','10:39','11:39'],['Talstation','8:25','8:55','9:30','10:10','10:42','11:42']]},
- {l:'3',n:'Kaltenbach',a:'2026-12-19',b:'2027-04-04',r:HALF,h:[
-  ['Hotel Wiesenhof','8:00','8:30','9:05','9:40','10:15','11:50'],['Komerhof','8:00','8:30','9:05','9:40','10:15','11:50'],['Kreuzung Neubauweg','8:01','8:31','9:06','9:41','10:16','11:51'],['Gästehaus Kupfner','8:02','8:32','9:07','9:42','10:17','11:52'],['Campingplatz','8:04','8:34','9:09','9:44','10:19','11:54'],['Talstation','8:06','8:36','9:11','9:47','10:21','11:57']]},
- {l:'4',n:'Aschau',a:'2026-12-19',b:'2027-04-04',r:HALF,x:['13:50','14:20','14:50','15:20','15:50','16:20','16:50','17:20','17:50']},
- {l:'5',n:'Uderns, Fügen, Strass',a:'2026-12-20',b:'2027-04-02',sa:1,r:['13:45','14:45','15:15','15:45','16:15','16:45','17:45']},
- {l:'Skijet',n:'Fügen, Spieljochbahn',a:'2026-12-05',b:'2027-04-02',r:['13:50','14:35','15:20','16:10','17:00'],h:[
-  ['Hotel Mia Alpina','8:07','8:47','9:25','10:03','10:42','11:27'],['Spieljochbahn','8:08','8:48','9:26','10:04','10:43','11:28'],['Hotel Crystal','8:11','8:51','9:29','10:07','10:46','11:31'],['Foidl','8:11','8:51','9:29','10:07','10:46','11:31'],['KOSIS Hotel','8:13','8:53','9:31','10:09','10:48','11:33'],['SCOL Sporthotel, Hotel Central','8:14','8:54','9:32','10:10','10:49','11:34'],['THE GREEN','8:22','9:02','9:40','10:18','10:57','11:42'],['Talstation','8:25','9:05','9:43','10:21','11:00','11:45']]}];
+/* Skibusfahrplan: bus.js, gemeinsam mit der Startseite */
 
 /* ---------- Zustand ---------- */
 let D=null,LIFT=store.get('lift',null),lerr=false,MS={},MW=store.get('kmod',null),map=null,view='berg',sel=null,ort='',me=null,merr='',watch=null,d3=true,sat=false;
@@ -302,8 +291,7 @@ const HOME={
  berg:()=>wide()?{center:[11.8290,47.2640],zoom:12.35,pitch:52,bearing:-80}:{center:[11.8300,47.2690],zoom:11.5,pitch:48,bearing:-90},
  tal:()=>({center:[11.8785,47.2895],zoom:wide()?14.4:13.7,pitch:0,bearing:0}),
  hz:()=>({center:[11.838,47.2600],zoom:wide()?13.2:12.5,pitch:54,bearing:-88}),
- hf:()=>({center:[11.7715,47.2585],zoom:wide()?13.4:12.6,pitch:48,bearing:-150}),
- sj:()=>({center:[11.8090,47.3310],zoom:wide()?13.3:12.4,pitch:52,bearing:-85})};
+ hf:()=>({center:[11.7715,47.2585],zoom:wide()?13.4:12.6,pitch:48,bearing:-150})};
 const padB=()=>wide()?{left:$('sheet').getBoundingClientRect().right,right:0,top:0,bottom:0}:{left:0,right:0,top:40,bottom:Math.min(sheetH(),innerHeight*.55)};
 let goal=null;
 function go(o,jump){if(!map)return;const c={...o,padding:padB()};if(!d3)c.pitch=0;goal=c;jump||calm?map.jumpTo(c):map.flyTo({...c,duration:1100})}
@@ -447,14 +435,14 @@ function vBerg(){
  return`<div><h2>Skigebiet live</h2>${LIFT?`<p class="m">Stand ${stand()}</p>`:''}</div>${acts()}${st}
  <div class="sec"><h3>Webcams</h3><div class="camr">${CAMS.filter(c=>c.img).map(c=>`<button type="button" data-o="c:${c.i}"><img src="${c.img}?${stamp()}" alt="Webcam ${esc(c.n)}" loading="lazy"><b>${esc(c.n)}</b></button>`).join('')}</div>
  <details><summary>Livestreams der Bergbahnen (${CAMS.filter(c=>c.l).length})</summary><ul class="rows">${CAMS.filter(c=>c.l).map(c=>`<li><span class="it"><b>${esc(c.n)}</b></span>${ext(c.l,'Ansehen')}</li>`).join('')}</ul></details></div>
- <div class="sec"><h3>Hütten und Speisekarten</h3>${hut('hz')}${hut('hf')}${hut('sj')}</div>
+ <div class="sec"><h3>Hütten und Speisekarten</h3>${hut('hz')}${hut('hf')}</div>
  ${T.length?`<div class="sec"><h3>Wetter auf der Karte</h3><ul class="rows">${T.map(t=>row('t:'+t.i,`${num(t.v,1)}° ${esc(t.n)}`,`${num(t.h)} m · ${t.mod?'berechnet':'gemessen'}${t.bo!=null?` · Böen ${num(t.bo)} km/h`:''}${t.hs!=null?` · Schnee ${num(t.hs)} cm`:''}`)).join('')}</ul></div>`:''}
  <div class="sec"><h3>Rodelbahnen</h3><ul class="rows">${D.rodeln.map((r,i)=>row('s:'+i,esc(r.n),`${num(r.L/1000,1)} km, ${num(r.o-r.u)} Höhenmeter`)).join('')}</ul></div>
  <div class="sec"><h3>Zeichenerklärung</h3><div class="leg"><span><i style="border-color:${COL.leicht}"></i>leicht</span><span><i style="border-color:${COL.mittel}"></i>mittel</span><span><i style="border-color:var(--schwer)"></i>schwer</span><span><i style="border-color:${COL.route}"></i>Skiroute</span><span><i style="border-top-style:dashed"></i>geschlossen</span><span><i style="border-top-width:3px;border-color:light-dark(#5b2a9d,#a98be0)"></i>Lift</span></div></div>
  ${quellen()}`;
 }
 const quellen=()=>`<p class="src">Verläufe und Orte: © OpenStreetMap-Mitwirkende, aufbereitet von OpenSkiMap (ODbL). Kartenbild: basemap.at (CC BY 4.0). Gelände: Terrain Tiles von Mapzen und AWS. Status: Pistenplan der Bergbahnen. Die Linien können vom echten Pistenverlauf abweichen. Vor Ort gelten immer die Markierungen und Sperren.</p>`;
-const area=id=>{id=+id;return id<=23390?'hz':(id>=23402&&id<=23452)||id===24624?'hf':'sj'};
+const area=id=>{id=+id;return id<=23390?'hz':(id>=23402&&id<=23452)||id===24624||id===25020?'hf':'x'};
 const stamp=()=>Math.floor(Date.now()/3e5);
 const km=m=>m<950?num(Math.round(m/50)*50)+' m':num(m/1000,1)+' km';
 const refs=(ids,k)=>ids.map(i=>{const q=byId[i];if(!q)return'';const s=stat(i,q.g);return row(k+':'+i,`${dot(s.k)}${k==='p'?`${esc(q.r)} ${q.n?esc(q.n):''}`:esc(q.n)}`,s.t)}).join('');
@@ -462,17 +450,17 @@ function vDetail(s){
  const[k,id]=split(s);
  if(k==='h'){const h=D.huetten[id];if(!h)return'';const a=refs(h.ls,'l')+refs(h.ps,'p');
   return head(esc(h.n),esc([h.h?num(h.h)+' m':'',AREA[h.a]].filter(Boolean).join(' · ')))+`<p>${esc(h.x)}${me?`. Luftlinie ${km(near(me.p,h.p))}`:''}</p>${h.z?`<p><b>Geöffnet:</b> ${esc(h.z)}</p>`:''}${sonneText('h:'+id,[h.p])}
-  <div class="btns"><button type="button" class="btn f" data-o="w:${from(h.a)}>h:${id}">Weg dorthin</button>${h.m?ext(h.m,mlab(h.m,h.mb)):''}${ext(h.w,'Webseite')}${tel(h.t)}<button type="button" class="btn" data-m="${h.p}">Als Treffpunkt</button></div>${h.m?'':'<p class="m">Keine Speisekarte im Netz gefunden.</p>'}${a?`<div class="sec"><h3>Lifte und Pisten daneben</h3><ul class="rows">${a}</ul></div>`:''}`}
+  <div class="btns"><button type="button" class="btn f" data-o="w:${from()}>h:${id}">Weg dorthin</button>${h.m?ext(h.m,mlab(h.m,h.mb)):''}${ext(h.w,'Webseite')}${tel(h.t)}<button type="button" class="btn" data-m="${h.p}">Als Treffpunkt</button></div>${h.m?'':'<p class="m">Keine Speisekarte im Netz gefunden.</p>'}${a?`<div class="sec"><h3>Lifte und Pisten daneben</h3><ul class="rows">${a}</ul></div>`:''}`}
  if(k==='l'){const l=byId[id];if(!l)return'';const s=stat(id,l.g);
   const hu=D.huetten.map((h,i)=>({h,i})).filter(x=>x.h.ls.includes(id));
   return head(esc(l.n),`${esc(l.t)} · ${AREA[l.g]}`)+`<p class="st">${dot(s.k)}${s.t}</p><div class="fact two"><div><b>${num(l.v)} m</b><small>Tal</small></div><div><b>${num(l.m)} m</b><small>Berg</small></div><div><b>${num(l.m-l.v)} m</b><small>Höhenunterschied</small></div><div><b>${num(l.L/1000,1)} km</b><small>Länge</small></div></div>
-  <p class="m">Betrieb ${AREA[l.g]} laut Schneebericht ${lhm(HRS[l.g][0])}–${lhm(HRS[l.g][1])} Uhr, einzelne Lifte schließen früher.${stand()?` Status von ${stand()}.`:''}</p><div class="btns"><button type="button" class="btn f" data-o="w:${from(l.g)}>l:${id}">Weg zur Talstation</button></div>${id==='23265'||id==='23266'?`<button type="button" class="btn" data-o="b:bus">Skibus an der Talstation</button>`:''}
+  <p class="m">Betrieb ${AREA[l.g]} laut Schneebericht ${lhm(HRS[l.g][0])}–${lhm(HRS[l.g][1])} Uhr, einzelne Lifte schließen früher.${stand()?` Status von ${stand()}.`:''}</p><div class="btns"><button type="button" class="btn f" data-o="w:${from()}>l:${id}">Weg zur Talstation</button></div>${id==='23265'||id==='23266'?`<button type="button" class="btn" data-o="b:bus">Skibus an der Talstation</button>`:''}
   ${hu.length?`<div class="sec"><h3>Einkehr an der Station</h3><ul class="rows">${hu.map(({h,i})=>row('h:'+i,esc(h.n),esc(hsub(h)))).join('')}</ul></div>`:''}`}
  if(k==='p'){const r=byId[id];if(!r)return'';const s=stat(id,r.g);const hu=D.huetten.map((h,i)=>({h,i})).filter(x=>x.h.ps.includes(id));
   return`<div class="hd"><div><h2${(r.n||'').length>26?' class="lg"':''}><span class="no ${r.d}">${esc(r.r)}</span> ${esc(r.n||'Piste')}</h2><p class="m">${DIF[r.d]||''} · ${AREA[r.g]}${r.tal?' · Talabfahrt':''}</p></div>${X}</div><p class="st">${dot(s.k)}${s.t}${stand()?` <span class="m" style="font-weight:400">Stand ${stand()}</span>`:''}</p>${sonneText('p:'+id,duenn(r.c.flat()),.6)}${prof(r)}
   ${hu.length?`<div class="sec"><h3>Einkehr an der Piste</h3><ul class="rows">${hu.map(({h,i})=>row('h:'+i,esc(h.n),esc(hsub(h)),h.m?ext(h.m,'Menü'):'')).join('')}</ul></div>`:''}`}
  if(k==='c'){const c=CAMS.find(c=>c.i===id);if(!c)return'';
-  return head(esc(c.n),c.l?'Livestream der Bergbahn':'Livebild')+(c.img?`<a class="shot" href="${c.big}" target="_blank" rel="noopener"><img src="${c.img}?${stamp()}" alt="Webcam ${esc(c.n)}"></a><p class="m">Aufnahmezeit steht im Bild. Antippen für die große Ansicht.${c.u?' Der Standort auf der Karte ist ungefähr.':''}</p>`:`<div class="btns">${ext(c.l,'Livestream öffnen',1)}</div>`)}
+  return head(esc(c.n),c.img?'Livebild':'Livestream der Bergbahn')+(c.img?`<a class="shot" href="${c.big}" target="_blank" rel="noopener"><img src="${c.img}?${stamp()}" alt="Webcam ${esc(c.n)}"></a><p class="m">Aufnahmezeit steht im Bild. Antippen für die große Ansicht.${c.u?' Der Standort auf der Karte ist ungefähr.':''}</p>${c.l?`<div class="btns">${ext(c.l,'Auch als Livestream')}</div>`:''}`:`<div class="btns">${ext(c.l,'Livestream öffnen',1)}</div>`)}
  if(k==='t'){const t=temps().find(t=>t.i===id);if(!t)return'';const z=new Date(t.t);
   return head(esc(t.n),`${num(t.h)} m · ${t.mod?'berechnet, keine Messung':'gemessen'}`)+`<p class="big">${num(t.v,1)}°</p><div class="fact">${t.bo!=null?`<div><b>${num(t.bo)} km/h</b><small>Böen</small></div>`:''}${t.hs!=null?`<div><b>${num(t.hs)} cm</b><small>Schneehöhe${t.sh?` auf ${num(t.sh)} m`:''}</small></div>`:''}${t.h24!=null?`<div><b>${t.h24>.5?'+':''}${num(t.h24)} cm</b><small>in 24 Stunden</small></div>`:''}</div><p class="m">${t.mod?'Wettermodell von Open-Meteo, auf diese Höhe umgerechnet. Im Hochzillertal selbst steht keine öffentliche Messstation.':'Station des Lawinenwarndienstes und Hydrographischen Dienstes Tirol.'} Stand ${pad(z.getHours())}:${pad(z.getMinutes())} Uhr.</p>`}
  if(k==='s'){const r=D.rodeln[id];if(!r)return'';return head(esc(r.n),`${num(r.L/1000,1)} km, von ${num(r.o)} auf ${num(r.u)} m`)+`<p>Für Rodelbahnen gibt es keinen Live-Status. Bitte vorher nachfragen, ob sie offen ist.</p>`}
@@ -481,7 +469,7 @@ function vDetail(s){
   <p class="m">${r.w?'Ob geräumt oder gestreut ist, weiß die Karte nicht. Der Verlauf ist nach der Beschreibung der Tirol Werbung eingezeichnet.':'Ob gerade gespurt ist, steht auf der offiziellen Seite.'+(r.flach?' Im Tal fehlt dafür oft der Schnee.':'')}</p><div class="btns">${ext(r.q,r.w?'Beschreibung':'Aktueller Status',1)}</div>`}
  if(k==='r'){const t=D.tal[id];if(!t)return'';
   return head(esc(t.n),esc([t.x,t.o].filter(Boolean).join(' · ')))+`${t.z?`<p><b>Geöffnet:</b> ${esc(t.z)}</p>${t.s!=='Betrieb'?`<p class="m">Quelle: ${t.s==='OSM'?'OpenStreetMap, kann veraltet sein. Lieber kurz anrufen.':esc(t.s)}</p>`:''}`:'<p class="m">Öffnungszeiten nicht bekannt.</p>'}<div class="btns">${t.m?ext(t.m,mlab(t.m),1):''}${ext(t.w,'Webseite')}${tel(t.t)}${ext(`https://www.google.com/maps/dir/?api=1&destination=${t.p[1]},${t.p[0]}`,'Route')}<button type="button" class="btn" data-m="${t.p}">Als Treffpunkt</button></div>`}
- if(k==='b')return id==='bahn'?head('Bahnhof Kaltenbach-Stumm','Zillertalbahn, rund 450 m Luftlinie zur Talstation')+`<p>Tagsüber meist jede halbe Stunde: Richtung Jenbach um <b>:11</b> und <b>:41</b>, Richtung Mayrhofen um <b>:05</b> und <b>:35</b>.</p><p class="m">Laut Skibusfahrplan der Bergbahn. Am Rand des Tages und bei Störungen gilt die Auskunft der ÖBB.</p><div class="btns">${ext('https://fahrplan.oebb.at/webapp/#!P|TP!H|630650','ÖBB-Auskunft',1)}</div>`:vBus();
+ if(k==='b')return id==='bahn'?head('Bahnhof Kaltenbach-Stumm','Zillertalbahn, rund 450 m Luftlinie zur Talstation')+vBahn()+`<div class="btns">${ext('https://fahrplan.oebb.at/webapp/#!P|TP!H|630650','ÖBB-Auskunft',1)}</div>`:vBus();
  if(k==='me')return vMe();if(k==='w')return vWeg(id);if(k==='m')return vTreff(id);if(k==='off')return vOff();if(k==='sun')return vSun();
  if(k==='mx')return head('Treffpunkt setzen','')+`<p>Tippe auf die Karte, wo ihr euch treffen wollt.</p>${me?`<div class="btns"><button type="button" class="btn" data-m="${me.p}">Hier, wo ich bin</button></div>`:''}`;
  return'';
@@ -492,27 +480,32 @@ function prof(r){
  return`<div class="fact"><div><b>${num(r.L/1000,1)} km</b><small>Länge ca.</small></div><div><b>${num(r.o-r.u)} m</b><small>Höhenunterschied</small></div><div><b>${num((r.o-r.u)/r.L*100)} %</b><small>Gefälle im Schnitt</small></div></div>
  <div class="prof"><svg viewBox="0 0 ${w} ${H0}" preserveAspectRatio="none" role="img" aria-label="Höhenprofil von ${num(r.o)} auf ${num(r.u)} Meter"><polygon points="0,${H0} ${p} ${w},${H0}" fill="${c}" opacity=".16"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><div><span>${num(r.o)} m</span><span>${num(r.u)} m</span></div></div>`;
 }
-const mins=t=>{const[a,b]=t.split(':');return+a*60+ +b};
-function busNext(b){
- const n=viNow(),wd=new Date(n.day+'T12:00:00Z').getUTCDay();
- if(n.day<b.a||n.day>b.b)return{t:'heute nicht nach diesem Fahrplan'};if(b.sa&&wd===6)return{t:'samstags nicht'};
- const s=stat('23317','hz').k,ex=b.x&&(s==='o'||s==='z')?b.x:[];
- const a=b.r.concat(ex).sort((p,q)=>mins(p)-mins(q)).filter(t=>mins(t)>=n.min);
- if(!a.length)return{t:'heute keiner mehr'};const d=mins(a[0])-n.min;
- return{h:a[0],t:d<60?(d?`in ${d} min`:'jetzt'):'',w:a[1]||''};
+function busNext(b){const s=stat('23317','hz').k,x=b.x&&(s==='o'||s==='z')?b.x:[];return busNaechste(b.r.concat(x).sort((p,q)=>busMin(p)-busMin(q)),b,viNow())}
+const bz=(x,w)=>x.h?`<b>${x.h}</b> <span class="m">${[x.t,w&&x.w[0]?'dann '+x.w[0]:''].filter(Boolean).join(', ')}</span>`:`<span class="m k">${x.t}${w===1&&x.m?`, morgen ab ${x.m}`:''}</span>`;
+// Eigene Haltestelle: morgens hin, nachmittags zurück, für Ried auch die Bahn
+function vHalt(){
+ const H=busHalt(store.get('halt',''));if(!H)return'';
+ const n=viNow(),z=H.b.l==='2'?zugZur(n)[0]:null;
+ return`<table class="ar bus"><tr><th>${esc(H.n)}, Linie ${H.b.l}</th><th>Nächste Fahrt</th></tr><tr><td>Zur Talstation</td><td>${bz(busNaechste(busHin(H).map(x=>x.t),H.b,n),1)}</td></tr><tr><td>Skibus zurück</td><td>${bz(busNext(H.b),1)}</td></tr>${z?`<tr><td>${z.bus?'Linienbus':'Zug'} zurück</td><td><b>${z.t}</b> <span class="m">${busAb(z.t,n.min)}</span></td></tr>`:''}</table>`;
+}
+function vBahn(){
+ const n=viNow(),ok=n.day>=ZUG.a&&n.day<=ZUG.b,f=L=>ok?bz(busNaechste(L,ZUG,n),1):'<span class="m">kein Fahrplan hinterlegt</span>';
+ return`<table class="ar bus"><tr><th>Bahn</th><th>Nächster Zug</th></tr><tr><td>Kaltenbach nach Ried</td><td>${f(ZUG.zur)}</td></tr><tr><td>Ried nach Kaltenbach</td><td>${f(ZUG.hin)}</td></tr></table>
+ <p>Zwei bis vier Minuten Fahrt. Ried ist ein Bedarfshalt: im Zug den Halteknopf drücken, am Bahnsteig gut sichtbar warten.</p><p>Tagsüber alle halbe Stunde: Richtung Jenbach um <b>:11</b> und <b>:41</b>, Richtung Mayrhofen um <b>:05</b> und <b>:35</b>.</p><p>Der letzte Zug Richtung Jenbach fährt um <b>20:11</b>. Danach nur noch der Linienbus 8330 um 23:08, freitags und samstags, wenn Werktag.</p>
+ <p class="m">Mit dem Zillertaler Superskipass kosten Bahn und Linienbus nichts, außer der Dampfzug. Fahrplan der Zillertaler Verkehrsbetriebe ab 13.12.2026.</p>`;
 }
 function vBus(){
- return head('Skibus ab Talstation','Hochzillertal, Kaltenbach')+`<table class="ar bus"><tr><th>Linie</th><th>Nächste Rückfahrt</th></tr>${BUS.map(b=>{const x=busNext(b);return`<tr><td><b>${b.l}</b> ${esc(b.n)}</td><td>${x.h?`<b>${x.h}</b> <span class="m">${x.t}${x.w?`${x.t?', ':''}dann ${x.w}`:''}</span>`:`<span class="m">${x.t}</span>`}</td></tr>`}).join('')}</table>
- <p class="warn">Der letzte Bus fährt um 18:00 Uhr (Linien 1 bis 4), nach Fügen und Strass schon um 17:45 Uhr, der Skijet um 17:00 Uhr.</p>
- <div class="sec"><h3>Morgens zur Talstation</h3>${BUS.map(b=>`<details><summary>${/^\d/.test(b.l)?'Linie '+b.l:b.l}, ${esc(b.n)}</summary>${b.h?`<div class="scr"><table>${b.h.map(z=>`<tr><th>${esc(z[0])}</th>${z.slice(1).map(t=>`<td>${t||'–'}</td>`).join('')}</tr>`).join('')}</table></div>`:`<p class="m">Die Morgenzeiten dieser Linie stehen im Original-Fahrplan.</p>`}<p class="m">Rückfahrten: ${b.r.join(', ')}${b.x?`. Bei offener Skiroute Aschau zusätzlich ${b.x.join(', ')}`:''}${b.sa?'. Samstags fährt diese Linie nicht':''}.</p></details>`).join('')}</div>
+ return head('Skibus','Zur Talstation Kaltenbach und zurück')+`<label class="hs">Eure Haltestelle<select id="halt">${busWahl(store.get('halt',''))}</select></label>${vHalt()}<h3 style="margin:16px 0 0">Alle Linien ab Talstation</h3><table class="ar bus"><tr><th>Linie</th><th>Nächste Rückfahrt</th></tr>${BUS.map(b=>`<tr><td><b>${b.l}</b> ${esc(b.n)}</td><td>${bz(busNext(b),2)}</td></tr>`).join('')}</table>
+ <p class="warn">Der letzte Bus fährt um 18:00 Uhr (Linien 1 bis 4), nach Fügen und Strass schon um 17:45 Uhr. Danach bleibt die Zillertalbahn: Richtung Jenbach bis 20:11 Uhr, Richtung Mayrhofen bis 20:31 Uhr.</p>
+ <div class="sec"><h3>Morgens zur Talstation</h3>${BUS.map(b=>`<details><summary>Linie ${b.l}, ${esc(b.n)}</summary>${b.h?`<div class="scr"><table>${b.h.map(z=>`<tr><th>${esc(z[0])}</th>${z.slice(1).map(t=>`<td>${t||'–'}</td>`).join('')}</tr>`).join('')}</table></div>`:`<p class="m">Die Morgenzeiten dieser Linie stehen im Original-Fahrplan.</p>`}<p class="m">Rückfahrten: ${b.r.join(', ')}${b.x?`. Bei offener Skiroute Aschau zusätzlich ${b.x.join(', ')}`:''}${b.sa?'. Samstags fährt diese Linie nicht':''}.</p></details>`).join('')}</div>
  <div class="btns">${ext(BUSPDF,'Original-Fahrplan (PDF)',1)}<button type="button" class="btn" data-o="b:bahn">Zillertalbahn</button></div><p class="src">Fahrplan 2026/27 der Bergbahn, abgeschrieben am 26.12.2026. Im Zweifel gilt das Original.</p>`;
 }
 function vTal(){
- const O=['','Kaltenbach','Stumm','Ried','Aschau'],nx=BUS.slice(0,3).map(b=>[b,busNext(b)]);
+ const O=['','Kaltenbach','Stumm','Ried','Aschau'],H=vHalt();
  const L=k=>D.tal.map((t,i)=>({t,i})).filter(x=>k.includes(x.t.k)&&(!ort||x.t.o===ort));
  const li=k=>L(k).map(({t,i})=>row('r:'+i,esc(t.n),esc([t.x,ort?'':t.o].filter(Boolean).join(' · '))+(t.z?`<br>${esc(t.z)}`:''),t.m?ext(t.m,'Menü'):'')).join('')||'<li><span class="it m">Hier ist nichts eingetragen.</span></li>';
  return`<div><h2>Im Tal</h2><p class="m">Essen, Einkaufen und Skibus rund um Kaltenbach</p></div>
- <div class="sec"><h3>Skibus ab Talstation</h3><table class="ar bus">${nx.map(([b,x])=>`<tr><td><b>${b.l}</b> ${b.n}</td><td>${x.h?`<b>${x.h}</b> <span class="m">${x.t}</span>`:`<span class="m">${x.t}</span>`}</td></tr>`).join('')}</table><div class="btns" style="margin-top:8px"><button type="button" class="btn f" data-o="b:bus">Alle Linien und Zeiten</button></div></div>
+ <div class="sec"><h3>Skibus${H?'':' ab Talstation'}</h3>${H||`<table class="ar bus">${BUS.slice(0,3).map(b=>`<tr><td><b>${b.l}</b> ${b.n}</td><td>${bz(busNext(b))}</td></tr>`).join('')}</table>`}<div class="btns" style="margin-top:8px"><button type="button" class="btn f" data-o="b:bus">${H?'Alle Linien und Zeiten':'Haltestelle wählen, alle Zeiten'}</button></div></div>
  <div class="sec"><h3>Essen und Trinken</h3><div class="fil">${O.map(o=>`<button type="button" data-ort="${o}" aria-pressed="${o===ort}">${o||'Alle Orte'}</button>`).join('')}</div><ul class="rows">${li(['e','b'])}</ul></div>
  <div class="sec"><h3>Winterwandern und Langlaufen</h3><ul class="rows">${D.loipen.map((r,i)=>row('n:'+i,esc(r.n),`${num(r.L/1000,1)} km, ${r.t}${r.w?'':' · '+r.ort}`)).join('')}</ul></div>
  <div class="sec"><h3>Einkaufen</h3><ul class="rows">${li(['l'])}</ul></div><div class="sec"><h3>Arzt und Apotheke</h3><ul class="rows">${li(['m'])}</ul><p class="m">Notruf Rettung 144, Euronotruf 112</p></div>
@@ -574,10 +567,10 @@ async function teilen(){
 const heute=()=>viNow().day;
 
 /* ---------- Wegweiser: kürzester Weg über Lifte und Pisten ---------- */
-const TS={tal:['Talstation Kaltenbach','23266'],hof:['Hochfügen, 8er Jet','23402'],sj:['Fügen, Spieljochbahn','23611']};
+const TS={tal:['Talstation Kaltenbach','23266'],hof:['Hochfügen, 8er Jet','23402']};
 const LV={1:'Nur blau',2:'Blau und rot',3:'Alle Pisten'},SW={leicht:1,mittel:2,schwer:3,route:3};
 let lv=store.get('weglv',2),trotz=false,G=null,W=null,wKey='',shown=null;
-const from=g=>me&&near(me.p,[11.83,47.265])<15000?'me':g==='sj'?'sj':'tal';
+const from=()=>me&&near(me.p,[11.83,47.265])<15000?'me':'tal';
 function place(t){
  if(TS[t]){const l=byId[TS[t][1]];return{n:TS[t][0],p:l.c[0],h:l.v}}
  if(t==='me')return me?{n:'Mein Standort',p:me.p}:null;
@@ -689,9 +682,9 @@ function vWeg(q){
  else if(w.fern)r=`<p class="warn">${esc(w.fern.n)} liegt an keiner Piste und keinem Lift.</p>`;
  else if(w.mehr)r=`<p class="warn">Mit „${LV[lv]}“ geht es gerade nicht. Mit ${w.mehr===2?'roten':'schwarzen'} Pisten kommst du hin.</p><div class="btns"><button type="button" class="btn f" data-lv="${w.mehr}">${LV[w.mehr]} nehmen</button></div>`;
  else if(w.dicht)r=`<p class="warn">Gerade kein offener Weg. ${w.dicht.length===1?'Es fehlt':'Es fehlen'}: ${w.dicht.map(q=>`<b>${esc(qname(q))}</b> (${stat(q.i,q.g).t})`).join(', ')}.</p><div class="btns"><button type="button" class="btn" data-a="trotz">Trotzdem anzeigen</button></div>`;
- else if(w.nix)r=`<p class="warn">Zwischen diesen Orten gibt es auf Ski keine Verbindung.${[a,b].some(t=>{const p=place(t);return p&&p.p[1]>47.31})?' Zwischen der Spieljochbahn in Fügen und der Talstation Kaltenbach fährt der Skibus „Skijet“.':(p=>p&&p.p[0]>11.862&&p.p[1]<47.27)(place(a))?' Die Skiroute endet in Aschau, von dort fährt der Skibus Linie 4 zur Talstation.':''}</p><div class="btns"><button type="button" class="btn" data-o="b:bus">Skibus-Fahrplan</button></div>`;
+ else if(w.nix)r=`<p class="warn">Zwischen diesen Orten gibt es auf Ski keine Verbindung.${(p=>p&&p.p[0]>11.862&&p.p[1]<47.27)(place(a))?' Die Skiroute endet in Aschau, von dort fährt der Skibus Linie 4 zur Talstation.':''}</p><div class="btns"><button type="button" class="btn" data-o="b:bus">Skibus-Fahrplan</button></div>`;
  else{
-  const n=viNow(),u=isum(),fr=u&&u.slice(0,10)===n.day,run=fr&&n.min>=450&&n.min<990,m=Math.max(5,Math.round(w.t/300)*5);
+  const n=viNow(),u=isum(),fr=u&&u.slice(0,10)===n.day,run=fr&&n.min>=450&&n.min<960,m=Math.max(5,Math.round(w.t/300)*5);
   const spaet=run&&w.lt.find(([l,t])=>n.min+t/60>HRS[l.g][1]-30);
   r=`<div class="sum"><p><b>etwa ${m<60?m+' min':lhm(m)+' h'}</b> <span class="m">ohne Anstehen</span></p><p class="m">${[w.lifte?w.lifte+(w.lifte>1?' Lifte':' Lift'):'',w.km>=100?km(w.km)+' Abfahrt':'',w.lv?'höchstens '+['','blau','rot','schwarz'][w.lv]:''].filter(Boolean).join(' · ')}</p></div>
   ${w.zu.length?`<p class="warn"><b>Nicht befahrbar, nur zum Planen:</b> ${w.zu.map(q=>esc(qname(q))+' '+stat(q.i,q.g).t).join(', ')}.</p>`:''}
@@ -876,9 +869,10 @@ $('body').addEventListener('click',e=>{
 });
 $('body').addEventListener('input',e=>{if(e.target.id==='sz')sonneZiehen(+e.target.value)});
 $('body').addEventListener('change',e=>{const t=e.target;
+ if(t.id==='halt'){store.set('halt',t.value);return draw(true)}
  if(t.id==='sz')return sonneZiehen(+t.value,true);
  if(t.id==='wa'||t.id==='wb')return weg2($('wa').value,$('wb').value);
- if(t.id==='mt'){const m=mp(split(sel)[1]),n=viNow(),v=t.value;let d=n.day;if(v&&mins(v)<n.min-5){const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}
+ if(t.id==='mt'){const m=mp(split(sel)[1]),n=viNow(),v=t.value;let d=n.day;if(v&&busMin(v)<n.min-5){const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}
   // Nur Adresse und Text ändern, das Uhrzeitfeld bleibt dabei offen
   sel='m:'+mpId(m.p,d,v);keepMP(sel);history.replaceState(null,'',hash());$('mw').textContent=v?dayName(d):'wenn ihr wollt';const w=$('body').querySelector('[data-o^="w:"]');if(w)w.dataset.o=w.dataset.o.replace(/>.*/,'>'+sel);drawWay()}
 });

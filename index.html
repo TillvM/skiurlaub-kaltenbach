@@ -167,6 +167,15 @@ section{padding:72px 0 0}
 .best small{color:#b8c3cc;font-size:15px}
 .best .why{display:block;font-size:13px;margin-top:8px;max-width:75ch}
 .note{font-size:14px;color:var(--mute);margin-top:12px}
+/* Skibus: zwei Abfahrten wie auf der Anzeigetafel */
+.halt{display:grid;gap:4px;width:fit-content;max-width:100%;margin-bottom:16px;font-size:15px;color:var(--mute)}
+.halt select{font:inherit;font-size:16px;min-height:48px;min-width:min(100%,280px);padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.abf{display:grid;grid-template-columns:1fr 1fr;background:#0d1117;color:#fff;border:1px solid var(--line);border-radius:16px}
+.abf>div{padding:20px 22px;display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start;align-items:end}.abf>div>*{align-self:start}.abf>div>small:first-child{align-self:end}.abf>div+div{border-left:1px solid rgba(255,255,255,.18)}
+.abf small{display:block;font-size:15px;line-height:1.4;color:#b8c3cc}
+.abf b{display:block;font-family:var(--disp);font-stretch:115%;font-size:clamp(34px,11vw,76px);font-weight:800;line-height:1;letter-spacing:-.02em;margin:8px 0 6px}.abf b.k{font-size:clamp(22px,3vw,30px);line-height:1.15}
+.abf span{display:block;font-weight:600}.abf small+small{margin-top:6px}
+#busnote+.maplink{margin:16px 0 0}@media(max-width:600px){.abf>div{padding:16px 14px}.halt,.halt select{width:100%}}
 .chart .ens{fill:#e30613;fill-opacity:.13}.chart .ensn{fill:#0a5fb4;fill-opacity:.13}
 .chart .whis{stroke:var(--blue);stroke-width:2;stroke-linecap:round;opacity:.5}
 .chart .sl{font-size:12px;fill:var(--mute)}
@@ -324,7 +333,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="wrap">
   <a class="brand" href="#heute"><i></i>Kaltenbach</a>
   <nav class="nav" aria-label="Abschnitte">
-   <a href="#stunden" data-p="heute">Stunden</a><a href="#lifte" data-p="heute">Lifte</a><a href="#prognose" data-p="heute">16 Tage</a><a href="#webcams" data-p="heute">Webcams</a><a href="#strasse" data-p="anreise">Straße</a><a href="#lawine" data-p="anreise">Lawine</a><a href="#liste" data-p="anreise">Notruf und Packliste</a>
+   <a href="#stunden" data-p="heute">Stunden</a><a href="#bus" data-p="heute">Skibus</a><a href="#lifte" data-p="heute">Lifte</a><a href="#prognose" data-p="heute">16 Tage</a><a href="#webcams" data-p="heute">Webcams</a><a href="#strasse" data-p="anreise">Straße</a><a href="#lawine" data-p="anreise">Lawine</a><a href="#liste" data-p="anreise">Notruf und Packliste</a>
   </nav>
  </div>
 </div>
@@ -383,6 +392,17 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <p class="note" id="wn"></p>
 </section>
 
+<section id="bus" data-p="heute">
+ <div class="sh">
+  <h2><span class="kicker">Skibus</span>Hin und zurück</h2>
+  <p>Zwischen eurer Haltestelle und der Talstation Kaltenbach. Nach Fahrplan, Verspätungen zeigt die Seite nicht.</p>
+ </div>
+ <label class="halt" for="halt">Eure Haltestelle<select id="halt"></select></label>
+ <div class="abf" id="busbox"></div>
+ <p class="note" id="busnote"></p>
+ <a class="btn maplink" href="karte.html#tal/b%3Abus">Alle Linien und Zeiten</a>
+</section>
+
 <section id="lifte" data-p="heute">
  <div class="sh">
   <h2><span class="kicker" id="lstamp">Lifte und Pisten</span>Was ist offen?</h2>
@@ -410,11 +430,11 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 <section id="webcams" data-p="heute">
  <div class="sh">
   <h2><span class="kicker">Webcams</span>So sieht es gerade aus</h2>
-  <p>Kaltenbach im Tal und zwei Kameras oben in Hochzillertal, alle paar Minuten neu. Antippen vergrößert, Uhrzeit und Temperatur stehen im Bild.</p>
+  <p>Zwei Kameras im Tal und fünf oben in Hochzillertal. Antippen vergrößert, die Uhrzeit steht im Bild. Einige machen nachts Pause.</p>
  </div>
  <div class="cams" id="cams"></div>
- <details class="fold"><summary>Achensee und weitere Kameras</summary>
- <p class="m" style="margin-bottom:14px;max-width:70ch">Die Kamerabetreiber am Achensee erlauben nicht, ihre Bilder auf anderen Seiten einzubinden. Die Livebilder gibt es über diese Links.</p>
+ <details class="fold"><summary>Hochfügen, Achensee und weitere Kameras</summary>
+ <p class="m" style="margin-bottom:14px;max-width:70ch">Die Betreiber der Kameras in Hochfügen und am Achensee erlauben nicht, ihre Bilder auf anderen Seiten einzubinden. Die Livebilder gibt es über diese Links.</p>
  <div class="links" id="camlinks"></div>
  <form class="add" id="addcam">
   <input id="camurl" type="url" placeholder="Eigene Webcam: Bild-Adresse einfügen (…/current/1200.jpg)" aria-label="Bild-Adresse einer weiteren Webcam">
@@ -517,6 +537,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  </div>
 </footer>
 
+<script src="bus.js"></script>
 <script>
 {
 const PLACES=[
@@ -539,9 +560,16 @@ const hz=(id,o)=>({...o,img:HZ+id+'/current/720.jpg',big:HZ+id+'/current/1200.jp
 const CAMS=[
  fw('das-kaltenbach',{grp:'Kaltenbach',title:'Kaltenbach Tal',sub:'Ort, Blick nach Norden'}),
  hz('marendalm',{grp:'Kaltenbach',title:'Marendalm',sub:'Hochzillertal, Piste an der Marendalm'}),
- hz('wedelhuette-Wedelexpress',{grp:'Kaltenbach',title:'Wedelhütte',sub:'Hochzillertal, Bergstation Wedelexpress'})
+ hz('wedelhuette-Wedelexpress',{grp:'Kaltenbach',title:'Wedelhütte',sub:'Hochzillertal, Bergstation Wedelexpress'}),
+ hz('hochzillertal1',{grp:'Kaltenbach',title:'Wimbachkopf',sub:'Hochzillertal, Pisten am Wimbachkopf'}),
+ hz('SonnenJet-2',{grp:'Kaltenbach',title:'Sonnenjet',sub:'Hochzillertal, Piste und Hütten'}),
+ hz('SchneeExpress-Snowpark',{grp:'Kaltenbach',title:'Schnee-Express',sub:'Snowpark, Blick über das Tal'}),
+ hz('golfclub-Zillertal',{grp:'Kaltenbach',title:'Uderns',sub:'Talboden, Blick talaufwärts'})
 ];
+const FT='https://www.feratel.com/webcams/oesterreich/tirol/';
 const CAMLINKS=[
+ {t:'Hochfügen, Lamarkalm',s:'Blick über Ort und Pisten (feratel)',u:FT+'hochfuegen-lamarkalm-5560'},
+ {t:'Hochfügen, Waidoffen',s:'Bergstation der Waidoffenbahn (feratel)',u:FT+'hochfuegen-waidoffen-5561'},
  {t:'Achensee-Webcams',s:'Achenkirch, Maurach, Pertisau – offizielle Seite',u:'https://www.achensee.com/en/weather-webcams/'},
  {t:'Christlum',s:'Achenkirch, Blick auf den See (feratel)',u:'https://www.feratel.com/en/webcams/austria/tyrol/achenkirch-christlum-5501'},
  {t:'Rofan',s:'Bergstation über Maurach (feratel)',u:'https://www.feratel.com/en/webcams/austria/tyrol/maurach-rofan-seilbahn-bergstation-5502'},
@@ -1021,7 +1049,7 @@ const chartRO=new ResizeObserver(()=>{if(DATA[sel])drawChart()});chartRO.observe
    Netz des Lawinenwarndienstes Tirol (alle Betreiber in einer Datei) und GeoSphere Austria für Achenkirch und als Ersatz im Tal. */
 const ST=[
  {k:'tal',id:'Ried im Zillertal',n:'Ried im Zillertal',e:'554 m, 3 km von Kaltenbach'},
- {k:'mitte',id:'Loassattel',n:'Loassattel',e:'1.674 m, beim Spieljoch'},
+ {k:'mitte',id:'Loassattel',n:'Loassattel',e:'1.674 m, nördlich von Hochfügen'},
  {k:'berg',id:'Sonntagsköpfl Windstation',n:'Sonntagsköpfl',e:'2.244 m, bei Hochfügen'},
  {k:'ache',id:'11266',n:'Achenkirch',e:'931 m, auf eurer Strecke'}];
 // Ersatz, falls die nächste Station ausfällt
@@ -1088,10 +1116,10 @@ function drawMeas(){
 
 /* Lifte und Pisten: Daten des offiziellen Pistenplans (Intermaps) */
 const LIFTURL='https://zillertal.intermaps.com/hochzillertal_spieljoch/data?lang=de',LIFTMAP='https://zillertal.intermaps.com/hochzillertal_spieljoch?lang=de';
-const LAREA=[['hz','Hochzillertal'],['hf','Hochfügen'],['sj','Spieljoch'],['x','Weitere']];
+const LAREA=[['hz','Hochzillertal'],['hf','Hochfügen'],['x','Weitere']];
 const larea=id=>{id=+id;return id<=23390?'hz':(id>=23402&&id<=23452)||id===24624||id===25020?'hf':(id>=23611&&id<=23675)||id===24196||id===24251?'sj':'x'};
 // Betriebszeiten laut Schneebericht der Bergbahnen (Stand Dezember 2026), Minuten seit Mitternacht
-const LHRS={hz:[450,960],hf:[495,960],sj:[510,990]},lhm=m=>Math.floor(m/60)+':'+pad(m%60);
+const LHRS={hz:[450,960],hf:[495,960]},lhm=m=>Math.floor(m/60)+':'+pad(m%60);
 const LST={open:'offen',in_preparation:'in Vorbereitung',closed:'geschlossen',closed_atmos:'zu, Wetter',closed_avalanche:'zu, Lawinengefahr',closed_outoforder:'zu, Störung'};
 const lsort={g:0,y:1,r:2,n:3},lcol=s=>s==='open'?'g':s==='in_preparation'?'y':/^closed/.test(s||'')?'r':'n';
 let LIFT=store.get('lift',null),lsel=store.get('lsel','hz'),lerr=false;
@@ -1130,7 +1158,7 @@ function drawLift(){
  const val=q.filter(x=>/Talabfahrt/.test(x.u)&&(lsel!=='hf'));
  setH(el,`${!fresh||lerr?`<p class="err" style="margin-bottom:12px">${fresh?'Gerade nicht abrufbar, das ist der letzte gespeicherte Stand.':'Dieser Stand ist nicht von heute. Bitte im offiziellen Pistenplan nachsehen.'}</p>`:''}
  ${fresh&&!live?`<p class="lend"><b>${after?'Betrieb für heute beendet':'Noch kein Betrieb'}</b> ${after?`Laut Schneebericht bis ${lhm(H[1])} Uhr. Die Angaben sind von heute, ${hhmm} Uhr.`:`Laut Schneebericht ab ${lhm(H[0])} Uhr. Bis dahin kann sich der Stand von ${hhmm} Uhr noch ändern.`}</p>`:''}
- <div class="lsum"><div><b>${cnt(l)}<small>/${l.length}</small></b><span>Lifte ${ow}</span></div><div><b>${cnt(q)}<small>/${q.length}</small></b><span>Pisten ${ow}</span></div>${con&&lsel!=='sj'?`<div class="con"><i class="light ${clive?lcol(con.s):'n'}"></i><span>Zillertal Shuttle, Verbindung Hochzillertal – Hochfügen: <b>${lab(con,clive)}</b></span></div>`:''}</div>
+ <div class="lsum"><div><b>${cnt(l)}<small>/${l.length}</small></b><span>Lifte ${ow}</span></div><div><b>${cnt(q)}<small>/${q.length}</small></b><span>Pisten ${ow}</span></div>${con?`<div class="con"><i class="light ${clive?lcol(con.s):'n'}"></i><span>Zillertal Shuttle, Verbindung Hochzillertal – Hochfügen: <b>${lab(con,clive)}</b></span></div>`:''}</div>
  ${val.length?`<h3 class="lh">Talabfahrten</h3><ul class="ll">${val.map(x=>`<li><i class="light ${live?lcol(x.s):'n'}"></i><span>${esc(x.t)}</span><b>${lab(x)}</b></li>`).join('')}</ul>`:''}
  <details class="fold" data-k="l"${lopen.l?' open':''}><summary>Alle Lifte <small>${cnt(l)} ${ow}, ${l.length-cnt(l)} nicht offen</small></summary>${grp(l)}</details>
  <details class="fold" data-k="p"${lopen.p?' open':''}><summary>Alle Pisten <small>${cnt(q)} ${ow}, ${q.length-cnt(q)} nicht offen</small></summary><p class="m leg"><em class="df b"></em>leicht <em class="df r"></em>mittel <em class="df s"></em>schwer</p>${grp(q,true)}</details>
@@ -1140,10 +1168,26 @@ const lopen={l:false,p:false};
 $('lbox').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)lopen[k]=e.target.open},true);
 $('ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lsel=b.dataset.id;store.set('lsel',lsel);drawLift()});
 
+/* Skibus: nächste Abfahrt an der selbst gewählten Haltestelle und zurück ab Talstation */
+const haltEl=$('halt');haltEl.innerHTML=busWahl(store.get('halt',''));
+haltEl.addEventListener('change',()=>{store.set('halt',haltEl.value);drawBus()});
+function drawBus(){
+ const v=viLocal(Date.now()),n={day:v.slice(0,10),min:+v.slice(11,13)*60+ +v.slice(14,16)},H=busHalt(store.get('halt','')),R=H?H.b:BUS[1];
+ const col=(kopf,x,an,zug)=>x.h?`<small>${kopf}</small><b>${x.h}</b><span>${[x.t,an?'an '+an:''].filter(Boolean).join(', ')}</span>${x.w.length?`<small>danach ${x.w.slice(0,4).join(', ')}</small>`:`<small>letzter für heute</small>`}`
+  :`<small>${kopf}</small>${x.m?`<b>${x.m}</b><span>morgen, erster Bus</span><small>${x.t}${zug||''}</small>`:`<b class="k">Kein Bus</b><small>${x.t}</small>`}`;
+ const ried=H&&H.b.l==='2',zh=ried&&n.min<900?busNaechste(ZUG.hin,ZUG,n).h:'';
+ let hin='<small>Zur Talstation</small><b class="k">Haltestelle wählen</b><small>Dann steht hier der nächste Bus am Morgen. Die Auswahl bleibt auf diesem Gerät.</small>';
+ if(H){const L=busHin(H),x=busNaechste(L.map(y=>y.t),H.b,n),t=x.h;hin=col('Ab '+esc(H.n),x,t&&L.find(y=>y.t===t).an,zh?`, nächster Zug ab Ried ${zh}`:'')}
+ const z=busNaechste(R.r,R,n),Z=ried&&!z.h?zugZur(n):[];
+ const rueck=Z.length?`<small>Ab Bahnhof</small><b>${Z[0].t}</b><span>${[Z[0].bus?'Linienbus 8330':'Zug',busAb(Z[0].t,n.min)].filter(Boolean).join(', ')}</span><small>${Z.length>1?`danach ${Z.slice(1,5).map(y=>y.t+(y.bus?' (Bus)':'')).join(', ')}`:'letzter für heute'}. Skibus ${z.t}.</small>`:col('Ab Talstation',z);
+ setH($('busbox'),`<div>${hin}</div><div>${rueck}</div>`);
+ setH($('busnote'),`${H?`Linie ${H.b.l}, ${esc(H.b.n)}. `:''}Letzter Skibus zurück um 18:00 Uhr.${ried?' Zwischendurch und danach fährt die Zillertalbahn ab Bahnhof Kaltenbach-Stumm, zuletzt um 20:11 Uhr. In Ried hält sie nur, wenn ihr den Halteknopf drückt.':''} Mit dem Superskipass kostenlos. Fahrplan 2026/27 der Bergbahn.`);
+}
+
 /* Reihenfolge nach Reisephase: vor dem Urlaub zählt die Prognose, danach was heute offen ist */
 function orderPage(){
  const t=todayStr(),travel=!!trip.arr&&(t===trip.arr||t===trip.dep),on=isTrip(t);
- const o=(trip.arr&&t<trip.arr&&!travel?['stunden','prognose','webcams','lifte']:['stunden','lifte','webcams','prognose']).concat('strasse','lawine','liste');
+ const o=(trip.arr&&t<trip.arr&&!travel?['stunden','prognose','webcams','bus','lifte']:['stunden','bus','lifte','webcams','prognose']).concat('strasse','lawine','liste');
  const m=document.querySelector('main'),nav=document.querySelector('.nav');
  if([...m.children].map(x=>x.id).join()===o.join())return;
  for(const id of o){m.appendChild($(id));nav.appendChild(nav.querySelector(`[href="#${id}"]`))}
@@ -1230,12 +1274,12 @@ $('check').innerHTML=CHECK.map((t,i)=>`<li><label><input type="checkbox" data-k=
 $('check').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;store.set('check',ticks)});
 
 for(const b of document.querySelectorAll('[data-reload]'))b.addEventListener('click',()=>{omPause=0;loadAll();refreshCams();loadAval();loadLift();loadMeas();loadWarn()});
-drawPage();drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;orderPage();drawAll();drawLift();drawWarn();loadAll();loadAval();loadLift();loadMeas();loadWarn();
+drawPage();drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;orderPage();drawAll();drawBus();drawLift();drawWarn();loadAll();loadAval();loadLift();loadMeas();loadWarn();
 {const e=target(location.hash.slice(1));if(e)e.scrollIntoView()}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden){loadLift();loadMeas();loadWarn()}},10*6e4);
 // Betriebszeit und Alter der Messwerte hängen an der Uhr: ohne Netzabruf neu bewerten
-function tick(){if(!document.hidden){if(AVAL&&AVAL.hz&&avOld(AVAL)&&Date.now()-avTry>10*6e4)loadAval();drawLift();drawHero();drawMeas();drawRoad();drawWarn()}}
+function tick(){if(!document.hidden){if(AVAL&&AVAL.hz&&avOld(AVAL)&&Date.now()-avTry>10*6e4)loadAval();drawBus();drawLift();drawHero();drawMeas();drawRoad();drawWarn()}}
 setInterval(tick,6e4);
 let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();orderPage();loadAll();loadLift();loadMeas();loadWarn();loadAval();refreshCams()}});
 }
