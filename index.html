@@ -22,7 +22,9 @@
 --blue:#0a5fb4;--blue-t:light-dark(rgba(10,95,180,.09),rgba(64,140,220,.16));--red:#e30613;--sun:#f2b705;--snow:light-dark(#5aa2e0,#7db8ec);
 --disp:"Archivo",system-ui,sans-serif;--text:"Archivo",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{scroll-padding-top:20px}
+/* Ränder am Handy: Kerbe, runde Ecken, Statusleiste */
+:root{--st:env(safe-area-inset-top,0px);--il:env(safe-area-inset-left,0px);--ir:env(safe-area-inset-right,0px);--sl:max(20px,var(--il));--sr:max(20px,var(--ir))}
+html{scroll-padding-top:calc(20px + var(--st))}
 .p-heute [data-p=anreise],.p-anreise [data-p=heute]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);overflow-x:clip;font-variant-numeric:tabular-nums}
 h1,h2,h3,.htemp,.stat b,.count,.hr b,.kv b,.best b,.lvl b,.sos b,.cam .cap b,.stop b,.brand,.hday,.daycard h3,footer b{font-stretch:115%;letter-spacing:-.01em}
@@ -32,7 +34,7 @@ a{color:inherit;text-underline-offset:3px}
 p{margin:0}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--sr) 0 var(--sl)}
 .m{color:var(--mute)}
 
 /* Kopfzeile */
@@ -45,14 +47,14 @@ button,input{font:inherit;color:inherit}
 @media(max-width:899px){.brand{display:none}body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}}
 @media(min-width:900px){.nav{margin-inline:-14px;padding-bottom:6px}.nav a{padding:8px 14px}}
 /* Leiste mit den vier Seiten: am Handy unten, am PC oben */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#0d1117;padding-bottom:env(safe-area-inset-bottom);view-transition-name:tabs}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#0d1117;padding:0 var(--ir) env(safe-area-inset-bottom) var(--il);view-transition-name:tabs}
 .tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;color:#a3b0bc;text-decoration:none;font-size:13px;line-height:1.1;font-weight:500;-webkit-tap-highlight-color:transparent}
 .tabs svg{width:25px;height:25px}
 .tabs a[aria-current]{color:#fff;font-weight:700}
 .tabs a[aria-current]::before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 3px 3px;background:var(--red)}
 @media(min-width:900px){
- .top{position:sticky;top:0;z-index:30}html{scroll-padding-top:110px}
- .tabs{inset:0 max(20px,calc(50% - 600px)) auto auto;display:flex;gap:4px;height:60px;align-items:center;background:none;padding:0}
+ .top{position:sticky;top:0;z-index:30}html{scroll-padding-top:calc(110px + var(--st))}
+ .tabs{inset:var(--st) calc(max(0px,50% - 620px) + var(--sr)) auto auto;display:flex;gap:4px;height:60px;align-items:center;background:none;padding:0}
  .tabs a{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px;border-radius:10px;font-size:16px}
  .tabs a:hover{background:#1c2630;color:#fff}.tabs a[aria-current]{background:#1c2630}.tabs a[aria-current]::before{top:auto;bottom:-8px;left:16px;right:16px;width:auto;border-radius:3px 3px 0 0}
 }
@@ -65,6 +67,8 @@ button,input{font:inherit;color:inherit}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;cursor:zoom-in}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(13,17,23,.2) 0%,rgba(13,17,23,0) 28%,rgba(13,17,23,.55) 60%,rgba(13,17,23,.93) 100%)}
 .hero .wrap{width:100%;padding-block:48px 26px;display:grid;gap:24px}
+/* Der Text liegt am Handy über dem ganzen Livebild: Antippen soll trotzdem das Bild vergrößern */
+.hero .wrap{pointer-events:none}.hero .wrap a{pointer-events:auto}
 .kick{font-size:17px;color:#dfe6ec;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .live{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#fff}
 .live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(227,6,19,.32)}
@@ -185,10 +189,10 @@ section{padding:72px 0 0}
 .lnk span{font-size:14px;color:var(--mute)}
 .add{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .add input{flex:1 1 240px;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:44px}
-.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);display:none;place-items:center;padding:14px}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);display:none;place-items:center;padding:max(14px,var(--st)) max(14px,var(--ir)) max(14px,env(safe-area-inset-bottom)) max(14px,var(--il))}
 .lb.open{display:grid}
 .lb img{max-width:100%;max-height:100%;object-fit:contain}
-.lb button{position:absolute;top:14px;right:14px;background:#fff;color:#0d1117;border:0}
+.lb button{position:absolute;top:calc(14px + var(--st));right:max(14px,var(--ir));background:#fff;color:#0d1117;border:0}
 
 /* Anreise */
 .route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:4px 0 30px}
@@ -255,6 +259,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 .meas>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px}.meas>div>div{border-left:3px solid var(--line);padding-left:12px}.meas div b{display:block;font-family:var(--disp);font-size:26px;font-weight:800;line-height:1.15}.meas div small{font-size:14px;color:var(--mute);display:block;line-height:1.4}
 @media(max-width:760px){.meas>div.mg{grid-template-columns:minmax(0,1fr);gap:0}.meas>.mg>div{border:0;border-bottom:1px solid var(--line);padding:7px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.meas .mg b{grid-row:1/3;grid-column:2;text-align:right;font-size:24px}.meas .mg small{grid-column:1;font-size:13px}.meas .mg small:first-child{color:var(--ink);font-weight:600;font-size:15px}}
 .err{color:var(--red)}
+.asof{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 14px;color:var(--mute);font-size:15px;line-height:1.4}.asof span{flex:1 1 150px}.asof .btn{color:var(--ink)}.asof .alt{color:var(--red);font-weight:600}
 
 /* Einklappen */
 .fold{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:12px;padding:0 18px}
@@ -300,7 +305,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  .dates .btn{padding:0 8px;font-size:15px}
  .box{padding:18px}
  footer{margin-top:52px}
- .cams{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px;scrollbar-width:none}
+ .cams{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:calc(-1*var(--sl)) calc(-1*var(--sr));padding-inline:var(--sl) var(--sr);scroll-padding-inline:var(--sl) var(--sr);scrollbar-width:none}
  .cams .cgrp{display:none}
  .cam{flex:0 0 88%;scroll-snap-align:start}
 }
@@ -342,7 +347,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 <div class="tripbar" data-p="heute">
  <div class="wrap">
   <div class="count" id="count"></div>
-  <button class="btn" id="reload" type="button">Aktualisieren</button>
+  <button class="btn" type="button" data-reload>Aktualisieren</button>
   <a class="tease" id="tease" href="#anreise" hidden></a>
  </div>
 </div>
@@ -417,6 +422,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="grid3">
   <div class="box">
    <h3>Straßenampel</h3>
+   <div class="asof"><span id="rstamp" role="status">Lade Prognose …</span><button class="btn" type="button" data-reload>Aktualisieren</button></div>
    <div id="rmeas"></div><div id="road"></div>
    <details class="mini"><summary>So rechnet die Ampel</summary><p class="m">Prognose für Achenpass, Achenkirch und Kanzelkehre, die schlechteste Stelle zählt. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost ab −2 °C. Heute wird sie auch gelb, wenn in Achenkirch oder nahe dem Achenpass Frost gemessen wird. Räumung und Sperren kennt die Ampel nicht. cm = Neuschnee.</p></details>
   </div>
@@ -689,7 +695,7 @@ function trimDays(d){
  }
  return d;
 }
-let FROM_CACHE=false;
+let FROM_CACHE=false,loading=0;
 function useCache(){
  const c=store.get('wx',null);if(!c||!c.data)return false;
  for(const id in c.data)if(!DATA[id])DATA[id]=trimDays(c.data[id]);
@@ -697,6 +703,7 @@ function useCache(){
  FROM_CACHE=true;$('stamp').textContent=`Offline · gespeicherter Stand ${dstamp(c.t)}`;return true;
 }
 async function loadAll(){
+ loading++;drawRoadStamp();
  const extra=Promise.allSettled(ROADPTS.filter(p=>p.lat).map(async p=>{DATA[p.id]=await load(p,[{daily:BASIC.daily}])}));
  const res=await Promise.allSettled(PLACES.map(p=>load(p)));
  await extra;
@@ -706,7 +713,7 @@ async function loadAll(){
   $('stamp').textContent=`Stand ${dstamp(t)}`+(met?' · Reserve MET Norway':'');
   $('src').hidden=!met;$('src').textContent=met?`Open-Meteo ${omLimit?'hat das Tageslimit für deinen Internetanschluss erreicht':'antwortet gerade nicht'}. Die Werte kommen deshalb ganz oder teilweise von MET Norway: nur etwa 9 Tage, keine Böen-Vorhersage, Sonnenstunden aus der Bewölkung geschätzt. Der heutige Tag zählt erst ab jetzt.`:''}
  else if(!useCache())$('stamp').textContent=navigator.onLine===false?'Offline, noch keine Daten gespeichert':omLimit?'Tageslimit bei Open-Meteo erreicht, Reserve antwortet nicht':'Wetterdienste gerade nicht erreichbar';
- drawAll();
+ loading--;drawAll();
  loadEns();loadPast();
 }
 
@@ -746,7 +753,7 @@ async function loadEns(){
 }
 const ensAt=(id,day)=>{const e=ENS[id];if(!e)return null;const i=e.time.indexOf(day);if(i<0)return null;const o={};for(const v of EVARS)o[v]=e[v][i];return o};
 addEventListener('online',()=>{if(FROM_CACHE)loadAll()});
-addEventListener('offline',()=>{$('stamp').textContent='Offline · '+$('stamp').textContent.replace(/^Offline · /,'')});
+addEventListener('offline',()=>{$('stamp').textContent='Offline · '+$('stamp').textContent.replace(/^Offline · /,'');drawRoadStamp()});
 function frzByDay(d){
  const h=d.hourly;if(!h||!h.freezing_level_height)return{};
  const out={};h.time.forEach((t,i)=>{const hr=+t.slice(11,13);if(hr<9||hr>16)return;const v=h.freezing_level_height[i];if(v==null)return;const k=t.slice(0,10);out[k]=Math.max(out[k]??-1e9,v)});
@@ -776,7 +783,7 @@ function drawHero(){
   if(sn)st.push(['Schneehöhe, gemessen',`${r0(sn.m.HS)}<em>cm</em>`,`${sn.m.H24!=null?`${sn.m.H24>0.5?'+':''}${r0(sn.m.H24)} cm in 24 h, `:''}${sn.n}`]);
   else if(c.snow_depth!=null)st.push(['Schneehöhe oben',`${r0(c.snow_depth*100)}<em>cm</em>`,'Schätzung aus dem Modell']);
  }
- if(AVAL&&AVAL.hz)st.push(['Lawinengefahr ›',`<i class="lv l${AVAL.hz}">${AVAL.hz}</i>`,AVAL.hzt,'#lawine']);
+ const av=avTile();if(av)st.push(['Lawinengefahr ›',...av,'#lawine']);
  $('hstats').innerHTML=st.map(([l,v,e,u])=>`<${u?`a href="${u}"`:'div'} class="stat"><small>${l}</small><b>${v}</b><small>${e}</small></${u?'a':'div'}>`).join('');
  drawSum();
 }
@@ -967,10 +974,20 @@ $('daycard').addEventListener('change',e=>{if(e.target.id==='dnote'){drawChart()
 function drawTease(){
  const n=new Date(),day=k=>{const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
  const T=[['Anreise',trip.arr],['Abreise',trip.dep]],k=[0,1].find(k=>T.some(x=>x[1]===day(k))),el=$('tease');el.hidden=k==null;if(k==null)return;
- const r=roadDay(day(k));setH(el,`<i class="light ${r.l}"></i><span><b>${k?'Morgen':'Heute'} ist ${T.find(x=>x[1]===day(k))[0]}</b>${esc(r.s)}</span>`);
+ const r=roadDay(day(k)),a=roadAge();setH(el,`<i class="light ${r.l}"></i><span><b>${k?'Morgen':'Heute'} ist ${T.find(x=>x[1]===day(k))[0]}</b>${esc(r.s)}${!loading&&a&&a.old?` (Prognose von ${a.t?dstamp(a.t):'unbekannter Zeit'})`:''}</span>`);
+}
+// Wie alt ist die Prognose hinter der Ampel? Der älteste Straßenpunkt zählt
+function roadAge(){
+ const v=ROADPTS.map(p=>DATA[p.id]).filter(Boolean);if(!v.length)return null;
+ const t=Math.min(...v.map(d=>d._t||0));return{t,old:FROM_CACHE||Date.now()-t>6*36e5,met:v.some(d=>d._src==='met')};
+}
+function drawRoadStamp(){
+ const a=roadAge(),el=$('rstamp'),s=a&&(a.t?dstamp(a.t):'unbekannter Zeit');
+ el.className=a&&a.old&&!loading?'alt':'';
+ el.textContent=loading?(a?`Prognose von ${s} · lade neu …`:'Lade Prognose …'):!a?$('stamp').textContent:a.old?`${navigator.onLine===false?'Offline':'Gerade nicht abrufbar'}: gespeicherte Prognose von ${s}. Kann überholt sein.`:`Prognose von ${s}`+(a.met?' · Reserve MET Norway':'');
 }
 function drawRoad(){
- drawTease();
+ drawRoadStamp();drawTease();
  const d=DATA.pass,el=$('road');
  if(!d){el.innerHTML='<p class="m">Keine Daten.</p>';return}
  const t0=d.daily.time,days=[];
@@ -1111,8 +1128,17 @@ const AV_REG=[{id:'AT-07-16',label:'Hochzillertal und Hochfügen',note:'Region T
 const AV_LVL={low:[1,'gering'],moderate:[2,'mäßig'],considerable:[3,'erheblich'],high:[4,'groß'],very_high:[5,'sehr groß']};
 const AV_PROB={new_snow:'Neuschnee',wind_slab:'Triebschnee',persistent_weak_layers:'Altschnee',wet_snow:'Nassschnee',gliding_snow:'Gleitschnee',favourable_situation:'günstige Situation',cornices:'Wechten'};
 const elev=e=>{if(!e)return'';const v=x=>x==='treeline'?'Waldgrenze':Number(x).toLocaleString('de-AT')+' m';return e.lowerBound?'oberhalb '+v(e.lowerBound):e.upperBound?'unterhalb '+v(e.upperBound):''};
+// Kachel auf Heute: eine Stufe nur, solange der Bericht gilt. Gespeicherte Berichte bekommen ihre Uhrzeit dazu
+let avTry=0;const avOld=a=>Date.now()>=(a.bis||0);
+function avTile(){
+ if(!AVAL)return null;
+ if(AVAL.err)return['–','gerade nicht abrufbar'];
+ if(!AVAL.hz)return null;
+ if(avOld(AVAL))return['–','Bericht abgelaufen'+(AVAL.bis?`, galt bis ${dstamp(AVAL.bis)}`:'')];
+ return[`<i class="lv l${AVAL.hz}">${AVAL.hz}</i>`,AVAL.hzt+(AVAL.alt?`, gespeichert ${dstamp(AVAL.alt)}`:'')];
+}
 async function loadAval(){
- const el=$('aval');
+ const el=$('aval');avTry=Date.now();
  try{
   const r=await fetch('https://avalanche.report/bulletins/latest/AT-07_de_CAAMLv6.json');if(!r.ok)throw 0;
   const js=await r.json();AVAL={};
@@ -1121,7 +1147,7 @@ async function loadAval(){
    if(!b)return`<div class="box"><h3>${esc(reg.label)}</h3><p class="m">Für diese Region gerade kein Bericht.</p></div>`;
    const ratings=(b.dangerRatings||[]).filter(x=>AV_LVL[x.mainValue]);
    const max=ratings.reduce((m,x)=>Math.max(m,AV_LVL[x.mainValue][0]),0);
-   if(ri===0&&max){AVAL.hz=max;AVAL.hzt=Object.values(AV_LVL).find(v=>v[0]===max)[1]+', Hochzillertal'}
+   if(ri===0&&max){AVAL.hz=max;AVAL.hzt=Object.values(AV_LVL).find(v=>v[0]===max)[1]+', Hochzillertal';AVAL.bis=+new Date(b.validTime.endTime)}
    const vt=new Date(b.validTime.endTime);
    return`<div class="box"><h3>${esc(reg.label)}</h3><p class="m" style="font-size:14px">${esc(reg.note)} · gültig bis ${WD[vt.getDay()]} ${vt.getDate()}.${vt.getMonth()+1}., ${pad(vt.getHours())}:${pad(vt.getMinutes())} Uhr</p>
     ${ratings.map(x=>{const[l,t]=AV_LVL[x.mainValue];return`<div class="lvl"><i class="l${l}">${l}</i><div><b>${t}</b><br><span class="m">${esc(elev(x.elevation))||'alle Höhen'}${x.validTimePeriod&&x.validTimePeriod!=='all_day'?(x.validTimePeriod==='earlier'?', vormittags':', nachmittags'):''}</span></div></div>`}).join('')}
@@ -1132,8 +1158,8 @@ async function loadAval(){
   store.set('aval',{t:Date.now(),html:el.innerHTML,a:AVAL});
  }catch(e){
   const c=store.get('aval',null);
-  if(c&&c.html){AVAL=c.a;el.innerHTML=`<p class="err" style="grid-column:1/-1">Offline: gespeicherter Bericht von ${dstamp(c.t)}. Gültigkeit unten beachten.</p>`+c.html}
-  else el.innerHTML='<p class="err">Lawinenbericht gerade nicht abrufbar. Bitte direkt auf lawinen.report nachsehen.</p>';
+  if(c&&c.html){AVAL={...c.a,alt:c.t};el.innerHTML=`<p class="err" style="grid-column:1/-1">Offline: gespeicherter Bericht von ${dstamp(c.t)}. ${avOld(AVAL)?'Er ist abgelaufen, die Gefahr kann jetzt höher sein.':'Gültigkeit unten beachten.'}</p>`+c.html}
+  else{AVAL={err:true};el.innerHTML='<p class="err">Lawinenbericht gerade nicht abrufbar. Bitte direkt auf lawinen.report nachsehen.</p>'}
  }
  drawHero();
 }
@@ -1177,13 +1203,13 @@ const ticks=store.get('check',{});
 $('check').innerHTML=CHECK.map((t,i)=>`<li><label><input type="checkbox" data-k="${i}" ${ticks[i]?'checked':''}><span>${esc(t)}</span></label></li>`).join('');
 $('check').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;store.set('check',ticks)});
 
-$('reload').addEventListener('click',()=>{omPause=0;loadAll();refreshCams();loadAval();loadLift();loadMeas()});
+for(const b of document.querySelectorAll('[data-reload]'))b.addEventListener('click',()=>{omPause=0;loadAll();refreshCams();loadAval();loadLift();loadMeas()});
 drawPage();drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;orderPage();drawAll();drawLift();loadAll();loadAval();loadLift();loadMeas();
 {const e=target(location.hash.slice(1));if(e)e.scrollIntoView()}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden){loadLift();loadMeas()}},10*6e4);
 // Betriebszeit und Alter der Messwerte hängen an der Uhr: ohne Netzabruf neu bewerten
-function tick(){if(!document.hidden){drawLift();drawHero();drawMeas();drawRoad()}}
+function tick(){if(!document.hidden){if(AVAL&&AVAL.hz&&avOld(AVAL)&&Date.now()-avTry>10*6e4)loadAval();drawLift();drawHero();drawMeas();drawRoad()}}
 setInterval(tick,6e4);
 let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();orderPage();loadAll();loadLift();loadMeas();loadAval();refreshCams()}});
 }
