@@ -92,7 +92,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .prof svg{display:block;width:100%;height:96px}.prof div{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:4px}
 .camr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-18px;padding-inline:18px;scroll-padding-inline:18px;scrollbar-width:none}
 .camr button{flex:none;width:min(72%,250px);border:0;background:none;padding:0;text-align:left;scroll-snap-align:start}
-.camr img,.shot img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--soft)}
+.camr img,.shot img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--soft)}[src*=panomax]{object-position:64% 50%}
 .camr b{display:block;margin-top:6px;font-weight:600;line-height:1.3}
 .warn{background:var(--soft);border-radius:12px;padding:11px 14px;font-size:15px}
 .big{font-size:34px}
@@ -176,6 +176,7 @@ const CAMS=[
  {i:'schnee',n:'Schnee-Express, Snowpark',p:[11.83671,47.25308],u:1,...hzc('SchneeExpress-Snowpark'),l:FT+'aschau-im-zillertal-bergstation-schneeexpress-5566'},
  {i:'tal',n:'Kaltenbach Tal',p:[11.875363,47.284186],img:FW+'current/720.jpg',big:FW+'current/1200.jpg'},
  {i:'uderns',n:'Talboden bei Uderns',p:[11.86059,47.31847],u:1,...hzc('golfclub-Zillertal')},
+ {i:'pano',n:'Hochfügen rundum, 360°',p:[11.757596,47.247553],px:4137,img:'https://live-image.panomax.com/cams/4137/recent_reduced.jpg',big:'https://hochfuegen.panomax.com/'},
  {i:'kristall',n:'Kristall-Express',p:[11.83803,47.25188],l:FT+'aschau-im-zillertal-kristallexpress-5569'},
  {i:'wimbex',n:'Wimbachexpress',p:[11.82682,47.25818],l:FT+'aschau-im-zillertal-wimbach-express-5565'},
  {i:'waid',n:'Waidoffen Bergstation',p:[11.75314,47.2439],l:FT+'hochfuegen-waidoffen-5561'},
@@ -465,7 +466,7 @@ function vDetail(s){
   return`<div class="hd"><div><h2${(r.n||'').length>26?' class="lg"':''}><span class="no ${r.d}">${esc(r.r)}</span> ${esc(r.n||'Piste')}</h2><p class="m">${DIF[r.d]||''} · ${AREA[r.g]}${r.tal?' · Talabfahrt':''}</p></div>${X}</div><p class="st">${dot(s.k)}${s.t}${stand()?` <span class="m" style="font-weight:400">Stand ${stand()}</span>`:''}</p>${sonneText('p:'+id,duenn(r.c.flat()),.6)}${prof(r)}
   ${hu.length?`<div class="sec"><h3>Einkehr an der Piste</h3><ul class="rows">${hu.map(({h,i})=>row('h:'+i,esc(h.n),esc(hsub(h)),h.m?ext(h.m,'Menü'):'')).join('')}</ul></div>`:''}`}
  if(k==='c'){const c=CAMS.find(c=>c.i===id);if(!c)return'';
-  return head(esc(c.n),c.img?'Livebild':'Livestream der Bergbahn')+(c.img?`<a class="shot" href="${c.big}" target="_blank" rel="noopener"><img src="${c.img}?${stamp()}" alt="Webcam ${esc(c.n)}"></a><p class="m">Aufnahmezeit steht im Bild. Antippen für die große Ansicht.${c.u?' Der Standort auf der Karte ist ungefähr.':''}</p>${c.l?`<div class="btns">${ext(c.l,'Auch als Livestream')}</div>`:''}`:`<div class="btns">${ext(c.l,'Livestream öffnen',1)}</div>`)}
+  return head(esc(c.n),c.img?'Livebild':'Livestream der Bergbahn')+(c.img?`<a class="shot" href="${c.big}" target="_blank" rel="noopener"><img src="${c.img}?${stamp()}" alt="Webcam ${esc(c.n)}"></a><p class="m">${c.px?`Rundblick vom Speichersee auf 2140 m${pxT?`, Bild von ${pxT}`:''}. Antippen für die drehbare Ansicht bei Panomax.`:'Aufnahmezeit steht im Bild. Antippen für die große Ansicht.'}${c.u?' Der Standort auf der Karte ist ungefähr.':''}</p>${c.l?`<div class="btns">${ext(c.l,'Auch als Livestream')}</div>`:''}`:`<div class="btns">${ext(c.l,'Livestream öffnen',1)}</div>`)}
  if(k==='t'){const t=temps().find(t=>t.i===id);if(!t)return'';const z=new Date(t.t);
   return head(esc(t.n),`${num(t.h)} m · ${t.mod?'berechnet, keine Messung':'gemessen'}`)+`<p class="big">${num(t.v,1)}°</p><div class="fact">${t.bo!=null?`<div><b>${num(t.bo)} km/h</b><small>Böen</small></div>`:''}${t.hs!=null?`<div><b>${num(t.hs)} cm</b><small>Schneehöhe${t.sh?` auf ${num(t.sh)} m`:''}</small></div>`:''}${t.h24!=null?`<div><b>${t.h24>.5?'+':''}${num(t.h24)} cm</b><small>in 24 Stunden</small></div>`:''}</div><p class="m">${t.mod?'Wettermodell von Open-Meteo, auf diese Höhe umgerechnet. Im Hochzillertal selbst steht keine öffentliche Messstation.':'Station des Lawinenwarndienstes und Hydrographischen Dienstes Tirol.'} Stand ${pad(z.getHours())}:${pad(z.getMinutes())} Uhr.</p>`}
  if(k==='s'){const r=D.rodeln[id];if(!r)return'';return head(esc(r.n),`${num(r.L/1000,1)} km, von ${num(r.o)} auf ${num(r.u)} m`)+`<p>Für Rodelbahnen gibt es keinen Live-Status. Bitte vorher nachfragen, ob sie offen ist.</p>`}
@@ -919,7 +920,9 @@ async function loadMod(){
  }catch{}
  push();draw();
 }
-const live=()=>{loadLift();loadStat();loadMod()};
+// Im Panomax-Bild steht keine Uhrzeit, deshalb extra abfragen
+let pxT='';async function loadPx(){try{const t=new Date((await getJson('https://api.panomax.com/1.0/cams/4137/images/recent')).image.timestampIso),v=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',dateStyle:'short',timeStyle:'short'}).format(t);pxT=(v.slice(0,10)===viNow().day?'':dayName(v.slice(0,10))+', ')+v.slice(11)+' Uhr'}catch{pxT=''}draw()}
+const live=()=>{loadLift();loadStat();loadMod();loadPx()};
 setInterval(()=>{if(!document.hidden){push();draw()}},6e4);setInterval(()=>{if(!document.hidden)live()},10*6e4);
 let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;push();draw();if(Date.now()-seen>5*6e4){seen=Date.now();live()}});
 addEventListener('online',live);

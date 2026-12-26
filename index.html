@@ -192,6 +192,7 @@ section{padding:72px 0 0}
 .cam .cap b{display:block;font-family:var(--disp);font-size:24px;font-weight:800;line-height:1;color:#fff;margin-bottom:2px}
 .cam .cap a{pointer-events:auto;color:#fff}
 .cam .msg{position:absolute;inset:0;display:none;place-items:center;padding:20px;text-align:center;color:#c9d2da;font-size:15px}
+.cam.pano{aspect-ratio:auto;min-height:220px}.cam.pano img{object-position:64% 50%;cursor:pointer}@media(min-width:761px){.cam.pano{grid-column:span 2}}
 .cam.bad img{visibility:hidden}.cam.bad .msg{display:grid}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
 .lnk{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none}
@@ -319,7 +320,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  footer{margin-top:52px}
  .cams{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:calc(-1*var(--sl)) calc(-1*var(--sr));padding-inline:var(--sl) var(--sr);scroll-padding-inline:var(--sl) var(--sr);scrollbar-width:none}
  .cams .cgrp{display:none}
- .cam{flex:0 0 88%;scroll-snap-align:start}
+ .cam{flex:0 0 88%;scroll-snap-align:start}.cam:first-of-type{order:-2}.cam.pano{min-height:0;aspect-ratio:16/9;order:-1}
 }
 </style>
 </head>
@@ -427,11 +428,11 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 <section id="webcams" data-p="heute">
  <div class="sh">
   <h2><span class="kicker">Webcams</span>So sieht es gerade aus</h2>
-  <p>Zwei Kameras im Tal und fünf oben in Hochzillertal. Antippen vergrößert, die Uhrzeit steht im Bild. Einige machen nachts Pause.</p>
+  <p>Zwei Kameras im Tal, fünf in Hochzillertal und ein Rundblick in Hochfügen. Antippen vergrößert. Einige machen nachts Pause, die Uhrzeit steht im Bild.</p>
  </div>
  <div class="cams" id="cams"></div>
  <details class="fold"><summary>Hochfügen, Achensee und weitere Kameras</summary>
- <p class="m" style="margin-bottom:14px;max-width:70ch">Die Betreiber der Kameras in Hochfügen und am Achensee erlauben nicht, ihre Bilder auf anderen Seiten einzubinden. Die Livebilder gibt es über diese Links.</p>
+ <p class="m" style="margin-bottom:14px;max-width:70ch">Diese Kameras darf man nicht auf anderen Seiten einbinden, deshalb stehen hier Links zu den Livebildern.</p>
  <div class="links" id="camlinks"></div>
  <form class="add" id="addcam">
   <input id="camurl" type="url" placeholder="Eigene Webcam: Bild-Adresse einfügen (…/current/1200.jpg)" aria-label="Bild-Adresse einer weiteren Webcam">
@@ -561,7 +562,9 @@ const CAMS=[
  hz('hochzillertal1',{grp:'Kaltenbach',title:'Wimbachkopf',sub:'Hochzillertal, Pisten am Wimbachkopf'}),
  hz('SonnenJet-2',{grp:'Kaltenbach',title:'Sonnenjet',sub:'Hochzillertal, Piste und Hütten'}),
  hz('SchneeExpress-Snowpark',{grp:'Kaltenbach',title:'Schnee-Express',sub:'Snowpark, Blick über das Tal'}),
- hz('golfclub-Zillertal',{grp:'Kaltenbach',title:'Uderns',sub:'Talboden, Blick talaufwärts'})
+ hz('golfclub-Zillertal',{grp:'Kaltenbach',title:'Uderns',sub:'Talboden, Blick talaufwärts'}),
+ // Panomax bietet diese Kamera zum Einbinden an. Im Bild steht keine Uhrzeit, die kommt extra (px = Kameranummer)
+ {grp:'Kaltenbach',title:'Hochfügen rundum',sub:'360 Grad vom Speichersee, 2.140 m',px:4137,img:'https://live-image.panomax.com/cams/4137/recent_reduced.jpg',big:'https://live-image.panomax.com/cams/4137/recent_default.jpg',page:'https://hochfuegen.panomax.com/'}
 ];
 const FT='https://www.feratel.com/webcams/oesterreich/tirol/';
 const CAMLINKS=[
@@ -1237,16 +1240,22 @@ const GRP={Kaltenbach:'Kaltenbach, Tal und Berg',Eigene:'Eigene Kameras'};
 function camList(){return CAMS.concat(own.map(u=>({grp:'Eigene',title:'Eigene Webcam',sub:u,img:u,big:u,page:u,own:true})))}
 function drawCams(){
  let g='';
- $('cams').innerHTML=camList().map(c=>(c.grp!==g?`<h3 class="cgrp">${esc(GRP[g=c.grp])}</h3>`:'')+`<figure class="cam">
-  <img alt="Webcam ${esc(c.title)}" data-src="${esc(c.img)}" data-big="${esc(c.big)}">
+ $('cams').innerHTML=camList().map(c=>(c.grp!==g?`<h3 class="cgrp">${esc(GRP[g=c.grp])}</h3>`:'')+`<figure class="cam${c.px?' pano':''}">
+  <img alt="Webcam ${esc(c.title)}"${c.px?` data-page="${esc(c.page)}"`:''} data-src="${esc(c.img)}" data-big="${esc(c.big)}">
   <span class="msg">Bild gerade nicht ladbar</span>
-  <figcaption class="cap"><b>${esc(c.title)}</b>${esc(c.sub)} · <a href="${esc(c.page)}" target="_blank" rel="noopener">Verlauf</a>${c.own?` · <a href="#" data-del="${esc(c.img)}">entfernen</a>`:''}</figcaption></figure>`).join('');
+  <figcaption class="cap"><b>${esc(c.title)}</b>${esc(c.sub)}${c.px?`<span data-px="${c.px}"></span>`:''} · <a href="${esc(c.page)}" target="_blank" rel="noopener">${c.px?'drehen (Panomax)':'Verlauf'}</a>${c.own?` · <a href="#" data-del="${esc(c.img)}">entfernen</a>`:''}</figcaption></figure>`).join('');
  refreshCams();
+}
+// Aufnahmezeit einer Panomax-Kamera, alte Bilder mit Datum
+async function pxZeit(e){
+ try{const r=await fetch(`https://api.panomax.com/1.0/cams/${e.dataset.px}/images/recent`);if(!r.ok)throw 0;const t=viLocal((await r.json()).image.timestampIso),d=t.slice(0,10);
+  e.textContent=`, ${d===viLocal(Date.now()).slice(0,10)?'':'alt: '+(+d.slice(8))+'.'+(+d.slice(5,7))+'., '}${t.slice(11,16)} Uhr`}catch{e.textContent=''}
 }
 let camsDue=false;
 function refreshCams(){
  // Bilder nur laden, wenn man sie auch sieht
  camsDue=page!=='heute';if(camsDue)return;
+ document.querySelectorAll('[data-px]').forEach(pxZeit);
  document.querySelectorAll('.cam img').forEach(im=>{
   const box=im.parentElement;
   im.onerror=()=>box.classList.add('bad');im.onload=()=>box.classList.remove('bad');
@@ -1259,6 +1268,7 @@ function closeLb(){$('lb').classList.remove('open');$('lbimg').removeAttribute('
 $('lb').addEventListener('click',closeLb);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
 $('cams').addEventListener('click',e=>{
+ if(e.target.dataset.page){window.open(e.target.dataset.page,'_blank','noopener');return}
  if(e.target.tagName==='IMG'){openLb(e.target.dataset.big,e.target.alt.replace('Webcam ',''));return}
  const u=e.target.dataset?.del;if(!u)return;e.preventDefault();own.splice(own.indexOf(u),1);store.set('cams',own);drawCams();
 });
