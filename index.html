@@ -81,6 +81,7 @@ button,input{font:inherit;color:inherit}
 .dates input{font-size:16px;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
 .btn:hover{border-color:var(--ink)}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}.maps a{color:inherit;text-decoration:none;line-height:1.35}.maps img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:12px;margin-bottom:8px}.maps b,.maps span{display:block}.maps span{color:var(--mute);font-size:15px}.maps a:hover b{text-decoration:underline;text-underline-offset:4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d1117;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 
 /* Abschnitte */
@@ -291,7 +292,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="wrap">
   <a class="brand" href="#start"><i></i>Kaltenbach</a>
   <nav class="nav" aria-label="Abschnitte">
-   <a href="#stunden">Stunden</a><a href="#lifte">Lifte</a><a href="#prognose">16 Tage</a><a href="#webcams">Webcams</a><a href="#anreise">Anreise</a><a href="#lawine">Lawine</a><a href="#liste">Notruf</a>
+   <a href="karte.html">Karte</a><a href="#stunden">Stunden</a><a href="#lifte">Lifte</a><a href="#prognose">16 Tage</a><a href="#webcams">Webcams</a><a href="#anreise">Anreise</a><a href="#lawine">Lawine</a><a href="#liste">Notruf</a>
   </nav>
  </div>
 </div>
@@ -339,6 +340,10 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  <div class="sh">
   <h2><span class="kicker" id="lstamp">Lifte und Pisten</span>Was ist offen?</h2>
   <p>Direkt aus dem Pistenplan der Bergbahnen. Vor Ort gilt immer die Anzeige am Lift.</p>
+ </div>
+ <div class="maps">
+  <a href="karte.html"><img src="karte-berg.webp" width="800" height="500" alt="" loading="lazy"><b>Interaktive Skikarte</b><span>Offene Pisten, Hütten mit Menüs, Webcams, Wetter</span></a>
+  <a href="karte.html#tal"><img src="karte-tal.webp" width="800" height="500" alt="" loading="lazy"><b>Karte im Tal</b><span>Restaurants, Skibus, Einkaufen</span></a>
  </div>
  <div class="seg" id="ltabs"></div>
  <div id="lbox"><p class="m">Lade Liftstatus …</p></div>
@@ -461,7 +466,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 <footer>
  <div class="wrap">
   <b>Kaltenbach</b>
-  <span>Wetter: Open-Meteo.com, Reserve MET Norway (beide CC BY 4.0). Liftstatus: Pistenplan der Bergbahnen (Intermaps). Messwerte: Lawinenwarndienst Tirol, Hydrographischer Dienst Tirol, GeoSphere Austria (CC BY 4.0). Lawinen: Lawinenwarndienst Tirol, avalanche.report. Webcams: foto-webcam.eu und Partner.</span>
+  <span>Wetter: Open-Meteo.com, Reserve MET Norway (beide CC BY 4.0). Liftstatus: Pistenplan der Bergbahnen (Intermaps). Messwerte: Lawinenwarndienst Tirol, Hydrographischer Dienst Tirol, GeoSphere Austria (CC BY 4.0). Lawinen: Lawinenwarndienst Tirol, avalanche.report. Webcams: foto-webcam.eu und Partner. Kartenvorschau: basemap.at, © OpenStreetMap, OpenSkiMap.</span>
   <span>Verkehrsregeln Stand Dezember 2026, vor der Fahrt prüfen.</span>
  </div>
 </footer>
