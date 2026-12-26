@@ -106,7 +106,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .wf{display:grid;grid-template-columns:1fr 46px;gap:8px 10px;align-items:center}.wf label{display:grid;grid-template-columns:42px 1fr;align-items:center;font-size:15px;color:var(--mute);grid-column:1}.wf .x{grid-column:2;grid-row:1/3;border-radius:10px;height:64px;width:46px}.fld{font-size:15px;color:var(--mute)}
 select,input[type=time]{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 10px}
 .fld{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sum b{font-size:24px;line-height:1.2}.wg>li{gap:12px;position:relative}.wg .no{font-style:normal;min-width:36px;height:30px;z-index:1}.wg .no svg{width:16px;height:16px}.wg .li{background:#5b2a9d}.wg em{font-style:normal;color:var(--red)}
+.sum b{font-size:24px;line-height:1.2}.wg>li{gap:12px;position:relative}.wg .no{font-style:normal;min-width:36px;height:30px;z-index:1}.wg .no svg{width:16px;height:16px}.wg .li{background:#5b2a9d}.wg em{font-style:normal;color:var(--red)}.wg em.u{color:var(--mute);font-weight:500;font-size:14px;white-space:nowrap}
 .wg>li+li::before{content:"";position:absolute;left:17px;top:-18px;height:36px;border-left:2px solid var(--line)}
 progress{width:100%;height:10px;accent-color:var(--red)}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0d1117;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.25)}
@@ -661,12 +661,13 @@ function plan(a,b){
 const qname=q=>q.t?q.n:'Piste '+q.r;
 const PF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',UP=PF+'<path d="M6 18L18 6M9 6h9v9"/></svg>',DN=PF+'<path d="M6 6l12 12M18 9v9H9"/></svg>',GO=PF+'<path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 function step(x){
- const L=km(x.L),bad=zuK(x.st);
+ // Ganz ohne Liftstatus steht schon ein Hinweis darüber, dann nicht an jedem Schritt
+ const L=km(x.L),bad=zuK(x.st),tag=(i,g)=>{const t=stat(i,g);return bad?` <em>${t.t}</em>`:LIFT&&t.k==='u'?` <em class="u">${t.t}</em>`:''};
  if(x.k===4)return`<li><i class="no">${GO}</i><span class="it"><b>Zu Fuß oder schieben</b><small>${L}</small></span></li>`;
  if(x.k===3)return`<li><i class="no">${GO}</i><span class="it"><b>Verbindungsweg</b><small>${L}</small></span></li>`;
- if(x.k){const l=D.lifte[x.p];return`<li><i class="no li">${x.k===1?UP:DN}</i><button type="button" class="it" data-o="l:${l.i}"><b>${esc(l.n)}${bad?` <em>${stat(l.i,l.g).t}</em>`:''}</b><small>${esc(l.t)} ${x.k===1?`hinauf auf ${num(l.m)} m`:`hinunter auf ${num(l.v)} m, an der Station kurz fragen`}</small></button></li>`}
+ if(x.k){const l=D.lifte[x.p];return`<li><i class="no li">${x.k===1?UP:DN}</i><button type="button" class="it" data-o="l:${l.i}"><b>${esc(l.n)}${tag(l.i,l.g)}</b><small>${esc(l.t)} ${x.k===1?`hinauf auf ${num(l.m)} m`:`hinunter auf ${num(l.v)} m, an der Station kurz fragen`}</small></button></li>`}
  const r=D.pisten[x.p],s=`${(DIF[r.d]||'').split(',')[0]}, ${L}${x.dn>=10?`, ${num(x.dn)} Höhenmeter`:''}${x.m>=80?', teils flach':''}`;
- return r.i?`<li><i class="no ${r.d}">${esc(r.r)}</i><button type="button" class="it" data-o="p:${r.i}"><b>${esc(r.n||'Piste '+r.r)}${bad?` <em>${stat(r.i,r.g).t}</em>`:''}</b><small>${s}</small></button></li>`:`<li><i class="no ${r.d}">${DN}</i><span class="it"><b>Verbindungspiste ohne Nummer</b><small>${s}</small></span></li>`;
+ return r.i?`<li><i class="no ${r.d}">${esc(r.r)}</i><button type="button" class="it" data-o="p:${r.i}"><b>${esc(r.n||'Piste '+r.r)}${tag(r.i,r.g)}</b><small>${s}</small></button></li>`:`<li><i class="no ${r.d}">${DN}</i><span class="it"><b>Verbindungspiste ohne Nummer${tag(r.i,r.g)}</b><small>${s}</small></span></li>`;
 }
 function vWeg(q){
  const i=q.indexOf('>'),a=i<0?'tal':q.slice(0,i),b=i<0?'':q.slice(i+1);
