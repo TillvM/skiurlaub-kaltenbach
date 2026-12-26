@@ -9,6 +9,7 @@ on:
     paths: ['.github/**']
 permissions:
   contents: read
+  actions: write # nur für den letzten Schritt
 jobs:
   pruefen:
     name: Quellen
@@ -19,3 +20,10 @@ jobs:
         run: git clone --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" seite
       - name: Quellen abfragen
         run: node seite/.github/pruefen.mjs
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung am Repository ab. Erneutes Einschalten soll das verhindern
+      - name: Zeitplan aktiv halten
+        if: always() && github.event_name == 'schedule'
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/quellen.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

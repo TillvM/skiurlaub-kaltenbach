@@ -567,14 +567,14 @@ function vMe(){
  if(!me)return head('Mein Standort','')+(merr?`<p class="warn">${esc(merr)}</p>`:'<p>Suche Standort …</p>');
  const h=D.huetten.map((h,i)=>({h,i,d:near(me.p,h.p)})).sort((a,b)=>a.d-b.d).slice(0,3),far=near(me.p,[11.83,47.265])>15000,N=far?{p:[],l:[]}:bei(me.p,Math.max(60,Math.min(me.acc,150))),an=N.p[0]&&N.p[0].d<=30&&me.acc<=50?N.p[0].x:null;
  return head(an?`An Piste ${esc(an.r)}`:'Mein Standort',`${an?AREA[an.g]+', ':''}auf etwa ${num(me.acc)} m genau${me.alt?`, Höhe ${num(me.alt)} m`:''}`)+rueckZeile()+sonnenHuette()+(far?`<p class="warn">Du bist ${km(near(me.p,TAL))} Luftlinie von der Talstation entfernt.</p>`:`<p class="m">${folgt?'Die Karte geht mit, solange diese Seite offen und das Display an ist.':'Die Karte steht gerade.'}</p>${N.p.length||N.l.length?`<ul class="rows">${refs(N.p.map(q=>q.x.i),'p')+refs(N.l.map(q=>q.x.i),'l')}</ul>`:''}<div class="btns">${folgt?'':'<button type="button" class="btn" data-a="wo">Karte wieder mitnehmen</button>'}<button type="button" class="btn f" data-o="z:me">Rechtzeitig zurück</button><button type="button" class="btn" data-m="${me.p}">Als Treffpunkt</button></div><div class="sec"><h3>Hütten in der Nähe</h3><ul class="rows">${h.map(x=>row('h:'+x.i,esc(x.h.n),`${km(x.d)} Luftlinie`)).join('')}</ul></div>`)+
- `<div class="sec"><h3>Für den Notfall</h3><p>Bergrettung <b>140</b>, Euronotruf <b>112</b>. Diese Koordinaten durchgeben:</p><p class="big" style="font-size:22px;margin:8px 0">${me.p[1].toFixed(5)}, ${me.p[0].toFixed(5)}</p><div class="btns"><a class="btn f" href="tel:140">140 anrufen</a><a class="btn" href="tel:112">112 anrufen</a></div></div><p class="src">Dein Standort bleibt auf diesem Handy und wird nirgends gespeichert, außer du machst ihn selbst zum Treffpunkt.</p><div class="btns"><button type="button" class="btn" data-a="aus">Standort ausschalten</button></div>`;
+ `<div class="sec"><h3>Für den Notfall</h3><p>Bergrettung <b>140</b>, Euronotruf <b>112</b>. Diese Koordinaten durchgeben:</p><p class="big" style="font-size:22px;margin:8px 0">${me.p[1].toFixed(5)}, ${me.p[0].toFixed(5)}</p><div class="btns"><a class="btn f" href="tel:140">140 anrufen</a><a class="btn" href="tel:112">112 anrufen</a></div></div><p class="src">Dein Standort bleibt auf diesem Handy. Gespeichert wird er nur, wenn du ihn selbst zum Treffpunkt machst. Im Tagesplan steht höchstens der Ort in der Nähe, zum Beispiel eine Hütte.</p><div class="btns"><button type="button" class="btn" data-a="aus">Standort ausschalten</button></div>`;
 }
 let last='';
 function draw(force){
  if(!D)return;const b=$('body'),ae=document.activeElement;
  if(!force&&ae&&b.contains(ae)&&/^(SELECT|INPUT)$/.test(ae.tagName)&&ae.id!=='sz')return; // offene Auswahl nicht wegreißen
  if(!sel||!/^[wzd]:/.test(sel)){W=null;wKey=''}
- const h=(sel&&/^(u|mx):/.test(sel)?'':uhrZeile())+(sel?vDetail(sel)||(view==='tal'?vTal():vBerg()):view==='tal'?vTal():vBerg());drawWay();drawSun();
+ const h=(sel&&/^(u|mx):/.test(sel)?'':eig('uhrZeile',0,''))+(sel?vDetail(sel)||(view==='tal'?vTal():vBerg()):view==='tal'?vTal():vBerg());drawWay();drawSun();
  if(h===last&&!force)return;const op=[...b.querySelectorAll('details')].map(d=>d.open),y=b.scrollTop,x=[...b.querySelectorAll('.camr,.scr')].map(e=>e.scrollLeft);
  last=h;b.innerHTML=h;if(!force){[...b.querySelectorAll('details')].forEach((d,i)=>{d.open=!!op[i]});[...b.querySelectorAll('.camr,.scr')].forEach((e,i)=>{e.scrollLeft=x[i]||0});b.scrollTop=y}
 }
@@ -648,8 +648,10 @@ function graph(){
  return G={E,A,N:Z.n};
 }
 const len=c=>{let s=0;for(let i=1;i<c.length;i++)s+=near(c[i-1],c[i]);return s};
+// Aufruf in plan.js oder uhr.js mit Ersatzwert: Bei schwachem Netz kann neben der neuen Seite noch eine alte Datei aus dem Speicher laufen
+const EIG={liftS:()=>typeof liftS==='function'&&liftS,mein:()=>typeof mein==='function'&&mein,uhrZeile:()=>typeof uhrZeile==='function'&&uhrZeile},eig=(n,a,x)=>{const f=EIG[n]();return f?f(a):x};
 // Fahrzeit in Sekunden: Lifte mit 2 Minuten zum Einsteigen, Pisten in ruhigem Tempo mal te
-const secs=(e,te=1)=>(e.w||0)+(e.k===1||e.k===2?liftS(e.p)+120:e.k===4||e.m?e.L/.9:e.k===3?e.L/2.5:e.L/({leicht:4.2,mittel:4.5,schwer:3.5,route:2.5}[D.pisten[e.p].d]||4)/te);
+const secs=(e,te=1)=>(e.w||0)+(e.k===1||e.k===2?eig('liftS',e.p,D.netz.z[e.p])+120:e.k===4||e.m?e.L/.9:e.k===3?e.L/2.5:e.L/({leicht:4.2,mittel:4.5,schwer:3.5,route:2.5}[D.pisten[e.p].d]||4)/te);
 const zuK=s=>s==='c'||s==='p';
 function solve(P,Q,L,zu){
  const g=graph(),S={},st=x=>S[x.i]??=vorab?plStat(x.i,x.g):stat(x.i,x.g).k,R=160;
@@ -688,7 +690,7 @@ function solve(P,Q,L,zu){
 }
 function summary(way,P,Q,st){
  const o={steps:[],t:0,km:0,ab:0,lifte:0,lv:0,zu:[],lines:[],P,Q,lt:[],way};
- let g=[];for(const e of way){o.t+=secs(e,(mein().te||100)/100);const last=g[g.length-1],dn=e.h?Math.max(0,e.h[0]-e.h[e.h.length-1]):0;
+ let g=[];for(const e of way){o.t+=secs(e,(eig('mein',0,{}).te||100)/100);const last=g[g.length-1],dn=e.h?Math.max(0,e.h[0]-e.h[e.h.length-1]):0;
   o.lines.push({k:e.k,d:e.k===0?D.pisten[e.p].d:'',c:e.c});
   if(e.k===1||e.k===2)o.lt.push([D.lifte[e.p],o.t]);
   if(e.k===0){o.km+=e.L;o.ab+=dn}
@@ -738,7 +740,7 @@ function vWeg(q){
  else{
   const n=viNow(),u=isum(),fr=u&&u.slice(0,10)===n.day,run=fr&&n.min>=450&&n.min<960,m=Math.max(5,Math.round(w.t/300)*5);
   const spaet=run&&w.lt.find(([l,t])=>n.min+t/60>HRS[l.g][1]-30);
-  r=`<div class="sum"><p><b>etwa ${m<60?m+' min':lhm(m)+' h'}</b> <span class="m">ohne Anstehen${mein().te?', mit eurem Tempo':''}</span></p><p class="m">${[w.lifte?w.lifte+(w.lifte>1?' Lifte':' Lift'):'',w.km>=100?km(w.km)+' Abfahrt':'',w.lv?'höchstens '+['','blau','rot','schwarz'][w.lv]:''].filter(Boolean).join(' · ')}</p></div>
+  r=`<div class="sum"><p><b>etwa ${m<60?m+' min':lhm(m)+' h'}</b> <span class="m">ohne Anstehen${eig('mein',0,{}).te?', mit eurem Tempo':''}</span></p><p class="m">${[w.lifte?w.lifte+(w.lifte>1?' Lifte':' Lift'):'',w.km>=100?km(w.km)+' Abfahrt':'',w.lv?'höchstens '+['','blau','rot','schwarz'][w.lv]:''].filter(Boolean).join(' · ')}</p></div>
   ${w.zu.length?`<p class="warn"><b>Nicht befahrbar, nur zum Planen:</b> ${w.zu.map(q=>esc(qname(q))+' '+stat(q.i,q.g).t).join(', ')}.</p>`:''}
   ${!u?'<p class="warn">Der Liftstatus ist nicht abrufbar. Der Weg nimmt keine Rücksicht auf Sperren.</p>':!run?`<p class="warn">Gerade kein Betrieb. Gerechnet mit dem, was zuletzt offen war (${stand()}).</p>`:lerr?`<p class="warn">Kein neuer Liftstatus abrufbar. Gerechnet mit dem Stand von ${stand()}.</p>`:''}
   ${spaet?`<p class="warn"><b>Das wird knapp:</b> ${esc(spaet[0].n)} erreichst du erst gegen ${lhm(Math.round(n.min+spaet[1]/60))} Uhr. Betrieb ist bis ${lhm(HRS[spaet[0].g][1])} Uhr, einzelne Lifte schließen früher.</p>`:''}
