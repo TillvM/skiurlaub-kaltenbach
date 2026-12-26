@@ -22,7 +22,10 @@
 /* Ränder am Handy: Kerbe, runde Ecken, Statusleiste */
 :root{--st:env(safe-area-inset-top,0px);--il:env(safe-area-inset-left,0px);--ir:env(safe-area-inset-right,0px);--sl:max(20px,var(--il));--sr:max(20px,var(--ir))}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}:root{--vh:100dvh}
+/* Als App vom Home-Bildschirm: iOS startet um die Statusleiste zu niedrig und wächst nur, wenn der Inhalt volle Höhe hat.
+   Ohne das sitzt die Leiste unten zu hoch. 100dvh und 100% melden dabei die zu kleine Höhe, 100vh die richtige (WebKit 254868) */
+@media(display-mode:standalone),(display-mode:fullscreen){:root{--vh:100vh}html,body{height:100vh}}
 /* Zwei Finger zoomen nur die Karte, nie die ganze Seite mit Leiste und Infofeld */
 html,body,.top,.tabs,.chips,.ctl,#sheet,.body{touch-action:pan-x pan-y}
 body{background:#0d1117;color:var(--ink);font:16px/1.5 var(--font);font-variant-numeric:tabular-nums}
@@ -48,7 +51,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 
 
-#map{position:fixed;inset:calc(var(--top) + env(safe-area-inset-top)) 0 calc(var(--bot) + env(safe-area-inset-bottom));background:#dfe8f0}
+#map{position:fixed;inset:calc(var(--top) + env(safe-area-inset-top)) 0 auto;height:calc(var(--vh) - var(--top) - var(--bot) - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:#dfe8f0}
 .chips{position:fixed;top:calc(var(--top) + env(safe-area-inset-top) + 10px);left:0;right:0;z-index:10;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px max(12px,var(--ir)) 6px max(12px,var(--il))}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;display:flex;align-items:center;gap:7px;border:0;border-radius:99px;min-height:40px;padding:0 14px;background:#fff;color:#0d1117;font-size:15px;font-weight:600;box-shadow:0 1px 4px rgba(13,17,23,.28)}
@@ -58,7 +61,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ctl button{width:46px;height:46px;border:0;border-radius:12px;background:#fff;color:#0d1117;display:grid;place-items:center;font-weight:700;font-size:15px;box-shadow:0 1px 4px rgba(13,17,23,.28)}
 .ctl button[aria-pressed=true]{background:#0d1117;color:#fff}.ctl svg{width:22px;height:22px}
 
-#sheet{position:fixed;left:0;right:0;bottom:calc(var(--bot) + env(safe-area-inset-bottom));z-index:20;height:var(--h,calc((100dvh - var(--bot) - env(safe-area-inset-bottom))*.46));max-height:calc(100dvh - var(--top) - var(--bot) - 40px);background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px rgba(13,17,23,.25);display:flex;flex-direction:column}
+#sheet{position:fixed;left:0;right:0;bottom:calc(var(--bot) + env(safe-area-inset-bottom));z-index:20;height:var(--h,calc((var(--vh) - var(--bot) - env(safe-area-inset-bottom))*.46));max-height:calc(var(--vh) - var(--top) - var(--bot) - 40px);background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px rgba(13,17,23,.25);display:flex;flex-direction:column}
 /* Erst nach dem Aufbau bewegen, sonst wächst das Feld bei jedem Öffnen sichtbar von unten hoch */
 #sheet.an{transition:height .28s cubic-bezier(.2,.8,.2,1)}
 #sheet.drag{transition:none}
@@ -154,6 +157,8 @@ const viParts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',year:'nu
 const viNow=()=>{const s=viParts.format(new Date());return{day:s.slice(0,10),min:+s.slice(11,13)*60+ +s.slice(14,16)}};
 const lhm=m=>Math.floor(m/60)+':'+pad(m%60);
 const num=(v,d=0)=>{const r=Math.round(v*10**d)/10**d+0;return r.toLocaleString('de-AT',{maximumFractionDigits:d}).replace('-','−')};
+// volle Höhe, auch solange iOS die App noch zu niedrig meldet
+const hoch=()=>Math.max(innerHeight,document.documentElement.offsetHeight);
 const wide=()=>innerWidth>=900,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 async function getJson(u,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}}
 
@@ -300,7 +305,7 @@ const HOME={
  tal:()=>({center:[11.8785,47.2895],zoom:wide()?14.4:13.7,pitch:0,bearing:0}),
  hz:()=>({center:[11.838,47.2600],zoom:wide()?13.2:12.5,pitch:54,bearing:-88}),
  hf:()=>({center:[11.7715,47.2585],zoom:wide()?13.4:12.6,pitch:48,bearing:-150})};
-const padB=()=>wide()?{left:$('sheet').getBoundingClientRect().right,right:0,top:0,bottom:0}:{left:0,right:0,top:40,bottom:Math.min(sheetH(),innerHeight*.55)};
+const padB=()=>wide()?{left:$('sheet').getBoundingClientRect().right,right:0,top:0,bottom:0}:{left:0,right:0,top:40,bottom:Math.min(sheetH(),hoch()*.55)};
 let goal=null;
 function go(o,jump){if(!map)return;const c={...o,padding:padB()};if(!d3)c.pitch=0;goal=c;jump||calm?map.jumpTo(c):map.flyTo({...c,duration:1100})}
 function settle(){if(!goal||map.isMoving())return;const g=goal,d=Math.abs(map.getZoom()-g.zoom);if(d>.12)map.jumpTo(g);else if(map.areTilesLoaded())goal=null}
@@ -412,9 +417,9 @@ function focus(s,jump){
 }
 
 /* ---------- Infofeld ---------- */
-let H=null;const snaps=()=>{const h=innerHeight-(wide()?0:$('tabbar').offsetHeight);return[132,Math.round(h*.46),h-$('map').offsetTop-48]};
+let H=null;const snaps=()=>{const t=wide()?0:$('tabbar').offsetHeight;return[132,Math.round((hoch()-t)*.46),innerHeight-t-$('map').offsetTop-48]};
 const sheetH=()=>wide()?0:(H??snaps()[1]);
-function setH(h){H=h;$('sheet').style.setProperty('--h',h+'px');document.documentElement.style.setProperty('--mapb',(wide()?0:Math.min(h,innerHeight*.6))+'px')}
+function setH(h){H=h;$('sheet').style.setProperty('--h',h+'px');document.documentElement.style.setProperty('--mapb',(wide()?0:Math.min(h,hoch()*.6))+'px')}
 (()=>{const g=$('grip'),s=$('sheet');let y0,h0,mv=0;
  g.addEventListener('pointerdown',e=>{y0=e.clientY;h0=s.offsetHeight;mv=0;s.classList.add('drag');g.setPointerCapture(e.pointerId)});
  g.addEventListener('pointermove',e=>{if(y0==null)return;mv=Math.max(mv,Math.abs(e.clientY-y0));const S=snaps();setH(Math.max(90,Math.min(S[2],h0+y0-e.clientY)))});

@@ -25,6 +25,8 @@
 /* Ränder am Handy: Kerbe, runde Ecken, Statusleiste */
 :root{--st:env(safe-area-inset-top,0px);--il:env(safe-area-inset-left,0px);--ir:env(safe-area-inset-right,0px);--sl:max(20px,var(--il));--sr:max(20px,var(--ir))}
 html{scroll-padding-top:calc(20px + var(--st))}
+/* Als App vom Home-Bildschirm: volle Höhe ab dem ersten Bild, sonst springt die Leiste unten (WebKit 254868) */
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{min-height:100vh}}
 .p-heute [data-p=anreise],.p-anreise [data-p=heute]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);overflow-x:clip;font-variant-numeric:tabular-nums}
 h1,h2,h3,.htemp,.stat b,.count,.hr b,.kv b,.best b,.lvl b,.sos b,.cam .cap b,.stop b,.brand,.hday,.daycard h3,footer b{font-stretch:115%;letter-spacing:-.01em}
