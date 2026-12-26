@@ -107,7 +107,7 @@ button,input{font:inherit;color:inherit}
 .dates input{font-size:16px;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
 .btn:hover{border-color:var(--ink)}
-.maplink{display:inline-flex;align-items:center;text-decoration:none;margin:0 0 16px}
+.maplink{display:inline-flex;align-items:center;text-decoration:none;margin:0 0 16px}.zwei{display:flex;flex-wrap:wrap;gap:0 10px}.zwei .maplink{margin-bottom:10px}#neu{margin:6px 0 14px}#neu:empty{margin:0 0 6px}
 .tease{flex:1 1 100%;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--soft);text-decoration:none;line-height:1.4}.tease .light{width:20px;height:20px;box-shadow:none}.tease b{display:block}
 .tripbar[data-p=heute] .wrap{column-gap:12px}.tripbar[data-p=heute] .count{flex:1 1 0}@media(max-width:600px){.tripbar[data-p=heute] .count{font-size:22px}}
 .tripbar .btn{margin-left:auto}.tripbar .dates .btn{margin-left:0}
@@ -408,7 +408,8 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
   <h2><span class="kicker" id="lstamp">Lifte und Pisten</span>Was ist offen?</h2>
   <p>Direkt aus dem Pistenplan der Bergbahnen. Vor Ort gilt immer die Anzeige am Lift.</p>
  </div>
- <a class="btn maplink" href="karte.html#berg">Offene Pisten auf der Karte</a>
+ <div class="zwei"><a class="btn maplink" href="karte.html#berg">Offene Pisten auf der Karte</a><a class="btn maplink" id="planl" href="karte.html#berg/d%3A">Skitag planen</a></div>
+ <div id="neu"></div>
  <div class="seg" id="ltabs"></div>
  <div id="lbox"><p class="m">Lade Liftstatus …</p></div>
 </section>
@@ -538,6 +539,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 </footer>
 
 <script src="bus.js"></script>
+<script src="stand.js"></script>
 <script>
 {
 const PLACES=[
@@ -594,6 +596,8 @@ const m100=v=>(Math.round(v/100)*100).toLocaleString('de-AT');
 const bust=u=>u+(u.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/3e5);
 
 /* Wetter-Symbole */
+// Nachts scheint keine Sonne, dann heißt es klar
+const wxn=(c,nacht)=>{const w=wx(c);return nacht?[w[0],w[1].replace('Sonnig','Klar').replace('sonnig','klar')]:w};
 function wx(c){
  if(c===0)return['sun','Sonnig'];if(c===1)return['sun','Überwiegend sonnig'];if(c===2)return['part','Teils bewölkt'];if(c===3)return['cloud','Bedeckt'];
  if(c===45||c===48)return['fog','Nebel'];if(c>=51&&c<=55)return['rain','Nieseln'];if(c===56||c===57)return['storm','Gefrierendes Nieseln'];
@@ -803,7 +807,7 @@ function frzByDay(d){
 function drawHero(){
  const t=DATA.tal,b=DATA.berg;
  if(t){
-  const c=t.current,[k,txt]=wx(c.weather_code);
+  const c=t.current,[k,txt]=wxn(c.weather_code,c.is_day===0);
   $('htemp').textContent=r0(c.temperature_2m)+'°';
   $('hcond').innerHTML=icon(k,34,c.is_day===0)+esc(txt);
   $('hfeel').textContent=(c.apparent_temperature!=null&&!mst('tal')?`Gefühlt ${r0(c.apparent_temperature)}°, `:'')+`Wind ${r0(c.wind_speed_10m)} km/h`+(c.wind_gusts_10m!=null?`, Böen ${r0(c.wind_gusts_10m)}`:'');
@@ -888,7 +892,7 @@ function drawHours(){
   const dk=t.slice(0,10),hr=+t.slice(11,13),key=t.slice(0,13);
   if(dk>d.daily.time[1]||hr<7||hr>21||key<nowKey)return;
   if(dk!==day){day=dk;out+=`<div class="hday">${dk===todayStr()?'Heute':'Morgen'}</div>`}
-  const[k,txt]=wx(h.weather_code[i]),sn=h.snowfall[i]??0,g=h.wind_gusts_10m[i];
+  const[k,txt]=wxn(h.weather_code[i],!!h.is_day&&h.is_day[i]===0),sn=h.snowfall[i]??0,g=h.wind_gusts_10m[i];
   out+=`<div class="hr${key===nowKey?' now':''}${g>=50?' gust':''}" title="${esc(txt)}"><span class="t">${key===nowKey?'Jetzt':pad(hr)+' Uhr'}</span>${icon(k,30,!!h.is_day&&h.is_day[i]===0)}<b>${r0(h.temperature_2m[i])}°</b><span class="${sn>=0.1?'s':'s0'}">${sn>=0.1?r1(sn)+' cm':'–'}</span><span class="g">${g==null?'–':'Böen '+r0(g)}</span></div>`;
  });
  el.innerHTML=out||'<p class="m" style="padding:20px">Keine Stunden mehr für heute und morgen.</p>';
@@ -1040,7 +1044,15 @@ function drawRoad(){
   return`<div class="amp"><span class="light ${r.l}"></span><div class="rd"><b>${lab}, ${ds}</b>${i>=7?' <span class="m">(Trend)</span>':''}<br>${r.s}${roadPts(r)}${dt.getDay()===6?'<small>Samstag: Fahrverbote 7–19 Uhr, mit Stau rechnen</small>':''}</div></div>`;
  }).join('');
 }
+// Tageswetter für den Tagesplaner auf der Karte ablegen und den Knopf dorthin beschriften
+function drawPlan(){
+ const d=DATA.berg&&DATA.berg.daily;
+ if(d){const o={};d.time.forEach((t,i)=>{if(d.temperature_2m_max[i]!=null)o[t]=[wx(d.weather_code[i])[1],d.temperature_2m_min[i],d.temperature_2m_max[i],d.snowfall_sum[i]??0,d.wind_gusts_10m_max[i]??0]});store.set('wtag',{t:Date.now(),d:o})}
+ const P=store.get('planinfo',{}),n=viLocal(Date.now()),h=n.slice(0,10),k=Object.keys(P).sort().find(x=>x>h||(x===h&&n.slice(11,13)<17)),q=k&&parseDay(k);
+ $('planl').textContent=k?`Tagesplan ${k===h?'heute':WD[q.getDay()]+' '+q.getDate()+'.'+(q.getMonth()+1)+'.'}, ${P[k]}`:'Skitag planen';
+}
 function drawAll(){
+ drawPlan();
  drawHero();drawTabs();drawHours();drawBest();
  if(!picked&&sel==='berg'&&bestIdx>=0)pick=bestIdx;
  drawChart();drawDay();drawRoad();
@@ -1131,7 +1143,7 @@ async function loadLift(){
   const pick=a=>(a||[]).map(x=>x.popup).filter(q=>q&&q.id&&q.title).map(q=>({i:q.id,t:q.title.replace(/(\S)- (?=\S)/g,'$1-'),s:q.status||'unknown',u:q.subtitle||'',d:q.difficulty||''}));
   const L={u:j.lastUpdate,l:pick(j.lifts),p:pick(j.slopes)};
   if(!L.l.length||!L.p.length||!L.u)throw 0;
-  LIFT=L;lerr=false;store.set('lift',L);
+  LIFT=L;lerr=false;store.set('lift',L);standMerken(L);
  }catch(e){lerr=true}
  drawLift();
 }
@@ -1157,6 +1169,7 @@ function drawLift(){
  const grp=(a,ps)=>{const o=a.filter(x=>x.s==='open'),z=a.filter(x=>x.s!=='open');
   return(o.length?`<h4><i class="light ${live?'g':'n'}"></i>${live?'Offen':'Zuletzt offen'}</h4><ul class="chips">${o.map(x=>li(x,ps)).join('')}</ul>`:'')+(z.length?`<h4><i class="light ${live?'r':'n'}"></i>Nicht offen</h4><ul class="chips off">${z.map(x=>li(x,ps)).join('')}</ul>`:'')};
  const con=LIFT.l.find(x=>x.i==='23404');
+ setH($('neu'),standText(LIFT,x=>esc((LIFT.p.includes(x)?'Piste ':'')+x.t)));
  const val=q.filter(x=>/Talabfahrt/.test(x.u)&&(lsel!=='hf'));
  setH(el,`${!fresh||lerr?`<p class="err" style="margin-bottom:12px">${fresh?'Gerade nicht abrufbar, das ist der letzte gespeicherte Stand.':'Dieser Stand ist nicht von heute. Bitte im offiziellen Pistenplan nachsehen.'}</p>`:''}
  ${fresh&&!live?`<p class="lend"><b>${after?'Betrieb für heute beendet':'Noch kein Betrieb'}</b> ${after?`Laut Schneebericht bis ${lhm(H[1])} Uhr. Die Angaben sind von heute, ${hhmm} Uhr.`:`Laut Schneebericht ab ${lhm(H[0])} Uhr. Bis dahin kann sich der Stand von ${hhmm} Uhr noch ändern.`}</p>`:''}
