@@ -23,6 +23,8 @@
 :root{--st:env(safe-area-inset-top,0px);--il:env(safe-area-inset-left,0px);--ir:env(safe-area-inset-right,0px);--sl:max(20px,var(--il));--sr:max(20px,var(--ir))}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+/* Zwei Finger zoomen nur die Karte, nie die ganze Seite mit Leiste und Infofeld */
+html,body,.top,.tabs,.chips,.ctl,#sheet,.body{touch-action:pan-x pan-y}
 body{background:#0d1117;color:var(--ink);font:16px/1.5 var(--font);font-variant-numeric:tabular-nums}
 h2,h3,.brand,.big{font-stretch:115%;letter-spacing:-.01em;font-weight:800;line-height:1.1;margin:0}
 h2{font-size:24px;text-wrap:balance}h2.lg{font-size:19px;line-height:1.25}h3{font-size:18px}
@@ -34,7 +36,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top{position:fixed;inset:0 0 auto;height:calc(var(--top) + env(safe-area-inset-top));padding:var(--st) var(--sr) 0 var(--sl);background:#0d1117;color:#fff;z-index:30;overflow:hidden}
 .brand{font-size:20px;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none;height:60px;width:fit-content}.brand i{width:14px;height:14px;background:var(--red);border-radius:50%}
 /* Leiste mit den vier Seiten: am Handy unten, am PC oben */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#0d1117;padding:0 var(--ir) env(safe-area-inset-bottom) var(--il);view-transition-name:tabs}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#0d1117;padding:0 var(--ir) env(safe-area-inset-bottom) var(--il)}
 .tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;color:#a3b0bc;text-decoration:none;font-size:13px;line-height:1.1;font-weight:500;-webkit-tap-highlight-color:transparent}
 .tabs svg{width:25px;height:25px}
 .tabs a[aria-current]{color:#fff;font-weight:700}
@@ -44,9 +46,6 @@ button{font:inherit;color:inherit;cursor:pointer}
  .tabs a{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px;border-radius:10px;font-size:16px}
  .tabs a:hover{background:#1c2630;color:#fff}.tabs a[aria-current]{background:#1c2630}.tabs a[aria-current]::before{top:auto;bottom:-8px;left:16px;right:16px;width:auto;border-radius:3px 3px 0 0}
 }
-@view-transition{navigation:auto}
-::view-transition-group(*){animation-duration:.16s}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 
 
 #map{position:fixed;inset:calc(var(--top) + env(safe-area-inset-top)) 0 calc(var(--bot) + env(safe-area-inset-bottom));background:#dfe8f0}
@@ -59,7 +58,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ctl button{width:46px;height:46px;border:0;border-radius:12px;background:#fff;color:#0d1117;display:grid;place-items:center;font-weight:700;font-size:15px;box-shadow:0 1px 4px rgba(13,17,23,.28)}
 .ctl button[aria-pressed=true]{background:#0d1117;color:#fff}.ctl svg{width:22px;height:22px}
 
-#sheet{position:fixed;left:0;right:0;bottom:calc(var(--bot) + env(safe-area-inset-bottom));z-index:20;height:var(--h,40dvh);max-height:calc(100dvh - var(--top) - var(--bot) - 40px);background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px rgba(13,17,23,.25);display:flex;flex-direction:column;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+#sheet{position:fixed;left:0;right:0;bottom:calc(var(--bot) + env(safe-area-inset-bottom));z-index:20;height:var(--h,calc((100dvh - var(--bot) - env(safe-area-inset-bottom))*.46));max-height:calc(100dvh - var(--top) - var(--bot) - 40px);background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px rgba(13,17,23,.25);display:flex;flex-direction:column}
+/* Erst nach dem Aufbau bewegen, sonst wächst das Feld bei jedem Öffnen sichtbar von unten hoch */
+#sheet.an{transition:height .28s cubic-bezier(.2,.8,.2,1)}
 #sheet.drag{transition:none}
 .grip{flex:none;border:0;background:none;width:100%;height:28px;display:grid;place-items:center;touch-action:none;cursor:grab;border-radius:18px 18px 0 0}
 .grip::before{content:"";width:44px;height:5px;border-radius:9px;background:var(--line)}
@@ -361,8 +362,9 @@ function terrain(){if(map)map.setTerrain(d3&&view==='berg'?{source:'dem',exagger
 function start(){
  if(!hasGL()){document.body.classList.add('nogl');return}
  map=new maplibregl.Map({container:'map',style:build(),...HOME[view](),minZoom:10,maxZoom:17.5,maxPitch:75,maxBounds:[[11.5,47.08],[12.12,47.48]],attributionControl:false,pixelRatio:Math.min(devicePixelRatio||1,2.5)});
+ go(HOME[view](),true); // gleich mit dem Platz fürs Infofeld, sonst springt das Bild nach dem Laden
  map.on('styleimagemissing',e=>{if(!map.hasImage(e.id)){const i=make(e.id);if(i)map.addImage(e.id,i,{pixelRatio:PR})}});
- map.on('load',()=>{const c=HOME[view]();terrain();push();vis();mark();go(c,true);if(sel)focus(sel,true)});
+ map.on('load',()=>{const c=HOME[view]();terrain();push();vis();mark();if(goal){go(c,true);if(sel)focus(sel,true)}}); // wer die Karte schon bewegt hat, behält seinen Ausschnitt
  map.on('idle',settle);for(const e of['mousedown','touchstart','wheel'])map.on(e,()=>{goal=null});
  map.on('error',e=>console.warn(e&&e.error&&e.error.message));
  const SY=['mp','hu','cam','temp','bus','tale','talb','tall','talm','pn','ln'],LN=['po','pz','lo','lz','ro','nl'];
@@ -409,7 +411,10 @@ function setH(h){H=h;$('sheet').style.setProperty('--h',h+'px');document.documen
   let i=S.reduce((a,b,j)=>Math.abs(b-H)<Math.abs(S[a]-H)?j:a,0);const from=S.reduce((a,b,j)=>Math.abs(b-h0)<Math.abs(S[a]-h0)?j:a,0);if(i===from&&Math.abs(dy)>50)i=Math.max(0,Math.min(2,from+Math.sign(dy)));setH(S[i])};
  g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
  g.addEventListener('click',()=>{if(mv>=6){mv=0;return}const S=snaps(),i=S.reduce((a,b,j)=>Math.abs(b-H)<Math.abs(S[a]-H)?j:a,0);setH(S[(i+1)%3])});
- addEventListener('resize',()=>{const S=snaps();if(H!=null)setH(Math.min(H,S[2]))});
+ // Safari blendet seine Leiste ein und aus: Höhe sofort anpassen, nicht als Bewegung
+ let rz;addEventListener('resize',()=>{const S=snaps(),s=$('sheet');if(H==null)return;s.classList.remove('an');setH(Math.min(H,S[2]));clearTimeout(rz);rz=setTimeout(()=>s.classList.add('an'),250)});
+ // iPhone: Safari zoomt sonst trotzdem die Seite
+ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 })();
 const X='<button type="button" class="x" data-o="" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 const head=(t,s)=>`<div class="hd"><div><h2>${t}</h2>${s?`<p class="m">${s}</p>`:''}</div>${X}</div>`;
@@ -920,7 +925,7 @@ let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(documen
 addEventListener('online',live);
 
 (async()=>{
- setH(snaps()[1]);read();live();
+ setH(snaps()[1]);requestAnimationFrame(()=>requestAnimationFrame(()=>$('sheet').classList.add('an')));read();live();
  const f=Promise.race([Promise.all([document.fonts.load('600 13px Archivo'),document.fonts.load('700 13px Archivo')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
  try{D=await getJson('karte-daten.json',30000)}catch{$('body').innerHTML='<p class="warn">Die Kartendaten konnten nicht geladen werden. Bitte die Seite neu laden, sobald du Empfang hast.</p>';return}
  D.lifte.forEach(l=>{byId[l.i]=l});D.pisten.forEach(r=>{if(r.i)byId[r.i]=r});

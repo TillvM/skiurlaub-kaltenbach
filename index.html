@@ -47,7 +47,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:899px){.brand{display:none}body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}}
 @media(min-width:900px){.nav{margin-inline:-14px;padding-bottom:6px}.nav a{padding:8px 14px}}
 /* Leiste mit den vier Seiten: am Handy unten, am PC oben */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#0d1117;padding:0 var(--ir) env(safe-area-inset-bottom) var(--il);view-transition-name:tabs}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#0d1117;padding:0 var(--ir) env(safe-area-inset-bottom) var(--il)}
 .tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;color:#a3b0bc;text-decoration:none;font-size:13px;line-height:1.1;font-weight:500;-webkit-tap-highlight-color:transparent}
 .tabs svg{width:25px;height:25px}
 .tabs a[aria-current]{color:#fff;font-weight:700}
@@ -58,9 +58,6 @@ button,input{font:inherit;color:inherit}
  .tabs a{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px;border-radius:10px;font-size:16px}
  .tabs a:hover{background:#1c2630;color:#fff}.tabs a[aria-current]{background:#1c2630}.tabs a[aria-current]::before{top:auto;bottom:-8px;left:16px;right:16px;width:auto;border-radius:3px 3px 0 0}
 }
-@view-transition{navigation:auto}
-::view-transition-group(*){animation-duration:.16s}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 
 /* Amtliche Warnungen: ganz oben, nur wenn es welche gibt */
 #wl details{padding:0 var(--sr) 0 var(--sl);border-bottom:1px solid rgba(13,17,23,.22)}.w1{background:#ffe04a;color:#16202b}.w2{background:#ffa033;color:#16202b}.w3{background:#c4151c;color:#fff}
