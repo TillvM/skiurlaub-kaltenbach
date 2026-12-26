@@ -102,12 +102,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scr{overflow-x:auto;margin-inline:-18px;padding-inline:18px}.scr table{border-collapse:collapse;font-size:15px}.scr th,.scr td{padding:7px 10px 7px 0;border-top:1px solid var(--line);white-space:nowrap;text-align:left;font-weight:400}.scr tr:last-child td,.scr tr:last-child th{font-weight:700}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;gap:8px}details summary::before{content:"+";font-size:20px;width:14px}details[open] summary::before{content:"–"}
 .src{font-size:14px;color:var(--mute)}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acts button{border:0;border-radius:12px;background:var(--soft);min-height:74px;padding:10px 4px;display:grid;justify-items:center;align-content:center;gap:6px;font-size:14px;font-weight:600;line-height:1.2}.acts svg{width:24px;height:24px}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:349px){.acts{grid-template-columns:1fr 1fr}}.acts button{border:0;border-radius:12px;background:var(--soft);min-height:74px;padding:10px 4px;display:grid;justify-items:center;align-content:center;gap:6px;font-size:13.5px;font-weight:600;line-height:1.2}.acts svg{width:24px;height:24px}
 .wf{display:grid;grid-template-columns:1fr 46px;gap:8px 10px;align-items:center}.wf label{display:grid;grid-template-columns:42px 1fr;align-items:center;font-size:15px;color:var(--mute);grid-column:1}.wf .x{grid-column:2;grid-row:1/3;border-radius:10px;height:64px;width:46px}.fld{font-size:15px;color:var(--mute)}
 select,input[type=time]{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 10px}
 .fld{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sum b{font-size:24px;line-height:1.2}.wg>li{gap:12px;position:relative}.wg .no{font-style:normal;min-width:36px;height:30px;z-index:1}.wg .no svg{width:16px;height:16px}.wg .li{background:#5b2a9d}.wg em{font-style:normal;color:var(--red)}.wg em.u{color:var(--mute);font-weight:500;font-size:14px;white-space:nowrap}
 .wg>li+li::before{content:"";position:absolute;left:17px;top:-18px;height:36px;border-left:2px solid var(--line)}
+.sun b{font-size:24px;line-height:1.2}.sun input{width:100%;height:44px;margin:4px 0 0;accent-color:var(--red);touch-action:pan-y}.sunr{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px;min-height:36px;margin-top:-6px}.sunr button{border:1px solid var(--line);background:none;border-radius:99px;min-height:36px;padding:0 16px;font-size:15px;font-weight:600;color:var(--ink)}.rows .it small .so{display:inline;font-weight:600;color:var(--ink)}
 progress{width:100%;height:10px;accent-color:var(--red)}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0d1117;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #attr{position:fixed;left:0;bottom:calc(var(--mapb,0px) + var(--bot) + env(safe-area-inset-bottom));z-index:5;margin:0;padding:3px 9px 3px max(9px,var(--il));background:rgba(255,255,255,.82);color:#33414e;font-size:12px;line-height:1.4;border-radius:0 6px 0 0;transition:bottom .28s}#attr a{color:inherit}
@@ -196,7 +197,7 @@ const BUS=[
 
 /* ---------- Zustand ---------- */
 let D=null,LIFT=store.get('lift',null),lerr=false,MS={},MW=store.get('kmod',null),map=null,view='berg',sel=null,ort='',me=null,merr='',watch=null,d3=true,sat=false;
-const on=Object.assign({piste:1,lift:1,huette:1,cam:1,wetter:1,rodel:0,offen:0,e:1,b:1,l:1,m:1,bus:1},store.get('kon',{}));
+const on=Object.assign({piste:1,lift:1,huette:1,cam:1,wetter:1,rodel:0,offen:0,e:1,b:1,l:1,m:1,bus:1,loipe:1},store.get('kon',{}));
 const isum=()=>LIFT&&LIFT.u?LIFT.u:null;
 const byId={};
 // o offen, z zuletzt offen (außerhalb der Betriebszeit), p in Vorbereitung, c zu, u unbekannt
@@ -286,13 +287,13 @@ function push(){
  const[l,n,s]=gLifts();src('lifte',l);src('lname',n);src('lst',s);
  src('temp',fc(temps().map(t=>pt(t.p,{id:t.i,o:t.mod?2:1,img:`t|${t.mod?'≈ ':''}${num(t.v)}°|${t.mod||''}`}))));
 }
-const LAY={piste:['fl','pc','pv','pz','po','pn','psel'],lift:['lc','lz','lo','ls','ln','lsel'],huette:['hu'],cam:['cam'],wetter:['temp'],rodel:['ro'],e:['tale'],b:['talb'],l:['tall'],m:['talm'],bus:['bus']};
-const BERG=['piste','lift','huette','cam','wetter','rodel'],TALL=['e','b','l','m','bus'];
+const LAY={piste:['fl','pc','pv','pz','po','pn','psel'],lift:['lc','lz','lo','ls','ln','lsel'],huette:['hu'],cam:['cam'],wetter:['temp'],rodel:['ro'],loipe:['nlc','nl'],e:['tale'],b:['talb'],l:['tall'],m:['talm'],bus:['bus']};
+const BERG=['piste','lift','huette','cam','wetter','rodel','loipe'],TALL=['e','b','l','loipe','m','bus'];
 function vis(){
  if(!map||!map.getLayer('snow'))return;
  const b=view==='berg',v=(i,x)=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',x?'visible':'none');
  v('snow',b&&!sat);v('sat',sat);v('road',!b&&!sat);v('tint',b&&!sat);v('gi',b);v('ort',b);
- for(const k in LAY)for(const i of LAY[k])v(i,!!on[k]&&(BERG.includes(k)?b||(k==='lift'&&i!=='ln'):!b));
+ for(const k in LAY)for(const i of LAY[k])v(i,!!on[k]&&((b?BERG:TALL).includes(k)||(k==='lift'&&i!=='ln')));
  v('bus',b||!!on.bus);
 }
 
@@ -318,10 +319,12 @@ function build(){
   sources:{
    snow:{...ras('s','bmapoberflaeche/grau','jpeg',16)},
    road:{...ras('r','bmaphidpi/normal','jpeg',18)},sat:ras('o','bmaporthofoto30cm/normal','jpeg',18),
+   sch:{type:'image',url:LEER,coordinates:[[11.73,47.355],[11.905,47.355],[11.905,47.21],[11.73,47.21]]},
    dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,maxzoom:13,encoding:'terrarium'},
    fl:gj(fc(D.flaechen.map(p=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:p}})))),
    pisten:gj(E),pnr:gj(E),lifte:gj(E),lname:gj(E),lst:gj(E),temp:gj(E),me:gj(E),wg:gj(E),wp:gj(E),mp:gj(E),
    rodel:gj(fc(D.rodeln.map((r,i)=>({type:'Feature',properties:{id:String(i)},geometry:{type:'LineString',coordinates:r.c}})))),
+   loipe:gj(fc(D.loipen.map((r,i)=>({type:'Feature',properties:{id:String(i),w:r.w||0},geometry:{type:'MultiLineString',coordinates:r.c||[]}})))),
    hu:gj(fc(D.huetten.map((h,i)=>pt(h.p,{id:String(i),n:h.n})))),cam:gj(fc(CAMS.filter(c=>c.p&&c.i!=='wimbex').map(c=>pt(c.p,{id:c.i,n:c.n})))),
    gi:gj(fc(D.gipfel.map(g=>pt([g[2],g[3]],{o:-g[1],img:`g|${g[0]}|${g[1]}`})))),
    ort:gj(fc([['Kaltenbach',11.8765,47.2948],['Stumm',11.8872,47.2925],['Hochfügen',11.7768,47.2722],['Aschau',11.8985,47.2640],['Ried',11.8690,47.3035],['Fügen',11.8500,47.3450]].map(o=>pt([o[1],o[2]],{img:`o|${o[0]}`})))),
@@ -334,7 +337,10 @@ function build(){
    {id:'tint',type:'background',paint:{'background-color':'#2f6fae','background-opacity':.09}},
    {id:'sat',type:'raster',source:'sat',layout:{visibility:'none'}},
    {id:'fl',type:'fill',source:'fl',paint:{'fill-color':'#fff','fill-opacity':.62}},
+   {id:'sch',type:'raster',source:'sch',layout:{visibility:'none'},paint:{'raster-fade-duration':0}},
    {id:'ro',type:'line',source:'rodel',layout:{...rc,visibility:'none'},paint:{'line-color':'#8a4b14','line-width':W(2,4,7),'line-dasharray':[1.5,1.8]}},
+   {id:'nlc',type:'line',source:'loipe',layout:rc,paint:{'line-color':'#fff','line-width':W(3.4,7,12)}},
+   {id:'nl',type:'line',source:'loipe',layout:rc,paint:{'line-color':['case',['==',['get','w'],1],'#c25700','#00838f'],'line-width':W(1.8,3.6,7)}},
    {id:'pc',type:'line',source:'pisten',filter:['!=',['get','k'],'v'],layout:rc,paint:{'line-color':'#fff','line-width':W(3.4,7.5,14),'line-opacity':.9}},
    {id:'pv',type:'line',source:'pisten',filter:['==',['get','k'],'v'],layout:rc,paint:{'line-color':dc,'line-width':W(1,2,4),'line-opacity':.45}},
    {id:'pz',type:'line',source:'pisten',filter:['in',['get','k'],['literal',['c','p','u']]],paint:{'line-color':['match',['get','k'],'u',dc,'#7b8794'],'line-width':W(1.6,3.4,7),'line-dasharray':[2,1.4]}},
@@ -371,10 +377,10 @@ function start(){
  map.on('load',()=>{const c=HOME[view]();terrain();push();vis();mark();go(c,true);if(sel)focus(sel,true)});
  map.on('idle',settle);for(const e of['mousedown','touchstart','wheel'])map.on(e,()=>{goal=null});
  map.on('error',e=>console.warn(e&&e.error&&e.error.message));
- const SY=['mp','hu','cam','temp','bus','tale','talb','tall','talm','pn','ln'],LN=['po','pz','lo','lz','ro'];
+ const SY=['mp','hu','cam','temp','bus','tale','talb','tall','talm','pn','ln'],LN=['po','pz','lo','lz','ro','nl'];
  const hit=p=>{const f=(L,r)=>{L=L.filter(i=>map.getLayer(i)&&map.getLayoutProperty(i,'visibility')!=='none');return L.length?map.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:L}):[]};
   return f(SY,6)[0]||f(LN,11).find(f=>f.properties.id)};
- const K={hu:'h',cam:'c',temp:'t',bus:'b',tale:'r',talb:'r',tall:'r',talm:'r',pn:'p',po:'p',pz:'p',ln:'l',lo:'l',lz:'l',ro:'s',mp:'m'};
+ const K={hu:'h',cam:'c',temp:'t',bus:'b',tale:'r',talb:'r',tall:'r',talm:'r',pn:'p',po:'p',pz:'p',ln:'l',lo:'l',lz:'l',ro:'s',nl:'n',mp:'m'};
  map.on('click',e=>{const f=hit(e.point),o=f&&K[f.layer.id]+':'+f.properties.id;
   if(sel==='mx:')return setzen(f&&f.layer.id==='hu'?pos(o):[e.lngLat.lng,e.lngLat.lat]);
   if(sel&&/^w:.*>$/.test(sel)&&/^[hlm]:/.test(o||''))return weg2(split(sel)[1].slice(0,-1),o);
@@ -387,7 +393,7 @@ function mark(){
 }
 const split=s=>{const i=s.indexOf(':');return[s.slice(0,i),s.slice(i+1)]};
 function pos(s){const[k,id]=split(s);
- if(k==='h')return D.huetten[id]&&D.huetten[id].p;if(k==='c')return(CAMS.find(c=>c.i===id)||{}).p;if(k==='r')return D.tal[id]&&D.tal[id].p;if(k==='t')return(temps().find(t=>t.i===id)||{}).p;if(k==='b')return id==='bahn'?BHF:TAL;if(k==='m')return(mp(id)||{}).p;
+ if(k==='h')return D.huetten[id]&&D.huetten[id].p;if(k==='c')return(CAMS.find(c=>c.i===id)||{}).p;if(k==='r')return D.tal[id]&&D.tal[id].p;if(k==='t')return(temps().find(t=>t.i===id)||{}).p;if(k==='b')return id==='bahn'?BHF:TAL;if(k==='m')return(mp(id)||{}).p;if(k==='n')return(D.loipen[id]||{}).p;
  return null}
 function fit(c,pitch){
  // Ausschnitt selbst rechnen: Punkte in Bildrichtung drehen, dann passende Stufe wählen
@@ -400,7 +406,7 @@ function fit(c,pitch){
 function focus(s,jump){
  if(!map)return;const[k,id]=split(s),p=pos(s);
  if(p)return go({center:p,zoom:Math.max(map.getZoom(),view==='tal'?15.2:14),pitch:view==='tal'?0:55,bearing:map.getBearing()},jump);
- const c=k==='l'?(byId[id]||{}).c:k==='p'?((byId[id]||{}).c||[]).flat():k==='s'?(D.rodeln[id]||{}).c:k==='w'&&W&&W.lines?[W.P.p,...W.lines.flatMap(l=>l.c),W.Q.p]:null;
+ const c=k==='l'?(byId[id]||{}).c:k==='p'?((byId[id]||{}).c||[]).flat():k==='s'?(D.rodeln[id]||{}).c:k==='n'?((D.loipen[id]||{}).c||[]).flat():k==='w'&&W&&W.lines?[W.P.p,...W.lines.flatMap(l=>l.c),W.Q.p]:null;
  if(c&&c.length)go(fit(c,46),jump);
 }
 
@@ -426,7 +432,7 @@ const row=(o,t,s,extra='')=>`<li><button type="button" class="it" data-o="${esc(
 const stand=()=>{const u=isum();if(!u)return'';const n=viNow().day===u.slice(0,10);return`${n?'heute':+u.slice(8,10)+'.'+ +u.slice(5,7)+'.'}, ${u.slice(11,16)} Uhr`};
 const pname=r=>r.n||'Piste '+r.r;
 const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
-const acts=()=>{const m=mp(MP),b=(o,p,t)=>`<button type="button" data-o="${esc(o)}">${ic(p)}<span>${t}</span></button>`;return`<div class="acts">${b(`w:${from()}>`,'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7','Weg finden')}${b(m?'m:'+MP:'mx:','M6 21V4h12l-3 4 3 4H6',m?`Treffpunkt${m.t?'<br>'+(m.day===heute()?'':dayName(m.day)+' ')+m.t:''}`:'Treffpunkt')}${b('off:','M12 4v11M7 11l5 5 5-5M5 20h14','Offline laden')}</div>`};
+const acts=()=>{const m=mp(MP),b=(o,p,t)=>`<button type="button" data-o="${esc(o)}">${ic(p)}<span>${t}</span></button>`;return`<div class="acts">${b(`w:${from()}>`,'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7','Weg finden')}${b(m?'m:'+MP:'mx:','M6 21V4h12l-3 4 3 4H6',m?`Treffpunkt${m.t?'<br>'+(m.day===heute()?'':dayName(m.day)+' ')+m.t:''}`:'Treffpunkt')}${b('sun:','M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19','Sonne')}${b('off:','M12 4v11M7 11l5 5 5-5M5 20h14','Offline laden')}</div>`};
 const hsub=h=>[h.h?num(h.h)+' m':'',h.x].filter(Boolean).join(' · ');
 function vBerg(){
  const n=viNow(),cnt=(a,g)=>{const q=a.filter(x=>area(x.i)===g);return[q.filter(x=>x.s==='open').length,q.length]};
@@ -455,7 +461,7 @@ const refs=(ids,k)=>ids.map(i=>{const q=byId[i];if(!q)return'';const s=stat(i,q.
 function vDetail(s){
  const[k,id]=split(s);
  if(k==='h'){const h=D.huetten[id];if(!h)return'';const a=refs(h.ls,'l')+refs(h.ps,'p');
-  return head(esc(h.n),esc([h.h?num(h.h)+' m':'',AREA[h.a]].filter(Boolean).join(' · ')))+`<p>${esc(h.x)}${me?`. Luftlinie ${km(near(me.p,h.p))}`:''}</p>${h.z?`<p><b>Geöffnet:</b> ${esc(h.z)}</p>`:''}
+  return head(esc(h.n),esc([h.h?num(h.h)+' m':'',AREA[h.a]].filter(Boolean).join(' · ')))+`<p>${esc(h.x)}${me?`. Luftlinie ${km(near(me.p,h.p))}`:''}</p>${h.z?`<p><b>Geöffnet:</b> ${esc(h.z)}</p>`:''}${sonneText('h:'+id,[h.p])}
   <div class="btns"><button type="button" class="btn f" data-o="w:${from(h.a)}>h:${id}">Weg dorthin</button>${h.m?ext(h.m,mlab(h.m,h.mb)):''}${ext(h.w,'Webseite')}${tel(h.t)}<button type="button" class="btn" data-m="${h.p}">Als Treffpunkt</button></div>${h.m?'':'<p class="m">Keine Speisekarte im Netz gefunden.</p>'}${a?`<div class="sec"><h3>Lifte und Pisten daneben</h3><ul class="rows">${a}</ul></div>`:''}`}
  if(k==='l'){const l=byId[id];if(!l)return'';const s=stat(id,l.g);
   const hu=D.huetten.map((h,i)=>({h,i})).filter(x=>x.h.ls.includes(id));
@@ -463,17 +469,20 @@ function vDetail(s){
   <p class="m">Betrieb ${AREA[l.g]} laut Schneebericht ${lhm(HRS[l.g][0])}–${lhm(HRS[l.g][1])} Uhr, einzelne Lifte schließen früher.${stand()?` Status von ${stand()}.`:''}</p><div class="btns"><button type="button" class="btn f" data-o="w:${from(l.g)}>l:${id}">Weg zur Talstation</button></div>${id==='23265'||id==='23266'?`<button type="button" class="btn" data-o="b:bus">Skibus an der Talstation</button>`:''}
   ${hu.length?`<div class="sec"><h3>Einkehr an der Station</h3><ul class="rows">${hu.map(({h,i})=>row('h:'+i,esc(h.n),esc(hsub(h)))).join('')}</ul></div>`:''}`}
  if(k==='p'){const r=byId[id];if(!r)return'';const s=stat(id,r.g);const hu=D.huetten.map((h,i)=>({h,i})).filter(x=>x.h.ps.includes(id));
-  return`<div class="hd"><div><h2${(r.n||'').length>26?' class="lg"':''}><span class="no ${r.d}">${esc(r.r)}</span> ${esc(r.n||'Piste')}</h2><p class="m">${DIF[r.d]||''} · ${AREA[r.g]}${r.tal?' · Talabfahrt':''}</p></div>${X}</div><p class="st">${dot(s.k)}${s.t}${stand()?` <span class="m" style="font-weight:400">Stand ${stand()}</span>`:''}</p>${prof(r)}
+  return`<div class="hd"><div><h2${(r.n||'').length>26?' class="lg"':''}><span class="no ${r.d}">${esc(r.r)}</span> ${esc(r.n||'Piste')}</h2><p class="m">${DIF[r.d]||''} · ${AREA[r.g]}${r.tal?' · Talabfahrt':''}</p></div>${X}</div><p class="st">${dot(s.k)}${s.t}${stand()?` <span class="m" style="font-weight:400">Stand ${stand()}</span>`:''}</p>${sonneText('p:'+id,duenn(r.c.flat()),.6)}${prof(r)}
   ${hu.length?`<div class="sec"><h3>Einkehr an der Piste</h3><ul class="rows">${hu.map(({h,i})=>row('h:'+i,esc(h.n),esc(hsub(h)),h.m?ext(h.m,'Menü'):'')).join('')}</ul></div>`:''}`}
  if(k==='c'){const c=CAMS.find(c=>c.i===id);if(!c)return'';
   return head(esc(c.n),c.l?'Livestream der Bergbahn':'Livebild')+(c.img?`<a class="shot" href="${c.big}" target="_blank" rel="noopener"><img src="${c.img}?${stamp()}" alt="Webcam ${esc(c.n)}"></a><p class="m">Aufnahmezeit steht im Bild. Antippen für die große Ansicht.${c.u?' Der Standort auf der Karte ist ungefähr.':''}</p>`:`<div class="btns">${ext(c.l,'Livestream öffnen',1)}</div>`)}
  if(k==='t'){const t=temps().find(t=>t.i===id);if(!t)return'';const z=new Date(t.t);
   return head(esc(t.n),`${num(t.h)} m · ${t.mod?'berechnet, keine Messung':'gemessen'}`)+`<p class="big">${num(t.v,1)}°</p><div class="fact">${t.bo!=null?`<div><b>${num(t.bo)} km/h</b><small>Böen</small></div>`:''}${t.hs!=null?`<div><b>${num(t.hs)} cm</b><small>Schneehöhe${t.sh?` auf ${num(t.sh)} m`:''}</small></div>`:''}${t.h24!=null?`<div><b>${t.h24>.5?'+':''}${num(t.h24)} cm</b><small>in 24 Stunden</small></div>`:''}</div><p class="m">${t.mod?'Wettermodell von Open-Meteo, auf diese Höhe umgerechnet. Im Hochzillertal selbst steht keine öffentliche Messstation.':'Station des Lawinenwarndienstes und Hydrographischen Dienstes Tirol.'} Stand ${pad(z.getHours())}:${pad(z.getMinutes())} Uhr.</p>`}
  if(k==='s'){const r=D.rodeln[id];if(!r)return'';return head(esc(r.n),`${num(r.L/1000,1)} km, von ${num(r.o)} auf ${num(r.u)} m`)+`<p>Für Rodelbahnen gibt es keinen Live-Status. Bitte vorher nachfragen, ob sie offen ist.</p>`}
+ if(k==='n'){const r=D.loipen[id];if(!r)return'';const f=(b,t)=>`<div><b>${b}</b><small>${t}</small></div>`;
+  return head(esc(r.n),esc([r.w?'Winterwanderweg':'Loipe'+(r.r?' '+r.r:''),r.ort].filter(Boolean).join(' · ')))+`<p>${esc(r.t)}</p><div class="fact two">${f(num(r.L/1000,1)+' km','Länge')}${r.z?f(r.z,'zu Fuß'):r.hm?f(num(r.hm)+' m','bergauf'):f('flach','kaum Höhenmeter')}</div>${r.c?sonneText('n:'+id,duenn(r.c.flat()),.6):'<p class="m">Der Verlauf fehlt in den freien Kartendaten, deshalb ist die Loipe nicht eingezeichnet.</p>'}
+  <p class="m">${r.w?'Ob geräumt oder gestreut ist, weiß die Karte nicht. Der Verlauf ist nach der Beschreibung der Tirol Werbung eingezeichnet.':'Ob gerade gespurt ist, steht auf der offiziellen Seite.'+(r.flach?' Im Tal fehlt dafür oft der Schnee.':'')}</p><div class="btns">${ext(r.q,r.w?'Beschreibung':'Aktueller Status',1)}</div>`}
  if(k==='r'){const t=D.tal[id];if(!t)return'';
   return head(esc(t.n),esc([t.x,t.o].filter(Boolean).join(' · ')))+`${t.z?`<p><b>Geöffnet:</b> ${esc(t.z)}</p>${t.s!=='Betrieb'?`<p class="m">Quelle: ${t.s==='OSM'?'OpenStreetMap, kann veraltet sein. Lieber kurz anrufen.':esc(t.s)}</p>`:''}`:'<p class="m">Öffnungszeiten nicht bekannt.</p>'}<div class="btns">${t.m?ext(t.m,mlab(t.m),1):''}${ext(t.w,'Webseite')}${tel(t.t)}${ext(`https://www.google.com/maps/dir/?api=1&destination=${t.p[1]},${t.p[0]}`,'Route')}<button type="button" class="btn" data-m="${t.p}">Als Treffpunkt</button></div>`}
  if(k==='b')return id==='bahn'?head('Bahnhof Kaltenbach-Stumm','Zillertalbahn, rund 450 m Luftlinie zur Talstation')+`<p>Tagsüber meist jede halbe Stunde: Richtung Jenbach um <b>:11</b> und <b>:41</b>, Richtung Mayrhofen um <b>:05</b> und <b>:35</b>.</p><p class="m">Laut Skibusfahrplan der Bergbahn. Am Rand des Tages und bei Störungen gilt die Auskunft der ÖBB.</p><div class="btns">${ext('https://fahrplan.oebb.at/webapp/#!P|TP!H|630650','ÖBB-Auskunft',1)}</div>`:vBus();
- if(k==='me')return vMe();if(k==='w')return vWeg(id);if(k==='m')return vTreff(id);if(k==='off')return vOff();
+ if(k==='me')return vMe();if(k==='w')return vWeg(id);if(k==='m')return vTreff(id);if(k==='off')return vOff();if(k==='sun')return vSun();
  if(k==='mx')return head('Treffpunkt setzen','')+`<p>Tippe auf die Karte, wo ihr euch treffen wollt.</p>${me?`<div class="btns"><button type="button" class="btn" data-m="${me.p}">Hier, wo ich bin</button></div>`:''}`;
  return'';
 }
@@ -505,8 +514,9 @@ function vTal(){
  return`<div><h2>Im Tal</h2><p class="m">Essen, Einkaufen und Skibus rund um Kaltenbach</p></div>
  <div class="sec"><h3>Skibus ab Talstation</h3><table class="ar bus">${nx.map(([b,x])=>`<tr><td><b>${b.l}</b> ${b.n}</td><td>${x.h?`<b>${x.h}</b> <span class="m">${x.t}</span>`:`<span class="m">${x.t}</span>`}</td></tr>`).join('')}</table><div class="btns" style="margin-top:8px"><button type="button" class="btn f" data-o="b:bus">Alle Linien und Zeiten</button></div></div>
  <div class="sec"><h3>Essen und Trinken</h3><div class="fil">${O.map(o=>`<button type="button" data-ort="${o}" aria-pressed="${o===ort}">${o||'Alle Orte'}</button>`).join('')}</div><ul class="rows">${li(['e','b'])}</ul></div>
+ <div class="sec"><h3>Winterwandern und Langlaufen</h3><ul class="rows">${D.loipen.map((r,i)=>row('n:'+i,esc(r.n),`${num(r.L/1000,1)} km, ${r.t}${r.w?'':' · '+r.ort}`)).join('')}</ul></div>
  <div class="sec"><h3>Einkaufen</h3><ul class="rows">${li(['l'])}</ul></div><div class="sec"><h3>Arzt und Apotheke</h3><ul class="rows">${li(['m'])}</ul><p class="m">Notruf Rettung 144, Euronotruf 112</p></div>
- <p class="src">Orte: © OpenStreetMap-Mitwirkende (ODbL), Kartenbild: basemap.at. Öffnungszeiten von den Betrieben, vom Zillertal Tourismus oder aus OpenStreetMap, Stand 26.12.2026. Über die Feiertage lieber anrufen.</p>`;
+ <p class="src">Orte und Wege: © OpenStreetMap-Mitwirkende (ODbL), Kartenbild: basemap.at. Längen der Loipen und Winterwege: Tirol Werbung, Zillertal Tourismus und Zillertal Arena. Öffnungszeiten von den Betrieben, vom Zillertal Tourismus oder aus OpenStreetMap, Stand 26.12.2026. Über die Feiertage lieber anrufen.</p>`;
 }
 function vMe(){
  if(!me)return head('Mein Standort','')+(merr?`<p class="warn">${esc(merr)}</p>`:'<p>Suche Standort …</p>');
@@ -517,14 +527,14 @@ function vMe(){
 let last='';
 function draw(force){
  if(!D)return;const b=$('body'),ae=document.activeElement;
- if(!force&&ae&&b.contains(ae)&&/^(SELECT|INPUT)$/.test(ae.tagName))return; // offene Auswahl nicht wegreißen
+ if(!force&&ae&&b.contains(ae)&&/^(SELECT|INPUT)$/.test(ae.tagName)&&ae.id!=='sz')return; // offene Auswahl nicht wegreißen
  if(!sel||!sel.startsWith('w:')){W=null;wKey=''}
- const h=sel?vDetail(sel)||(view==='tal'?vTal():vBerg()):view==='tal'?vTal():vBerg();drawWay();
+ const h=sel?vDetail(sel)||(view==='tal'?vTal():vBerg()):view==='tal'?vTal():vBerg();drawWay();drawSun();
  if(h===last&&!force)return;const op=[...b.querySelectorAll('details')].map(d=>d.open),y=b.scrollTop,x=[...b.querySelectorAll('.camr,.scr')].map(e=>e.scrollLeft);
  last=h;b.innerHTML=h;if(!force){[...b.querySelectorAll('details')].forEach((d,i)=>{d.open=!!op[i]});[...b.querySelectorAll('.camr,.scr')].forEach((e,i)=>{e.scrollLeft=x[i]||0});b.scrollTop=y}
 }
 function chips(){
- const C={piste:['Pisten','#e30613'],lift:['Lifte','#5b2a9d'],huette:['Hütten','#0d1117'],cam:['Webcams','#0a5fb4'],wetter:['Wetter','#5aa2e0'],rodel:['Rodeln','#8a4b14'],e:['Essen','#0d1117'],b:['Après-Ski','#a8327e'],l:['Einkaufen','#1c7a43'],m:['Arzt','#c4151c'],bus:['Bus und Bahn','#b35900']};
+ const C={piste:['Pisten','#e30613'],lift:['Lifte','#5b2a9d'],huette:['Hütten','#0d1117'],cam:['Webcams','#0a5fb4'],wetter:['Wetter','#5aa2e0'],rodel:['Rodeln','#8a4b14'],loipe:['Loipen, Wege','#00838f'],e:['Essen','#0d1117'],b:['Après-Ski','#a8327e'],l:['Einkaufen','#1c7a43'],m:['Arzt','#c4151c'],bus:['Bus und Bahn','#b35900']};
  const K=view==='berg'?['offen',...BERG]:TALL;
  $('chips').innerHTML=K.map(k=>k==='offen'?`<button type="button" data-k="offen" aria-pressed="${!!on.offen}" style="--c:#2f9e55"><i></i>Nur offene</button>`:`<button type="button" data-k="${k}" aria-pressed="${!!on[k]}" style="--c:${C[k][1]}"><i></i>${C[k][0]}</button>`).join('');
 }
@@ -700,6 +710,95 @@ function drawWay(){
  const s=sel&&split(sel),id=s&&s[0]==='m'&&mp(s[1])?s[1]:MP,m=mp(id);src('mp',fc(m?[pt(m.p,{id,n:'Treffpunkt'+(m.t?' '+m.t:'')})]:[]));
 }
 
+/* ---------- Sonne und Schatten ---------- */
+// Sonnenstand nach den NOAA-Näherungsformeln (auf rund 0,02° genau), mit Lichtbrechung
+function sonnenstand(ms,la=47.27,lo=11.83){
+ const r=Math.PI/180,T=(ms/864e5+2440587.5-2451545)/36525,L=(280.46646+T*(36000.76983+T*.0003032))%360,M=(357.52911+T*(35999.05029-.0001537*T))*r,e=.016708634-T*.000042037;
+ const C=Math.sin(M)*(1.914602-T*.004817)+Math.sin(2*M)*.019993+Math.sin(3*M)*.000289,O=(125.04-1934.136*T)*r,lam=(L+C-.00569-.00478*Math.sin(O))*r,eps=(23.439291-T*.0130042+.00256*Math.cos(O))*r;
+ const dek=Math.asin(Math.sin(eps)*Math.sin(lam)),y=Math.tan(eps/2)**2,l=L*r,zg=4/r*(y*Math.sin(2*l)-2*e*Math.sin(M)+4*e*y*Math.sin(M)*Math.cos(2*l)-.5*y*y*Math.sin(4*l)-1.25*e*e*Math.sin(2*M));
+ const H=(((ms/6e4)%1440+zg+4*lo)/4-180)*r,b=la*r,h=Math.asin(Math.sin(b)*Math.sin(dek)+Math.cos(b)*Math.cos(dek)*Math.cos(H));
+ const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(b)-Math.tan(dek)*Math.cos(b))+Math.PI,g=h/r;
+ return{h:g+(g>-1?1.02/Math.tan((g+10.3/(g+5.11))*r)/60:0),az:az/r%360};
+}
+// Höhenraster auspacken: Abweichung von der Ebene durch die drei Nachbarn, ein Zeichen je Punkt
+function auspacken(q){
+ const{nx,ny,d}=q,a=new Float32Array(nx*ny),R=new Int32Array(nx*ny);
+ for(let y=0,i=0;y<ny;y++)for(let x=0;x<nx;x++,i++){let c=d.charCodeAt(i);if(c>92)c--;
+  R[i]=i?(x&&y?R[i-1]+R[i-nx]-R[i-nx-1]:x?R[i-1]:R[i-nx])+c-80:q.h;a[i]=R[i]*q.q}
+ return{...q,d:null,a};
+}
+const hoehe=(q,x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=q.nx-1||j>=q.ny-1)return-1;const f=x-i,g=y-j,k=j*q.nx+i,a=q.a;return(a[k]*(1-f)+a[k+1]*f)*(1-g)+(a[k+q.nx]*(1-f)+a[k+q.nx+1]*f)*g};
+// Alle Schritte eines Sonnenstrahls: Versatz im feinen und groben Raster, Höhe des Strahls über dem Start
+function strahl(G,s){
+ const r=Math.PI/180,sx=Math.sin(s.az*r)/75540,sy=-Math.cos(s.az*r)/111200,t=Math.tan(s.h*r),o=[];
+ for(let d=45;d<60000;d+=d<900?40:d*.045){const z=d*t+d*d*.87/12742000;if(z>3050)break;o.push(d*sx/G.f.dx,d*sy/G.f.dy,d*sx/G.g.dx,d*sy/G.g.dy,z)}
+ return new Float64Array(o);
+}
+function frei(G,S,lo,la,h){
+ const f=G.f,g=G.g,x=(lo-f.x)/f.dx,y=(f.y-la)/f.dy,X=(lo-g.x)/g.dx,Y=(g.y-la)/g.dy;if(h==null)h=hoehe(f,x,y);if(h<0)return null;h+=4;
+ for(let k=0;k<S.length;k+=5){const z=h+S[k+4];if(z>3580)return true;let b=hoehe(f,x+S[k],y+S[k+1]);if(b<0)b=hoehe(g,X+S[k+2],Y+S[k+3]);if(b>z)return false}
+ return true;
+}
+// Höhenraster (feines Netz für Skigebiet und Tal, grobes für die Berge ringsum) erst bei Bedarf laden
+let SG=null,sgl=0,SM=null,SJ=true,SK='',SZ={k:''};
+function sonneLaden(){if(SG||sgl===1)return;sgl=1;fetch('gelaende.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{SG={f:auspacken(j.f),g:auspacken(j.g)};sgl=0;draw()}).catch(()=>{sgl=2;draw()})}
+const tagMs=d=>{const g=Date.parse(d+'T00:00:00Z'),s=viParts.format(new Date(g));return 2*g-Date.parse(s.slice(0,10)+'T'+s.slice(11,16)+':00Z')};
+// Heute, nach Sonnenuntergang morgen. Dazu Auf- und Untergang am freien Horizont und die Strahlen alle 10 Minuten
+function sonnentag(){
+ const n=viNow(),mk=d=>{const b=tagMs(d),S=[];for(let m=240;m<=1320;m+=10){const s=sonnenstand(b+m*6e4);if(s.h>.3)S.push({m,s})}return{d,b,S,von:S[0].m,bis:S[S.length-1].m}};
+ if(SZ.k!==n.day)SZ={k:n.day,a:mk(n.day),b:null,z:{}};
+ if(n.min<=SZ.a.bis)return SZ.a;
+ if(!SZ.b){const x=new Date(n.day+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+1);SZ.b=mk(x.toISOString().slice(0,10))}return SZ.b;
+}
+// Zeiten mit Sonne: Anteil der Punkte, die Licht haben, muss mindestens q sein. Lücken bis 10 Minuten zählen nicht
+function sonnenzeit(key,P,q=1){
+ const T=sonnentag(),k=T.d+key;if(SZ.z[k])return SZ.z[k];const o=[];
+ for(const x of T.S){x.r=x.r||strahl(SG,x.s);if(P.filter(p=>frei(SG,x.r,p[0],p[1])).length<P.length*q)continue;const l=o[o.length-1];if(l&&x.m-l[1]<=20)l[1]=x.m;else o.push([x.m,x.m])}
+ return SZ.z[k]=o.filter(v=>v[1]-v[0]>=20);
+}
+const duenn=P=>{const n=Math.ceil(P.length/40);return P.filter((_,i)=>i%n===0)};
+const zeiten=o=>o.map(v=>lhm(v[0])+'–'+lhm(v[1])).join(' und ');
+const tagName=T=>{const w=dayName(T.d);return w==='heute'||w==='morgen'?w:'am '+w};
+function sonneText(key,P,q){
+ if(!SG){if(sgl!==2)sonneLaden();return''}const o=sonnenzeit(key,P,q),T=sonnentag();
+ return`<p><b>${q?'Überwiegend Sonne':'Sonne'} ${tagName(T)}:</b> ${o.length?`etwa ${zeiten(o)} Uhr, wenn der Himmel klar ist`:q?'kaum, die Strecke liegt meist im Schatten':'keine, der Berg steht davor'}</p>`;
+}
+function sonnenListe(){
+ const L=[...D.huetten.map((h,i)=>[h,'h:'+i]),[{n:'Talstation Kaltenbach',p:TAL,a:'tal'},'b:bus']].map(([h,i])=>{const o=sonnenzeit(i,[h.p]),j=o.find(v=>SM>=v[0]&&SM<=v[1]),n=o.find(v=>v[0]>SM);return{h,i,j,n,t:j?`Sonne bis ${lhm(j[1])}`:n?`Sonne ab ${lhm(n[0])}`:o.length?'keine Sonne mehr':'keine Sonne'}});
+ const li=(a,l)=>a.length?`<div class="sec"><h3>${l}</h3><ul class="rows">${a.map(x=>row(x.i,esc(x.h.n),`<b class="so">${x.t}</b> · ${AREA[x.h.a]||'im Tal'}`)).join('')}</ul></div>`:'';
+ return li(L.filter(x=>x.j).sort((a,b)=>b.j[1]-a.j[1]),'In der Sonne')+li(L.filter(x=>!x.j).sort((a,b)=>(a.n?a.n[0]:2e3)-(b.n?b.n[0]:2e3)),'Im Schatten');
+}
+const sonnenHoehe=()=>{const h=sonnenstand(sonnentag().b+SM*6e4).h;return h>0?`Sonne steht ${num(h)}° hoch`:'Sonne unter dem Horizont'};
+function vSun(){
+ if(!SG){if(sgl!==2)sonneLaden();return head('Sonne und Schatten','')+(sgl===2?'<p class="warn">Die Geländedaten sind gerade nicht abrufbar.</p><div class="btns"><button type="button" class="btn" data-a="sonneneu">Nochmal versuchen</button></div>':'<p class="m">Lade Gelände …</p>')}
+ const T=sonnentag(),n=viNow(),jetzt=T.d===n.day&&n.min>=T.von;
+ if(SJ||SM==null||SM<T.von||SM>T.bis)SM=jetzt?Math.min(T.bis,Math.round(n.min/10)*10):720;
+ return head('Sonne und Schatten',`${T.d===n.day?'Heute':'Morgen'}, wenn der Himmel klar ist`)+`<div class="sun"><p><b id="szt">${lhm(SM)} Uhr</b> <span class="m" id="szh">${sonnenHoehe()}</span></p>
+ <input type="range" id="sz" min="${T.von}" max="${T.bis}" step="10" value="${SM}" aria-label="Uhrzeit" aria-valuetext="${lhm(SM)} Uhr"><div class="sunr"><span>${lhm(T.von)}</span>${jetzt?`<button type="button" data-a="sonnejetzt"${SJ?' hidden':''}>Jetzt</button>`:''}<span>${lhm(T.bis)}</span></div></div>
+ <div id="szl">${sonnenListe()}</div>
+ <p class="src">Aus dem Gelände berechnet, auf etwa eine Viertelstunde genau. Wolken, Wald und Häuser sind nicht dabei: Neben einem Wald kommt der Schatten deutlich früher.</p>`;
+}
+// Schattenbild über die Karte legen. Beim Ziehen am Regler nur jeden zweiten Punkt rechnen
+const LEER='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+const eckIn=(q,k=1)=>{const w=Math.ceil(q.nx/k),h=Math.ceil(q.ny/k),l=q.x-q.dx*k/2,r=l+w*k*q.dx,o=q.y+q.dy*k/2,u=o-h*k*q.dy;return[[l,o],[r,o],[r,u],[l,u]]};
+function schattenbild(k){
+ const f=SG.f,w=Math.ceil(f.nx/k),h=Math.ceil(f.ny/k),s=sonnenstand(sonnentag().b+SM*6e4),R=s.h>.3?strahl(SG,s):null,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),I=x.createImageData(w,h),p=I.data,rand=14/k;
+ for(let j=0,i=0;j<h;j++)for(let a=0;a<w;a++,i+=4){const e=Math.min(1,Math.min(a,j,w-1-a,h-1-j)/rand),b=R&&f.a[j*k*f.nx+a*k]!=null&&frei(SG,R,f.x+Math.min(a*k,f.nx-1.01)*f.dx,f.y-Math.min(j*k,f.ny-1.01)*f.dy);
+  if(b){p[i]=255;p[i+1]=190;p[i+2]=40;p[i+3]=46*e}else{p[i]=14;p[i+1]=26;p[i+2]=66;p[i+3]=140*e}}
+ x.putImageData(I,0,0);return c.toDataURL();
+}
+function drawSun(k=1){
+ if(!map||!map.getLayer('sch'))return;const an=sel==='sun:'&&!!SG&&SM!=null,key=an?sonnentag().d+SM+'/'+k:'';if(key===SK)return;
+ if(an)map.getSource('sch').updateImage({url:schattenbild(k),coordinates:eckIn(SG.f,k)});
+ if(!SK!==!key)map.setLayoutProperty('sch','visibility',an?'visible':'none');SK=key;
+}
+let sraf=0;
+function sonneZiehen(v,fertig){
+ SM=v;SJ=false;$('szt').textContent=lhm(v)+' Uhr';$('szh').textContent=sonnenHoehe();$('sz').setAttribute('aria-valuetext',lhm(v)+' Uhr');const b=$('body').querySelector('[data-a=sonnejetzt]');if(b)b.hidden=false;
+ if(!sraf)sraf=requestAnimationFrame(()=>{sraf=0;if(sel!=='sun:')return;$('szl').innerHTML=sonnenListe();last=vSun();drawSun(2)});
+ if(fertig)setTimeout(()=>{if(sel==='sun:')drawSun()},60);
+}
+
 /* ---------- Skigebiet vorab speichern ---------- */
 const FEST='ski-karte-fest-v1';let dl=null,FN=null;
 function kacheln(){
@@ -734,11 +833,12 @@ function vOff(){
  if(dl)return h+`<p id="dlt" class="m">${dl.n} von ${dl.g} Kartenbildern</p><progress id="dlp" max="${dl.g}" value="${dl.n}"></progress><p>Lass diese Seite offen, bis alles geladen ist.</p><div class="btns"><button type="button" class="btn" data-a="stop">Anhalten</button></div>`;
  const f=FN&&FN.n>=FN.g,t=FN&&FN.n&&!f,d=store.get('fest','');
  return h+`${merk?`<p class="warn">${esc(merk)}</p>`:''}${f?`<p class="st">${dot('o')}Gespeichert${d?` am ${+d.slice(8,10)}.${+d.slice(5,7)}.`:''}</p>`:t?`<p>${FN.n} von ${FN.g} Kartenbildern sind schon gespeichert.</p>`:''}
- <p>Danach gehen ohne Netz: Karte mit Gelände, Pisten, Hütten, Wegweiser und Standort. Webcams, Wetter und Liftstatus bleiben auf dem Stand vom letzten Empfang.</p>
+ <p>Danach gehen ohne Netz: Karte mit Gelände, Pisten, Hütten, Wegweiser, Sonne und Standort. Webcams, Wetter und Liftstatus bleiben auf dem Stand vom letzten Empfang.</p>
  <div class="btns">${f?'':`<button type="button" class="btn f" data-a="laden">${t?'Rest laden':'Jetzt laden, rund 23 MB'}</button>`}${f||t?'<button type="button" class="btn" data-a="leeren">Löschen</button>':''}</div>
  <p class="src">Am besten im WLAN. Auf dem iPhone räumt Safari den Speicher nach etwa einer Woche ohne Besuch auf. Als App auf dem Startbildschirm passiert das nicht. Luftbild und Karte vom Tal sind nicht dabei.</p>`;
 }
 const ACT={
+ sonnejetzt(){SJ=true;draw(true)},sonneneu(){sgl=0;sonneLaden();draw(true)},
  teilen,trotz(){trotz=true;draw(true);if(sel)focus(sel)},ort(){orten()},laden(){merk='';laden()},stop(){if(dl){merk='Angehalten. Du kannst später weiterladen.';dl.err=merk;dl.c.abort()}},
  weg(){MP='';store.set('treff','');open('')},
  async leeren(){await caches.delete(FEST);store.set('fest','');merk='';FN=null;pruefe()},
@@ -774,7 +874,9 @@ $('body').addEventListener('click',e=>{
  const g=e.target.closest('[data-g]');if(g){if(!wide())setH(snaps()[0]);go(HOME[g.dataset.g]());return}
  const t=e.target.closest('[data-ort]');if(t){ort=t.dataset.ort;draw()}
 });
+$('body').addEventListener('input',e=>{if(e.target.id==='sz')sonneZiehen(+e.target.value)});
 $('body').addEventListener('change',e=>{const t=e.target;
+ if(t.id==='sz')return sonneZiehen(+t.value,true);
  if(t.id==='wa'||t.id==='wb')return weg2($('wa').value,$('wb').value);
  if(t.id==='mt'){const m=mp(split(sel)[1]),n=viNow(),v=t.value;let d=n.day;if(v&&mins(v)<n.min-5){const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}
   // Nur Adresse und Text ändern, das Uhrzeitfeld bleibt dabei offen
