@@ -1,0 +1,21 @@
+# Schaut in der Saison jeden Morgen nach, ob Liftstatus, Wetter, Karte und Webcams noch antworten.
+# Bei einem Ausfall schlägt der Lauf fehl und GitHub verschickt eine Mail.
+name: Datenquellen prüfen
+on:
+  schedule:
+    - cron: '17 5 * 12,1-4 *' # 6:17 Uhr in Österreich, ab der Sommerzeit 7:17 Uhr
+  workflow_dispatch:
+  push:
+    paths: ['.github/**']
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    name: Quellen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Seite holen
+        run: git clone --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" seite
+      - name: Quellen abfragen
+        run: node seite/.github/pruefen.mjs
