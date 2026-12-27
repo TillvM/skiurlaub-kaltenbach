@@ -3,22 +3,36 @@
 name: Datenquellen prüfen
 on:
   schedule:
-    - cron: '17 5 * 12,1-4 *' # 6:17 Uhr in Österreich, ab der Sommerzeit 7:17 Uhr
+    # GitHub startet Zeitpläne oft verspätet und lässt manche aus. Deshalb drei Anläufe, der erste erfolgreiche zählt
+    - cron: '17 5 * 12,1-4 *' # 6:17 Uhr in Österreich, ab der Sommerzeit eine Stunde später
+    - cron: '43 7 * 12,1-4 *' # 8:43 Uhr
+    - cron: '43 9 * 12,1-4 *' # 10:43 Uhr
   workflow_dispatch:
   push:
     paths: ['.github/**']
 permissions:
   contents: read
-  actions: write # nur für den letzten Schritt
+  actions: write # für den ersten und den letzten Schritt
 jobs:
   pruefen:
     name: Quellen
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Heute schon geprüft?
+        id: heute
+        if: github.event_name == 'schedule'
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/quellen.yml/runs?status=success&per_page=1&created=%3E%3D$(date -u +%F)T04:00:00Z" --jq .total_count) || n=0
+          echo "Erfolgreiche Läufe seit heute früh: $n"
+          if [ "$n" -gt 0 ]; then echo "fertig=ja" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Seite holen
+        if: steps.heute.outputs.fertig != 'ja'
         run: git clone --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" seite
       - name: Quellen abfragen
+        if: steps.heute.outputs.fertig != 'ja'
         run: node seite/.github/pruefen.mjs
       # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung am Repository ab. Erneutes Einschalten soll das verhindern
       - name: Zeitplan aktiv halten
