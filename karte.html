@@ -56,6 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chips button{flex:none;display:flex;align-items:center;gap:7px;border:0;border-radius:99px;min-height:44px;padding:0 15px;background:#fff;color:#131a3c;font-size:15px;font-weight:600;box-shadow:0 1px 4px rgba(19,26,60,.28)}
 .chips button[aria-pressed=false]{background:rgba(255,255,255,.93);color:#4d5863;font-weight:500}
 .chips{clip-path:inset(0 0 3px calc(max(12px,var(--il)) - 2px) round 25px 0 0 25px)}.chips button[data-k=solo]{position:sticky;left:0;z-index:1;color:#131a3c;background:#fff;font-weight:600;box-shadow:0 0 0 2px #131a3c,0 1px 4px rgba(19,26,60,.28)}.chips button[data-k=solo][aria-pressed=true]{background:#131a3c;color:#fff}
+.fav{width:17px;height:17px;flex:none;fill:#f5a800;vertical-align:-2px}.chips [aria-pressed=false] .fav{fill:#b8c2cb}
 .chips i{width:10px;height:10px;border-radius:50%;background:#b8c2cb}.chips button[aria-pressed=true] i{background:var(--c,#131a3c)}
 .ctl{position:fixed;right:max(12px,var(--ir));top:calc(var(--top) + env(safe-area-inset-top) + 70px);z-index:10;display:grid;gap:8px}
 .ctl button{width:48px;height:48px;border:0;border-radius:16px;background:#fff;color:#131a3c;display:grid;place-items:center;font-weight:700;font-size:15px;box-shadow:0 1px 4px rgba(19,26,60,.28)}
@@ -246,6 +247,8 @@ const done=x=>x.getImageData(0,0,x.canvas.width,x.canvas.height);
 function glyph(x,k,cx,cy,s){x.save();x.translate(cx-s/2,cy-s/2);x.scale(s/24,s/24);x.strokeStyle='#fff';x.lineWidth=2.3;x.stroke(new Path2D(GL[k]||GL.huette));x.restore()}
 // Name mit weißem Rand, damit er auf jedem Untergrund lesbar ist
 function halo(x,t,a,b,col){x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.95)';x.strokeText(t,a,b);x.fillStyle=col;x.fillText(t,a,b)}
+// Goldener Stern für Favoriten, oben rechts am Symbol
+function stern(x,a,b){x.beginPath();for(let i=0;i<10;i++){const r=i%2?3:6.300,w=i*Math.PI/5-Math.PI/2;x.lineTo(a+r*Math.cos(w),b+r*Math.sin(w))}x.closePath();x.lineWidth=2.600;x.strokeStyle='#fff';x.stroke();x.fillStyle='#f5a800';x.fill()}
 function make(id){
  const[k,a,b,c]=id.split('|');
  if(k==='p'){ // Pistennummer: a Nummer, b Schwierigkeit, c Zustand
@@ -260,6 +263,7 @@ function make(id){
   const f=F(12.500),w=k==='n'?Math.max(32,tw(b,f)+10):32,x=cv(w,k==='n'?64:32),cx=w/2,oy=k==='n'?16:0;
   x.fillStyle='#fff';x.beginPath();x.arc(cx,16+oy,15,0,7);x.fill();x.fillStyle=BGC[a]||'#131a3c';x.beginPath();x.arc(cx,16+oy,13,0,7);x.fill();glyph(x,a,cx,16+oy,15.500);
   if(k==='n'){x.font=f;x.textAlign='center';halo(x,b,cx,56,'#131a3c')}
+  if(k==='n'?c:b)stern(x,cx+9,oy+7.500);
   return done(x)}
  if(k==='t'){ // Temperatur: a Text, b 1 = Modell
   const f=F(14,700),w=tw(a,f)+18,x=cv(w,28);x.fillStyle=b?'rgba(255,255,255,.92)':'#fff';rr(x,1,1,w-2,26,8);x.fill();x.lineWidth=b?1.200:2;x.strokeStyle=b?'#7d8994':'#131a3c';if(b)x.setLineDash([3,3]);x.stroke();x.fillStyle='#131a3c';x.font=f;x.textAlign='center';x.fillText(a,w/2,15);return done(x)}
@@ -312,13 +316,17 @@ const LAY={piste:['fl','pc','pv','pz','po','pn','psel'],lift:['lc','lz','lo','ls
 const BERG=['piste','lift','huette','cam','wetter','skiline','rodel','loipe'],TALL=['e','b','s','l','loipe','t','v','m','bus'];
 // „Nur eins“: Es ist genau eine Art zu sehen, je Ansicht gemerkt. Die normale Auswahl in on bleibt dabei unverändert
 const solo=Object.assign({a:0,berg:'huette',tal:'e'},store.get('ksolo',{}));
-const an=k=>solo.a&&k!=='offen'?solo[view]===k:!!on[k];
+// „Nur Favoriten“: blendet Lokale und Hütten ohne Stern aus, zusammen mit „Nur eins“ auch alles andere. Gilt, bis man die Ansicht wechselt
+let nurFav=false;const OVL=['step',['zoom'],false,14.2,true],essen=k=>k==='huette'||k==='e'||k==='b';
+const an=k=>k==='offen'?!!on.offen:nurFav&&(solo.a||essen(k))?essen(k):solo.a?solo[view]===k:!!on[k];
+const gedr=k=>k==='solo'?!!solo.a:k==='fav'?nurFav:solo.a&&nurFav&&k!=='offen'?false:an(k);
 function vis(){
  if(!map||!map.getLayer('snow'))return;
  const b=view==='berg',v=(i,x)=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',x?'visible':'none');
  v('snow',b&&!sat);v('sat',sat);v('road',!b&&!sat);v('tint',b&&!sat);v('gi',b);v('ort',b);
  for(const k in LAY)for(const i of LAY[k])v(i,an(k)&&((b?BERG:TALL).includes(k)||(k==='lift'&&i!=='ln')));
  v('bus',b?!solo.a:an('bus'));talh();
+ for(const i of['hu','tale','talb']){map.setFilter(i,nurFav?['==',['get','f'],'1']:null);map.setLayoutProperty(i,'icon-allow-overlap',nurFav||OVL)}
 }
 // Pfoten im Tal immer, am Berg nur, solange eine Seite mit Orten im Tal offen ist
 function talh(){if(map&&map.getLayer('talh'))map.setLayoutProperty('talh','visibility',(view==='tal'?an('t'):on.t)&&(view==='tal'||/^(hd|r):/.test(sel||''))?'visible':'none')}
@@ -338,8 +346,8 @@ function build(){
  const E=fc([]),gj=d=>({type:'geojson',data:d}),W=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],11,a,14,b,17,c];
  const dc=['match',['get','d'],'leicht',COL.leicht,'mittel',COL.mittel,'schwer',COL.schwer,'route',COL.route,'#8a97a3'];
  const rc={'line-cap':'round','line-join':'round'};
- const talf=k=>fc(D.tal.map((t,i)=>[t,i]).filter(([t])=>t.k===k).map(([t,i])=>pt(t.p,{id:String(i),n:t.n})));
- const sym=(id,g)=>({id,type:'symbol',source:id,layout:{'icon-image':['step',['zoom'],`i|${g}`,14.2,['concat',`n|${g}|`,['get','n']]],'icon-allow-overlap':['step',['zoom'],false,14.2,true],'icon-padding':1}});
+ const talf=k=>fc(D.tal.map((t,i)=>[t,i]).filter(([t])=>t.k===k).map(([t,i])=>pt(t.p,{id:String(i),n:t.n,f:t.fav?'1':''})));
+ const sym=(id,g)=>({id,type:'symbol',source:id,layout:{'icon-image':['step',['zoom'],['concat',`i|${g}|`,['get','f']],14.2,['concat',`n|${g}|`,['get','n'],'|',['get','f']]],'icon-allow-overlap':OVL,'icon-padding':1,'symbol-sort-key':['case',['==',['get','f'],'1'],0,1]}});
  return{version:8,
   sources:{
    snow:{...ras('s','bmapoberflaeche/grau','jpeg',16)},
@@ -350,7 +358,7 @@ function build(){
    pisten:gj(E),pnr:gj(E),lifte:gj(E),lname:gj(E),lst:gj(E),temp:gj(E),me:gj(E),wg:gj(E),wp:gj(E),wn:gj(E),mp:gj(E),
    rodel:gj(fc(D.rodeln.map((r,i)=>({type:'Feature',properties:{id:String(i)},geometry:{type:'LineString',coordinates:r.c}})))),
    loipe:gj(fc(D.loipen.map((r,i)=>({type:'Feature',properties:{id:String(i),w:r.w||0},geometry:{type:'MultiLineString',coordinates:r.c||[]}})))),
-   hu:gj(fc(D.huetten.map((h,i)=>pt(h.p,{id:String(i),n:h.n})))),cam:gj(fc(CAMS.filter(c=>c.p&&c.i!=='wimbex').map(c=>pt(c.p,{id:c.i,n:c.n})))),ski:gj(fc(SKI.map(k=>pt(k.p,{id:k.i,n:k.n})))),
+   hu:gj(fc(D.huetten.map((h,i)=>pt(h.p,{id:String(i),n:h.n,f:h.fav?'1':''})))),cam:gj(fc(CAMS.filter(c=>c.p&&c.i!=='wimbex').map(c=>pt(c.p,{id:c.i,n:c.n})))),ski:gj(fc(SKI.map(k=>pt(k.p,{id:k.i,n:k.n})))),
    gi:gj(fc(D.gipfel.map(g=>pt([g[2],g[3]],{o:-g[1],img:`g|${g[0]}|${g[1]}`})))),
    ort:gj(fc([['Kaltenbach',11.8765,47.2948],['Stumm',11.8872,47.2925],['Hochfügen',11.7768,47.2722],['Aschau',11.8985,47.2640],['Ried',11.8690,47.3035],['Fügen',11.8500,47.3450]].map(o=>pt([o[1],o[2]],{img:`o|${o[0]}`})))),
    tale:gj(talf('e')),talb:gj(talf('b')),tall:gj(talf('l')),talm:gj(talf('m')),tals:gj(talf('s')),talv:gj(talf('v')),talh:gj(talf('t')),
@@ -385,7 +393,7 @@ function build(){
    {id:'ort',type:'symbol',source:'ort',layout:{'icon-image':['get','img']}},
    {id:'pn',type:'symbol',source:'pnr',minzoom:12.2,layout:{'icon-image':['get','img'],'symbol-sort-key':['get','o'],'icon-padding':3}},
    {id:'ln',type:'symbol',source:'lname',minzoom:12.7,layout:{'icon-image':['get','img'],'symbol-sort-key':['-',1,['get','b']],'icon-padding':3}},
-   sym('cam','cam'),{...sym('hu','huette'),layout:{...sym('hu','huette').layout,'icon-image':['step',['zoom'],'i|huette',13.5,['concat','n|huette|',['get','n']]]}},
+   sym('cam','cam'),{...sym('hu','huette'),layout:{...sym('hu','huette').layout,'icon-image':['step',['zoom'],['concat','i|huette|',['get','f']],13.5,['concat','n|huette|',['get','n'],'|',['get','f']]]}},
    sym('talh','t'),sym('talm','m'),sym('talv','v'),sym('tals','s'),sym('tall','l'),sym('talb','b'),sym('tale','huette'),
    {id:'bus',type:'symbol',source:'bus',layout:{'icon-image':['step',['zoom'],['concat','i|',['get','g']],13,['concat','n|',['get','g'],'|',['get','n']]],'icon-allow-overlap':true}},
    {...sym('ski','skiline'),layout:{...sym('ski','skiline').layout,'icon-allow-overlap':true}},
@@ -435,6 +443,16 @@ function fit(c,pitch){
  const mx=cx*Math.cos(w)-cy*Math.sin(w),my=cx*Math.sin(w)+cy*Math.cos(w);
  return{center:[mx/512*360-180,Math.atan(Math.sinh(Math.PI*(1-2*my/512)))*180/Math.PI],zoom:Math.min(15,Math.log2(Math.min(aw/(x1-x0),ah/((y1-y0)*Math.cos(pitch*Math.PI/180)+1e-9)))),pitch,bearing:map.getBearing()};
 }
+// Wie fit, aber mit Höhe und Perspektive, weil Hütten bis zu 1100 m auseinander liegen. T: [Länge, Breite, Höhe]
+function fit3(T,pitch){
+ const r=Math.PI/180,w=map.getBearing()*r,P=(d3?pitch:0)*r,S=Math.sin(P),C=Math.cos(P),m=padB(),el=map.getContainer(),aw=el.clientWidth-m.left-m.right-(wide()?160:110),ah=el.clientHeight-m.top-m.bottom-(wide()?170:110),d=1.5*el.clientHeight;
+ const q=T.map(p=>{const x=(p[0]+180)/360*512,y=(1-Math.asinh(Math.tan(p[1]*r))/Math.PI)/2*512;return[x*Math.cos(w)+y*Math.sin(w),-x*Math.sin(w)+y*Math.cos(w),d3?p[2]*1.15*512/(40075016*Math.cos(p[1]*r)):0]}),mitte=i=>q.reduce((a,v)=>a+v[i],0)/q.length;
+ let cx=mitte(0),cy=mitte(1),z=12;const ch=mitte(2);
+ for(let i=0;i<40;i++){const s=2**z,X=[],Y=[];for(const v of q){const y=(v[1]-cy)*s,h=(v[2]-ch)*s,f=d/Math.max(d*.3,d-y*S-h*C);X.push((v[0]-cx)*s*f);Y.push((y*C-h*S)*f)}
+  const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);cx+=(x0+x1)/2/s;cy+=(y0+y1)/2/s/C;z=Math.max(10,Math.min(15,z+.5*Math.log2(Math.min(aw/(x1-x0+1),ah/(y1-y0+1)))))}
+ const mx=cx*Math.cos(w)-cy*Math.sin(w),my=cx*Math.sin(w)+cy*Math.cos(w);
+ return{center:[mx/512*360-180,Math.atan(Math.sinh(Math.PI*(1-2*my/512)))/r],zoom:z,pitch,bearing:map.getBearing()};
+}
 function focus(s,jump){
  if(!map)return;const[k,id]=split(s),p=pos(s);
  if(p)return go({center:p,zoom:Math.max(map.getZoom(),view==='tal'?15.2:14),pitch:view==='tal'?0:55,bearing:map.getBearing()},jump);
@@ -478,15 +496,15 @@ function vBerg(){
   <table class="ar"><tr><th>Gebiet</th><th>Lifte</th><th>Pisten</th></tr>${Object.keys(AREA).map(g=>{const a=cnt(LIFT.l,g),b=cnt(LIFT.p,g);return`<tr><td><button type="button" data-g="${g}">${dot(run(g)?(a[0]?'o':'c'):'u')}${AREA[g]}</button></td><td><b>${a[0]}</b> / ${a[1]}</td><td><b>${b[0]}</b> / ${b[1]}</td></tr>`}).join('')}</table>`}
  st+='<div class="btns"><button type="button" class="btn" data-o="q:p.hz">Alle Pisten und Lifte</button></div>';
  const hut=g=>{let L=D.huetten.map((h,i)=>({t:h,i})).filter(x=>x.t.a===g);if(me)L.sort((a,b)=>near(me.p,a.t.p)-near(me.p,b.t.p));
-  return`<h3 style="margin:16px 0 0">${AREA[g]}</h3>${talListe('h',L,({t:h,i})=>row('h:'+i,esc(h.n),(me?`<b>${km(near(me.p,h.p))}</b> `:'')+esc(hsub(h))+`<span class="hz">${offT(h)}${hundT(h)}</span>`,h.m?ext(h.m,'Menü'):''))}`};
+  return`<h3 style="margin:16px 0 0">${AREA[g]}</h3>${talListe('h',L,({t:h,i})=>row('h:'+i,nm(h),(me?`<b>${km(near(me.p,h.p))}</b> `:'')+esc(hsub(h))+`<span class="hz">${offT(h)}${hundT(h)}</span>`,h.m?ext(h.m,'Menü'):''))}`};
  const T=temps();
  return`<div><h2>Skigebiet live</h2>${LIFT?`<p class="m">Stand ${stand()}</p>`:''}</div>${rueckZeile()}<div>${acts()}</div>${plJetzt()}${sonnenHuette()}${st}${standText(LIFT,sname)}
  <div class="sec"><h3>Webcams</h3><div class="camr">${CAMS.filter(c=>c.img).map(c=>`<button type="button" data-o="c:${c.i}"><img src="${c.img}?${stamp()}" alt="Webcam ${esc(c.n)}" loading="lazy"><b>${esc(c.n)}</b></button>`).join('')}</div>
  <details><summary>Livestreams der Bergbahnen (${CAMS.filter(c=>c.l).length})</summary><ul class="rows">${CAMS.filter(c=>c.l).map(c=>`<li><span class="it"><b>${esc(c.n)}</b></span>${ext(c.l,'Ansehen')}</li>`).join('')}</ul></details></div>
- <div class="sec"><h3>Hütten und Speisekarten</h3>${D.hund?'<div class="btns">'+hutBtn()+'<button type="button" class="btn" data-o="hd:hz">Einkehren mit Hund</button>'+(D.mithund?'<button type="button" class="btn" data-o="hd:los">Mit Hund unterwegs</button>':'')+'</div>':''}${hut('hz')}${hut('hf')}${D.huetten.some(h=>h.oz)?'<p class="m">Zeiten laut den Hütten. Bei Sturm oder wenn der Lift dorthin steht, kann früher Schluss sein.</p>':''}</div>
+ <div class="sec"><h3>Hütten und Speisekarten</h3>${D.hund?'<div class="btns">'+hutBtn()+favBtn()+'<button type="button" class="btn" data-o="hd:hz">Einkehren mit Hund</button>'+(D.mithund?'<button type="button" class="btn" data-o="hd:los">Mit Hund unterwegs</button>':'')+'</div>':''}${hut('hz')}${hut('hf')}${D.huetten.some(h=>h.oz)?'<p class="m">Zeiten laut den Hütten. Bei Sturm oder wenn der Lift dorthin steht, kann früher Schluss sein.</p>':''}</div>
  ${T.length?`<div class="sec"><h3>Wetter auf der Karte</h3><ul class="rows">${T.map(t=>row('t:'+t.i,`${num(t.v,1)}° ${esc(t.n)}`,`${num(t.h)} m · ${t.mod?'berechnet':'gemessen'}${t.bo!=null?` · Böen ${num(t.bo)} km/h`:''}${t.hs!=null?` · Schnee ${num(t.hs)} cm`:''}`)).join('')}</ul></div>`:''}
  <div class="sec"><h3>Rodelbahnen</h3><ul class="rows">${D.rodeln.map((r,i)=>row('s:'+i,esc(r.n),`${num(r.L/1000,1)} km, ${num(r.o-r.u)} Höhenmeter`)).join('')}</ul></div>
- <div class="sec"><h3>Zeichenerklärung</h3><div class="leg"><span><i style="border-color:${COL.leicht}"></i>leicht</span><span><i style="border-color:${COL.mittel}"></i>mittel</span><span><i style="border-color:var(--schwer)"></i>schwer</span><span><i style="border-color:${COL.route}"></i>Skiroute</span><span><i style="border-top-style:dashed"></i>geschlossen</span><span><i style="border-top-width:3px;border-color:light-dark(#5b2a9d,#a98be0)"></i>Lift</span></div></div>
+ <div class="sec"><h3>Zeichenerklärung</h3><div class="leg"><span><i style="border-color:${COL.leicht}"></i>leicht</span><span><i style="border-color:${COL.mittel}"></i>mittel</span><span><i style="border-color:var(--schwer)"></i>schwer</span><span><i style="border-color:${COL.route}"></i>Skiroute</span><span><i style="border-top-style:dashed"></i>geschlossen</span><span><i style="border-top-width:3px;border-color:light-dark(#5b2a9d,#a98be0)"></i>Lift</span><span>${STERN}Favorit</span></div></div>
  ${quellen()}`;
 }
 // Name für die Meldung, was neu offen oder zu ist
@@ -499,7 +517,7 @@ const refs=(ids,k)=>ids.map(i=>{const q=byId[i];if(!q)return'';const s=stat(i,q.
 function vDetail(s){
  const[k,id]=split(s);
  if(k==='h'){const h=D.huetten[id];if(!h)return'';const a=refs(h.ls,'l')+refs(h.ps,'p');
-  return head(esc(h.n),esc([h.h?num(h.h)+' m':'',AREA[h.a]].filter(Boolean).join(' · ')))+`<p>${esc(h.x)}${me?`. Luftlinie ${km(near(me.p,h.p))}`:''}</p>${offT(h)?`<p>${offT(h)}</p>`:''}${h.z?`<p><b>Geöffnet:</b> ${esc(h.z)}</p>`:h.oz?'':'<p class="m">Öffnungszeiten nicht bekannt.</p>'}${h.no?`<p>${esc(h.no)}</p>`:''}${sonneText('h:'+id,[h.p])}
+  return head(nm(h),esc([h.h?num(h.h)+' m':'',AREA[h.a]].filter(Boolean).join(' · ')))+`<p>${esc(h.x)}${me?`. Luftlinie ${km(near(me.p,h.p))}`:''}</p>${offT(h)?`<p>${offT(h)}</p>`:''}${h.z?`<p><b>Geöffnet:</b> ${esc(h.z)}</p>`:h.oz?'':'<p class="m">Öffnungszeiten nicht bekannt.</p>'}${h.no?`<p>${esc(h.no)}</p>`:''}${sonneText('h:'+id,[h.p])}
   <div class="btns"><button type="button" class="btn f" data-o="w:${from()}>h:${id}">Weg dorthin</button>${h.m?ext(h.m,mlab(h.m,h.mb)):''}${ext(h.w,'Webseite')}${tel(h.t)}<button type="button" class="btn" data-pl="dazu:h.${id}">In den Tagesplan</button><button type="button" class="btn" data-m="${h.p}">Als Treffpunkt</button></div>${h.m?'':'<p class="m">Keine Speisekarte im Netz gefunden.</p>'}${hundSec(h,h.a)}${a?`<div class="sec"><h3>Lifte und Pisten daneben</h3><ul class="rows">${a}</ul></div>`:''}`}
  if(k==='l'){const l=byId[id];if(!l)return'';const s=stat(id,l.g);
   const hu=D.huetten.map((h,i)=>({h,i})).filter(x=>x.h.ls.includes(id));
@@ -518,7 +536,7 @@ function vDetail(s){
   return head(esc(r.n),esc([r.w?'Winterwanderweg':'Loipe'+(r.r?' '+r.r:''),r.ort].filter(Boolean).join(' · ')))+`<p>${esc(r.t)}</p><div class="fact two">${f(num(r.L/1000,1)+' km','Länge')}${r.z?f(r.z,'zu Fuß'):r.hm?f(num(r.hm)+' m','bergauf'):f('flach','kaum Höhenmeter')}</div>${r.c?sonneText('n:'+id,duenn(r.c.flat()),.6):'<p class="m">Der Verlauf fehlt in den freien Kartendaten, deshalb ist die Loipe nicht eingezeichnet.</p>'}
   <p class="m">${r.w?'Ob geräumt oder gestreut ist, weiß die Karte nicht. '+(r.v?esc(r.v):'Der Verlauf ist nach der Beschreibung der Tirol Werbung eingezeichnet.'):'Ob gerade gespurt ist, steht auf der offiziellen Seite.'+(r.flach?' Im Tal fehlt dafür oft der Schnee.':'')}</p><div class="btns">${ext(r.q,r.w?'Beschreibung':'Aktueller Status',1)}${r.w&&!r.oben&&r.c?ext(`https://www.google.com/maps/dir/?api=1&destination=${r.c[0][0][1]},${r.c[0][0][0]}`,'Route zum Start'):''}${D.mithund&&r.w?'<button type="button" class="btn" data-o="hd:los">Mit Hund unterwegs</button>':''}</div>`}
  if(k==='r'){const t=D.tal[id];if(!t)return'';if(t.k==='t')return vTier(t);
-  return head(esc(t.n),esc([t.x,t.o].filter(Boolean).join(' · ')))+`${offT(t)?`<p>${offT(t)}</p>`:''}${t.no?`<p>${esc(t.no)}</p>`:''}${t.z?`<p><b>${/^Dr\. /.test(t.n)?'Ordination':'Geöffnet'}:</b> ${esc(t.z)}</p>${t.s!=='Betrieb'?`<p class="m">Quelle: ${t.s==='OSM'?'OpenStreetMap, kann veraltet sein. Lieber kurz anrufen.':esc(t.s)}</p>`:''}`:'<p class="m">Öffnungszeiten nicht bekannt.</p>'}<div class="btns">${t.m?ext(t.m,mlab(t.m),1):''}${ext(t.w,'Webseite')}${tel(t.t)}${ext(`https://www.google.com/maps/dir/?api=1&destination=${t.p[1]},${t.p[0]}`,'Route')}<button type="button" class="btn" data-m="${t.p}">Als Treffpunkt</button></div>${'eb'.includes(t.k)?hundSec(t,'tal'):''}`}
+  return head(nm(t),esc([t.x,t.o].filter(Boolean).join(' · ')))+`${offT(t)?`<p>${offT(t)}</p>`:''}${t.no?`<p>${esc(t.no)}</p>`:''}${t.z?`<p><b>${/^Dr\. /.test(t.n)?'Ordination':'Geöffnet'}:</b> ${esc(t.z)}</p>${t.s!=='Betrieb'?`<p class="m">Quelle: ${t.s==='OSM'?'OpenStreetMap, kann veraltet sein. Lieber kurz anrufen.':esc(t.s)}</p>`:''}`:'<p class="m">Öffnungszeiten nicht bekannt.</p>'}<div class="btns">${t.m?ext(t.m,mlab(t.m),1):''}${ext(t.w,'Webseite')}${tel(t.t)}${ext(`https://www.google.com/maps/dir/?api=1&destination=${t.p[1]},${t.p[0]}`,'Route')}<button type="button" class="btn" data-m="${t.p}">Als Treffpunkt</button></div>${'eb'.includes(t.k)?hundSec(t,'tal'):''}`}
  if(k==='b')return id==='bahn'?head('Bahnhof Kaltenbach-Stumm','Zillertalbahn, rund 450 m Luftlinie zur Talstation')+vBahn()+`<div class="btns">${ext('https://fahrplan.oebb.at/webapp/#!P|TP!H|630650','ÖBB-Auskunft',1)}</div>`:vBus();
  if(k==='me')return vMe();if(k==='f')return vSki(id);if(k==='w')return vWeg(id);if(k==='m')return vTreff(id);if(k==='off')return vOff();if(k==='sun')return vSun();if(k==='z')return vRueck(id);if(k==='d')return vPlan(id);if(k==='u')return vUhr(id);if(k==='ein')return D.auf?vEin():'';if(k==='arzt')return D.gesund?vArzt():'';if(k==='he')return D.hund?vHundTeil(id):'';if(k==='q')return vListe(id);if(k==='hd')return id==='los'&&D.mithund?vGassi():D.hund?vHund(id):'';
  if(k==='mx')return head('Treffpunkt setzen','')+`<p>Tippe auf die Karte, wo ihr euch treffen wollt.</p>${me?`<div class="btns"><button type="button" class="btn" data-m="${me.p}">Hier, wo ich bin</button></div>`:''}`;
@@ -593,8 +611,11 @@ const offBtn=()=>D.auf?`<button type="button" class="btn" data-a="nurauf" aria-p
 const festH=()=>{const d=viNow().day,f=feiertag(d)||kurzTag(d);return f?`<p class="m">Heute ist ${f}. Die Zeiten können abweichen, lieber vorher anrufen.</p>`:''};
 const einH=()=>{const e=D.auf&&einkauf(viNow());return e?`<button type="button" class="hin" data-o="ein:"><b>${e.b}</b><small>${e.s}</small></button>`:''};
 let nurAuf=false;
+const STERN='<svg class="fav" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.600l2.900 5.900 6.500.950-4.700 4.600 1.100 6.450L12 17.450 6.200 20.500l1.100-6.450L2.600 9.450l6.500-.950z"/></svg>',nm=x=>esc(x.n)+(x.fav?` <span role="img" aria-label="Favorit">${STERN}</span>`:'');
+const favBtn=()=>`<button type="button" class="btn" data-a="nurfav" aria-pressed="${nurFav}">${STERN}Nur Favoriten</button>`;
 // Liste im Tal: mit dem Filter erst was offen ist, dann was heute noch öffnet
 function talListe(k,L,zl){
+ if(nurFav&&(k==='e'||k==='h')){L=L.filter(v=>v.t.fav);if(!L.length)return'<p class="m">Hier ist kein Favorit dabei.</p>'}
  if(!nurAuf||!D.auf)return`<ul class="rows">${L.map(zl).join('')||'<li><span class="it m">Hier ist nichts eingetragen.</span></li>'}</ul>`;
  const A=L.filter(v=>offK(v.t)==='auf'),B=L.filter(v=>offK(v.t)==='bald').sort((a,b)=>offenStat(a.t,viNow()).ab-offenStat(b.t,viNow()).ab),u=L.filter(v=>!offK(v.t)).length;
  return`<ul class="rows">${A.map(zl).join('')||'<li><span class="it m">Gerade ist hier nichts offen.</span></li>'}</ul>${B.length?`<h4 class="zw">Öffnet heute noch</h4><ul class="rows">${B.map(zl).join('')}</ul>`:''}${u?`<p class="m">Ohne bekannte Zeiten und deshalb nicht dabei: ${u}</p>`:''}`;
@@ -659,7 +680,7 @@ function vGassi(){
 // Übersicht: nach Angabe sortiert. g: hz, hf oder tal
 function vHund(g){
  g=AREA[g]||g==='tal'?g:'hz';const T=g==='tal',L=(T?D.tal.map((x,i)=>({x,o:'r:'+i})).filter(v=>'eb'.includes(v.x.k)):D.huetten.map((x,i)=>({x,o:'h:'+i})).filter(v=>v.x.a===g));
- return head('Einkehren mit Hund','')+`${D.mithund?'<div class="btns"><button type="button" class="btn" data-o="hd:los">Tierarzt, Gassirunden, Hundewiese</button></div>':''}<div class="fil">${[...Object.entries(AREA),['tal','Im Tal']].map(([k,n])=>`<button type="button" data-o="hd:${k}" data-r aria-pressed="${k===g}">${n}</button>`).join('')}</div>${['j','a','n','u'].map(s=>{const M=L.filter(v=>hundS(v.x)===s);return M.length?`<div class="sec"><h3 class="hund ${s}">${ic(HUND[s][1])}${{j:'Erlaubt',a:'Auf Anfrage',n:'Nicht erlaubt',u:'Nichts gefunden'}[s]}</h3><ul class="rows">${M.map(({x,o})=>row(o,esc(x.n),[T?esc(x.o):'',heV(x)?`${heV(x).g?'Geteilter Eintrag vom':'Selbst eingetragen am'} ${tagK(heV(x).d)}`:x.hu?esc(x.hu.t):''].filter(Boolean).join(' · '),x.t?`<a class="btn" href="tel:${esc(x.t)}" aria-label="${esc(x.n)} anrufen">Anrufen</a>`:'')).join('')}</ul></div>`:''}).join('')}
+ return head('Einkehren mit Hund','')+`${D.mithund?'<div class="btns"><button type="button" class="btn" data-o="hd:los">Tierarzt, Gassirunden, Hundewiese</button></div>':''}<div class="fil">${[...Object.entries(AREA),['tal','Im Tal']].map(([k,n])=>`<button type="button" data-o="hd:${k}" data-r aria-pressed="${k===g}">${n}</button>`).join('')}</div>${['j','a','n','u'].map(s=>{const M=L.filter(v=>hundS(v.x)===s);return M.length?`<div class="sec"><h3 class="hund ${s}">${ic(HUND[s][1])}${{j:'Erlaubt',a:'Auf Anfrage',n:'Nicht erlaubt',u:'Nichts gefunden'}[s]}</h3><ul class="rows">${M.map(({x,o})=>row(o,nm(x),[T?esc(x.o):'',heV(x)?`${heV(x).g?'Geteilter Eintrag vom':'Selbst eingetragen am'} ${tagK(heV(x).d)}`:x.hu?esc(x.hu.t):''].filter(Boolean).join(' · '),x.t?`<a class="btn" href="tel:${esc(x.t)}" aria-label="${esc(x.n)} anrufen">Anrufen</a>`:'')).join('')}</ul></div>`:''}).join('')}
  ${heKopf()}
  <div class="sec"><h3>Gut zu wissen</h3><ul class="ol"><li>Die Hundefreunde Zillertal schreiben: Bei den meisten Hütten und Cafés sind Hunde zumindest auf der Terrasse willkommen.</li><li>In Bus, Zug und Bergbahn gelten Leine und Maulkorb.</li>${T?'':`<li>Ob die Gondeln in ${g==='hf'?'Hochfügen':'Kaltenbach'} im Winter Hunde mitnehmen, ist nicht zu finden. Vorher bei der Bergbahn nachfragen.</li>${g==='hf'?'<li>Hochfügen bittet Tourengeher, Hunde nicht auf die Piste mitzunehmen.</li>':''}`}</ul></div>
  <p class="src">Angaben von den Webseiten der Häuser, von Komoot und Bergwelten, Stand ${+D.hund.slice(8)}.${+D.hund.slice(5,7)}.${D.hund.slice(0,4)}. Regeln aus der <a href="https://www.hundefreundezillertal.at/brosch%C3%BCre-zillertal-mit-hund-von-a-z/" target="_blank" rel="noopener">Broschüre „Zillertal mit Hund“</a>. „Nichts gefunden“ heißt nicht verboten.</p>`;
@@ -694,11 +715,11 @@ function vBus(){
 function vTal(){
  const O=['','Kaltenbach','Stumm','Ried','Aschau','Hart','Fügenberg'].filter(o=>!o||D.tal.some(t=>t.o===o)),H=vHalt();
  const fr=k=>k.includes('s')||k.includes('v'),L=k=>D.tal.map((t,i)=>({t,i})).filter(x=>k.includes(x.t.k)&&(!ort||fr(k)||x.t.o===ort));
- const zl=({t,i})=>row('r:'+i,esc(t.n),esc([t.x,ort&&!fr(t.k)?'':t.o].filter(Boolean).join(' · '))+(t.z?`<br>${esc(t.z)}`:'')+`<span class="hz">${D.auf?offT(t):''}${'eb'.includes(t.k)?hundT(t):''}</span>`,t.m?ext(t.m,'Menü'):'');
+ const zl=({t,i})=>row('r:'+i,nm(t),esc([t.x,ort&&!fr(t.k)?'':t.o].filter(Boolean).join(' · '))+(t.z?`<br>${esc(t.z)}`:'')+`<span class="hz">${D.auf?offT(t):''}${'eb'.includes(t.k)?hundT(t):''}</span>`,t.m?ext(t.m,'Menü'):'');
  return`<div><h2>Im Tal</h2><p class="m">Essen, Einkaufen, Freizeit und Skibus rund um Kaltenbach</p></div>
  ${D.mithund?'<button type="button" class="hin" data-o="hd:los"><b>Mit Hund unterwegs</b><small>Tierarzt und Notdienst, Gassirunden, Hundewiese</small></button>':''}${einH()}
  <div class="sec"><h3>Skibus${H?'':' ab Talstation'}</h3>${H||`<table class="ar bus">${BUS.slice(0,3).map(b=>`<tr><td><b>${b.l}</b> ${b.n}</td><td>${bz(busNext(b))}</td></tr>`).join('')}</table>`}<div class="btns" style="margin-top:8px"><button type="button" class="btn f" data-o="b:bus">${H?'Alle Linien und Zeiten':'Haltestelle wählen, alle Zeiten'}</button></div></div>
- <div class="sec"><h3>Essen und Trinken</h3><div class="fil">${O.map(o=>`<button type="button" data-ort="${o}" aria-pressed="${o===ort}">${o||'Alle Orte'}</button>`).join('')}</div>${D.hund||D.auf?`<div class="btns">${offBtn()}${D.hund?'<button type="button" class="btn" data-o="hd:tal">Einkehren mit Hund</button>':''}</div>`:''}${festH()}${talListe('e',L(['e','b']),zl)}</div>
+ <div class="sec"><h3>Essen und Trinken</h3><div class="fil">${O.map(o=>`<button type="button" data-ort="${o}" aria-pressed="${o===ort}">${o||'Alle Orte'}</button>`).join('')}</div>${D.hund||D.auf?`<div class="btns">${offBtn()}${favBtn()}${D.hund?'<button type="button" class="btn" data-o="hd:tal">Einkehren mit Hund</button>':''}</div>`:''}${festH()}${talListe('e',L(['e','b']),zl)}</div>
  <div class="sec"><h3>Freizeit, auch bei schlechtem Wetter</h3><ul class="rows">${L(['s']).map(zl).join('')}</ul></div>
  <div class="sec"><h3>Skiverleih und Skischule</h3><ul class="rows">${L(['v']).map(zl).join('')}</ul><p class="m">Öffnungszeiten veröffentlicht die Bergbahn nicht, am besten anrufen.</p></div>
  <div class="sec"><h3>Winterwandern und Langlaufen</h3><ul class="rows">${D.loipen.map((r,i)=>({r,i})).sort((a,b)=>(a.r.w?a.r.zm||998:999)-(b.r.w?b.r.zm||998:999)).map(({r,i})=>row('n:'+i,esc(r.n),`${num(r.L/1000,1)} km, ${r.t}${r.w?'':' · '+r.ort}`)).join('')}</ul></div>
@@ -734,19 +755,21 @@ function draw(force){
 }
 function chips(){
  const C={piste:['Pisten','#e30613'],lift:['Lifte','#5b2a9d'],huette:['Hütten','#131a3c'],cam:['Webcams','#0a5fb4'],wetter:['Wetter','#5aa2e0'],skiline:['Skiline','#c2256e'],rodel:['Rodeln','#8a4b14'],loipe:['Loipen, Wege','#00838f'],e:['Essen','#131a3c'],b:['Après-Ski','#a8327e'],l:['Einkaufen','#1c7a43'],m:['Arzt','#c4151c'],s:['Freizeit','#00708a'],v:['Verleih, Skischule','#4353b5'],bus:['Bus und Bahn','#b35900'],t:['Mit Hund','#7a4a1e']};
- const K=view==='berg'?['offen',...BERG]:TALL;
- $('chips').innerHTML=`<button type="button" data-k="solo" aria-pressed="${!!solo.a}">Nur eins</button>`+K.map(k=>k==='offen'?`<button type="button" data-k="offen" aria-pressed="${!!on.offen}" style="--c:#2f9e55"><i></i>Nur offene</button>`:`<button type="button" data-k="${k}" aria-pressed="${an(k)}" style="--c:${C[k][1]}"><i></i>${C[k][0]}</button>`).join('');
+ const K=view==='berg'?['offen','fav',...BERG]:['fav',...TALL];
+ $('chips').innerHTML=`<button type="button" data-k="solo" aria-pressed="${!!solo.a}">Nur eins</button>`+K.map(k=>k==='offen'?`<button type="button" data-k="offen" aria-pressed="${!!on.offen}" style="--c:#2f9e55"><i></i>Nur offene</button>`:k==='fav'?`<button type="button" data-k="fav" aria-pressed="${nurFav}">${STERN}Nur Favoriten</button>`:`<button type="button" data-k="${k}" aria-pressed="${gedr(k)}" style="--c:${C[k][1]}"><i></i>${C[k][0]}</button>`).join('');
 }
 function chipTipp(k){
- const B=[...$('chips').children],von=k=>B.find(b=>b.dataset.k===k);
+ const war=nurFav,B=[...$('chips').children],von=k=>B.find(b=>b.dataset.k===k);
  if(k==='solo'){solo.a=solo.a?0:1;store.set('ksolo',solo)}
- else if(solo.a&&k!=='offen'){solo[view]=k;store.set('ksolo',solo)}
- else{on[k]=on[k]?0:1;store.set('kon',on)}
- for(const b of B)b.setAttribute('aria-pressed',b.dataset.k==='solo'?!!solo.a:an(b.dataset.k));
- vis();push();
- if(k!=='solo')return;const w=von(solo[view]);
+ else if(k==='fav')nurFav=!nurFav;
+ else if(solo.a&&k!=='offen'){solo[view]=k;nurFav=false;store.set('ksolo',solo)}
+ else{const w=an(k);if(essen(k))nurFav=false;on[k]=w?0:1;store.set('kon',on)}
+ for(const b of B)b.setAttribute('aria-pressed',gedr(b.dataset.k));
+ vis();push();if(nurFav!==war)draw();
+ if(k==='fav'&&nurFav&&map&&D){const P=(view==='tal'?D.tal:D.huetten).filter(t=>t.fav);folgt=false;if(P.length)go(view==='tal'?fit(P.map(t=>t.p),0):fit3(P.map(t=>[...t.p,t.h||1700]),46))}
+ if(k!=='solo')return;const w=von(nurFav?'fav':solo[view]);
  if(solo.a&&w){const c=$('chips'),x=w.offsetLeft-von('solo').offsetWidth-28;if(w.offsetLeft+w.offsetWidth>c.scrollLeft+c.clientWidth||x<c.scrollLeft)c.scrollTo({left:x,behavior:'smooth'})}
- toast(solo.a?`Nur ${w?w.textContent:'eine Art'}. Tippe an, was du allein sehen willst.`:'Wieder deine normale Auswahl.');
+ toast(solo.a?`Nur ${w?w.textContent.replace('Nur ',''):'eine Art'}. Tippe an, was du allein sehen willst.`:'Wieder deine normale Auswahl.');
 }
 
 /* ---------- Treffpunkt: steht nur im Link, nirgends auf einem Server ---------- */
@@ -963,7 +986,7 @@ function hinMin(h){const r=route({n:'',p:me.p.map(x=>+x.toFixed(4)),h:me.alt||nu
 function sonnenListe(){
  const nah=SJ&&sonnentag().d===viNow().day&&betrieb()&&imGebiet();
  const L=[...D.huetten.map((h,i)=>[h,'h:'+i]),[{n:'Talstation Kaltenbach',p:TAL,a:'tal'},'b:bus']].map(([h,i])=>{const o=sonnenzeit(i,[h.p]),j=o.find(v=>SM>=v[0]&&SM<=v[1]),n=o.find(v=>v[0]>SM);let w=nah&&j&&h.a!=='tal'?hinMin(h):null;if(w!=null&&SM+w>j[1]-15)w=null;return{h,i,j,n,w,t:j?`Sonne bis ${lhm(j[1])}`:n?`Sonne ab ${lhm(n[0])}`:o.length?'keine Sonne mehr':'keine Sonne'}});
- const li=(a,l)=>a.length?`<div class="sec"><h3>${l}</h3><ul class="rows">${a.map(x=>row(x.i,esc(x.h.n),`<b class="so">${x.t}</b> · ${x.w!=null?`etwa ${dauer(x.w)} Weg`:AREA[x.h.a]||'im Tal'}`)).join('')}</ul></div>`:'';
+ const li=(a,l)=>a.length?`<div class="sec"><h3>${l}</h3><ul class="rows">${a.map(x=>row(x.i,nm(x.h),`<b class="so">${x.t}</b> · ${x.w!=null?`etwa ${dauer(x.w)} Weg`:AREA[x.h.a]||'im Tal'}`)).join('')}</ul></div>`:'';
  return li(L.filter(x=>x.j).sort((a,b)=>(a.w??1e3)-(b.w??1e3)||b.j[1]-a.j[1]),nah?'Hütten in der Sonne, die nächste zuerst':'Hütten in der Sonne')+li(L.filter(x=>!x.j).sort((a,b)=>(a.n?a.n[0]:2e3)-(b.n?b.n[0]:2e3)),'Im Schatten');
 }
 // Zeile für die Übersicht: nächste Hütte, bei der noch Sonne ist, wenn man ankommt
@@ -1045,7 +1068,7 @@ function vOff(){
  <p class="src">Am besten im WLAN. Auf dem iPhone räumt Safari den Speicher nach etwa einer Woche ohne Besuch auf. Als App auf dem Startbildschirm passiert das nicht. Luftbild und Karte vom Tal sind nicht dabei.</p>`;
 }
 const ACT={
- nurauf(){nurAuf=!nurAuf;draw(true)},heteilen(){hundTeilen()},heein(){hundEin()},henimm(){hundNimm()},
+ nurauf(){nurAuf=!nurAuf;draw(true)},nurfav(){chipTipp('fav')},heteilen(){hundTeilen()},heein(){hundEin()},henimm(){hundNimm()},
  sonnejetzt(){SJ=true;draw(true)},sonneneu(){sgl=0;sonneLaden();draw(true)},
  teilen,trotz(){trotz=true;draw(true);if(sel)focus(sel)},ort(){orten()},wo(){wo()},aus(){ortAus()},laden(){merk='';laden()},stop(){if(dl){merk='Angehalten. Du kannst später weiterladen.';dl.err=merk;dl.c.abort()}},
  weg(){MP='';store.set('treff','');open('')},
@@ -1067,7 +1090,7 @@ function read(first){
  const m=location.hash.match(/^#(berg|tal)(?:\/(.+))?$/),v=m?m[1]:'berg',ch=v!==view;let s=null;try{s=m&&m[2]?decodeURIComponent(m[2]):null}catch{}
  if((s==='me:'&&watch==null)||(s==='mx:'&&document.body.classList.contains('nogl')))s=null;
  if(s==='off:')pruefe();keepMP(s);
- view=v;sel=s;document.title=v==='tal'?'Kaltenbach: Essen und Skibus':'Skikarte Hochzillertal';
+ if(ch)nurFav=false;view=v;sel=s;document.title=v==='tal'?'Kaltenbach: Essen und Skibus':'Skikarte Hochzillertal';
  for(const a of $('tabbar').children)a.dataset.t===(v==='tal'?'tal':'karte')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  $('b3d').hidden=v==='tal';chips();if(D)draw(true);$('body').scrollTop=0;
  if(map&&map.getLayer('snow')){vis();mark();if(ch)terrain();if(s)focus(s);else if(ch||first)go(HOME[v]())}

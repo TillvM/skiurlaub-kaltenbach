@@ -1,5 +1,5 @@
 // Offline-Speicher fuer die Seiten selbst. Wetterdaten speichert die Seite separat im Browser.
-const V='ski-v21',FEST='ski-karte-fest-v1',LIB='ski-lib-5.24.2',TILES='ski-karte-v1',MAXT=700;
+const V='ski-v22',FEST='ski-karte-fest-v1',LIB='ski-lib-5.24.2',TILES='ski-karte-v1',MAXT=700;
 const SHELL=['./','index.html','karte.html','bus.js','stand.js','offen.js','sonne.js','plan.js','uhr.js','karte-daten.json','gelaende.json','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','favicon.png'];
 // Kartenbibliothek (rund 300 KB) nur einmal laden, sie ueberlebt Updates der Seite
 const lib=()=>caches.open(LIB).then(async c=>{for(const f of['lib/maplibre-gl.js','lib/maplibre-gl.css'])if(!await c.match(f))await c.add(f)}).catch(()=>{});
