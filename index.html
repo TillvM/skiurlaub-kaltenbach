@@ -24,12 +24,13 @@
 --font:"Hanken Grotesk",system-ui,sans-serif;
 /* Himmel der Startseite, je nach Tageslicht (kr: dieselbe Farbe als Zahlen für den Verlauf über dem Webcam-Bild) */
 --k:#35536b;--kr:53,83,107;
+--stt:light-dark(#c9d3e2,#3a4676);--str:light-dark(#3d93dc,#3fa2dd);--sts:light-dark(#3a48b8,#7a63d8);--ste:light-dark(#d03b3b,#e66767);
 --m0:light-dark(#dcecf8,#1c2758);--m1:light-dark(#f7fafc,#0d1230)}
 [data-licht=abend]{--k:#3b4a72;--kr:59,74,114}[data-licht=nacht]{--k:#131a3c;--kr:19,26,60}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 /* Ränder am Handy: Kerbe, runde Ecken, Statusleiste */
 :root{--st:env(safe-area-inset-top,0px);--il:env(safe-area-inset-left,0px);--ir:env(safe-area-inset-right,0px);--sl:max(20px,var(--il));--sr:max(20px,var(--ir))}
-html{scroll-padding-top:calc(20px + var(--st));-webkit-text-size-adjust:100%}
+html{scroll-padding-top:calc(20px + var(--st));-webkit-text-size-adjust:100%}.p-heute{overflow-anchor:none}
 /* Als App vom Home-Bildschirm: volle Höhe ab dem ersten Bild, sonst springt die Leiste unten (WebKit 254868) */
 @media(display-mode:standalone),(display-mode:fullscreen){html,body{min-height:100vh}}
 /* Mehrere Seiten in einer Datei: nur die gewählte ist zu sehen */
@@ -89,8 +90,10 @@ button,input{font:inherit;color:inherit}
 .wahl [aria-pressed=true]{box-shadow:0 0 0 3px #fff}
 .wahl img{display:block;width:100%;height:118%;margin-top:-9px;object-fit:cover}
 .wahl a{display:grid;place-items:center;background:rgba(19,26,60,.6);text-decoration:none;font-size:20px;font-weight:600;color:#fff}
-.zahlen{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:14px;margin-top:22px}
-.zahlen a{text-decoration:none;line-height:1.3}.zahlen b{display:block;font-size:32px;line-height:1.1;font-weight:300}.zahlen b small{font-size:20px}
+.zahlen{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px;margin-top:22px}
+.zahlen a{text-decoration:none;line-height:1.3}.zahlen b{display:block;margin-bottom:3px;font-size:clamp(26px,8.2vw,32px);line-height:1.1;font-weight:300}.zahlen b small{font-size:.6em}
+.lv{display:inline-block;min-width:42px;padding:0 10px;border-radius:12px;text-align:center;font-style:normal;font-weight:600;color:#131a3c}
+#fehlt{display:grid;gap:4px;margin-top:16px;padding:10px 14px;border-radius:14px;background:var(--navy);font-size:16px;line-height:1.35}
 
 /* Zeitachse */
 .z{position:relative}.z .sp{padding-bottom:22px}
@@ -106,7 +109,7 @@ button,input{font:inherit;color:inherit}
 .next time{flex:none;font-size:40px;line-height:1;font-weight:300;letter-spacing:-.03em}.next b{display:block}
 .zl{list-style:none;margin:0;padding:0}
 .e{display:grid;grid-template-columns:62px 44px minmax(0,1fr) auto;gap:0 10px;align-items:center;min-height:86px;text-decoration:none;line-height:1.38}
-.e time{font-size:20px;font-weight:600}.e b{display:block}.e em{font-style:normal;font-size:26px;font-weight:300}
+.e time{font-size:20px;font-weight:600}.e b{display:block}.e em{font-style:normal;font-size:26px;line-height:1.1;font-weight:300;text-align:right}.e em small{display:block;font-size:14px;font-weight:400}
 .pt{align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center;--a1:rgba(255,255,255,.5);--p0:#fff;--p1:#131a3c}
 .z-n .pt{--a1:#5b659a;--p0:#2a3468;--p1:#fff}.z-h .pt{--a1:light-dark(#8fb4d6,#4d5a97);--p0:light-dark(#131a3c,#3a4685);--p1:#fff}
 .pt.so.so{--p0:#ffc857;--p1:#131a3c}.pt.wa.wa{--p0:#ff9a3d;--p1:#131a3c}
@@ -140,6 +143,7 @@ button,input{font:inherit;color:inherit}
 .kopf h1{font-size:clamp(34px,9.5vw,48px);letter-spacing:-.02em;margin-top:6px}.kopf p{margin-top:8px;max-width:60ch}
 .zur{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding-right:14px;text-decoration:none;font-weight:600}.zur::before{content:"";width:10px;height:10px;margin-left:3px;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg)}
 .kopf nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.kopf nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.16);text-decoration:none;font-weight:600}
+.kopf .kst{margin-top:6px;font-size:16px}.kst.alt{width:fit-content;padding:4px 12px;border-radius:14px;background:var(--navy)}
 .kopf.ohne h1{margin-top:0;padding-top:22px}
 
 /* Reisedaten */
@@ -272,6 +276,11 @@ section[data-p=anreise]+section[data-p=anreise]{padding-top:52px}
 .rpts li{display:grid;grid-template-columns:12px minmax(88px,auto) 1fr;gap:8px;align-items:center}
 .rpts .light{width:12px;height:12px;margin:0}
 .rpts span{color:var(--mute);text-align:right}
+.sts{margin:8px 0 0;font-weight:600}
+.stf{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;margin-top:14px;font-size:15px}.stf b{font-weight:400}.stf span{display:flex;gap:2px;align-items:flex-end;height:20px}.stf i{flex:1;height:20px;border-radius:4px;font-style:normal}.stf .t{height:5px;border-radius:2px}.stf .r{height:13px}
+.stf .stu i{height:auto;font-size:14px;color:var(--mute);width:0;white-space:nowrap}
+.stl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:15px;color:var(--mute)}.stl span{display:inline-flex;align-items:center;gap:6px}.stl i{width:16px;height:16px;border-radius:4px}
+.stf .t,.stl .t{background:var(--stt)}.stf .r,.stl .r{background:var(--str)}.stf .s,.stl .s{background:var(--sts)}.stf .e,.stl .e{background:var(--ste)}.stf .n{border:1px dashed var(--line)}
 .amp small{color:var(--mute);font-size:15px;display:block}
 .rules{display:grid;gap:14px;margin:0}
 .rules dt{font-weight:600}
@@ -366,6 +375,7 @@ footer .wrap{padding-block:28px 34px;display:grid;gap:8px}
   <p id="sum"></p>
   <div class="wahl" id="wahl" role="group" aria-label="Webcam im Hintergrund wählen"></div>
   <div class="zahlen" id="hstats"></div>
+  <p id="fehlt" role="status" hidden></p>
  </div>
 </header>
 
@@ -393,13 +403,13 @@ footer .wrap{padding-block:28px 34px;display:grid;gap:8px}
   <li><a href="#webcams"><b>Alle Webcams</b><span>Tal, Hochzillertal, Hochfügen und Achensee</span></a></li>
   <li><a href="#anreise"><b id="count">Reisedaten eintragen</b><span id="countk">Dann zählt die Seite die Tage und prüft die Straße</span></a></li>
  </ul>
- <div class="fuss"><p id="stamp">Lade Wetter …</p><button class="btn" type="button" data-reload>Aktualisieren</button></div>
+ <div class="fuss"><p id="stamp" data-stand>Lade Wetter …</p><button class="btn" type="button" data-reload>Aktualisieren</button></div>
  <p class="src" id="herk"></p>
- <p class="src" id="src" hidden></p>
+ <p class="src" data-reserve hidden></p>
 </div></div>
 
-<header class="kopf" id="stunden" data-p="stunden"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>Stunde für Stunde</h1><p>Heute und morgen von 7 bis 21 Uhr</p></div></header>
-<header class="kopf" id="prognose" data-p="prognose"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>16 Tage</h1><p>Drei Tage sind verlässlich, bis Tag 7 ist es brauchbar, danach nur ein Trend.</p></div></header>
+<header class="kopf" id="stunden" data-p="stunden"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>Stunde für Stunde</h1><p>Heute und morgen von 7 bis 21 Uhr</p><p class="kst" data-stand>Lade Wetter …</p></div></header>
+<header class="kopf" id="prognose" data-p="prognose"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>16 Tage</h1><p>Drei Tage sind verlässlich, bis Tag 7 ist es brauchbar, danach nur ein Trend.</p><p class="kst" data-stand>Lade Wetter …</p></div></header>
 <header class="kopf" id="lifte" data-p="lifte"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>Lifte und Pisten</h1><p id="lstamp">Aus dem Pistenplan der Bergbahnen</p></div></header>
 <header class="kopf" id="bus" data-p="bus"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>Skibus</h1><p>Nach Fahrplan, Verspätungen sieht man hier nicht.</p></div></header>
 <header class="kopf" id="webcams" data-p="webcams"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>Webcams</h1><p>Antippen vergrößert. Die Uhrzeit steht im Bild, manche machen nachts Pause.</p></div></header>
@@ -411,6 +421,7 @@ footer .wrap{padding-block:28px 34px;display:grid;gap:8px}
  <div class="seg" id="tabs2"></div>
  <div class="hours" id="hours"><p class="m" style="padding:20px">Lade …</p></div>
  <p class="note">Orange Böen ab 50 km/h: Exponierte Lifte können stehen.</p>
+ <p class="note" data-reserve hidden></p>
  <p class="note" id="wn"></p>
 </section>
 <section data-p="stunden"><div class="meas" id="meas" hidden></div></section>
@@ -437,6 +448,7 @@ footer .wrap{padding-block:28px 34px;display:grid;gap:8px}
   <div class="chart" id="chart"></div>
   <div class="daycard" id="daycard"></div>
  </div>
+ <p class="note" data-reserve hidden></p>
  <p class="note">Tippt auf einen Tag für alle Werte. Eure Urlaubstage sind blau hinterlegt.</p>
  <details class="fold"><summary>So lest ihr Diagramm und Skitag-Tipp</summary><p class="note">Bester Skitag: Auswahl nach eigener Faustformel: viel Sonne, Neuschnee vom Vortag, wenig Wind und kaum Schneefall am Tag selbst. „Gut“ heißt mindestens 3 Stunden Sonne und Böen unter 60 km/h.</p><p class="note">Rötliche Linie Höchst-, blaue Linie Tiefsttemperatur, Balken Neuschnee in cm. Die blassen Flächen und Striche zeigen die Bandbreite aus 51 Läufen des ECMWF-Ensembles (die mittleren 80 %): je breiter, desto unsicherer. Das Ensemble rechnet gröber (25 km), seine Werte passen deshalb nicht exakt zur Hauptprognose. Unter den Balken: ungefähre Schneefallgrenze an Tagen mit Niederschlag (Nullgradgrenze minus 300 m, Faustregel). Schwarzer Punkt: Tag mit Notiz. Daten: Open-Meteo, Mix aus ECMWF, ICON, GFS u. a., höhenkorrigiert. Zum Gegenchecken: <a href="https://www.geosphere.at">GeoSphere Austria</a>.</p></details>
 </section>
@@ -473,7 +485,7 @@ footer .wrap{padding-block:28px 34px;display:grid;gap:8px}
    <h3>Straßenampel</h3>
    <div class="asof"><span id="rstamp" role="status">Lade Prognose …</span><button class="btn" type="button" data-reload>Aktualisieren</button></div>
    <div id="rmeas"></div><div id="road"></div>
-   <details class="mini"><summary>So rechnet die Ampel</summary><p class="m">Prognose für Achenpass, Achenkirch und Kanzelkehre, die schlechteste Stelle zählt. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost ab −2 °C. Heute wird sie auch gelb, wenn in Achenkirch oder nahe dem Achenpass Frost gemessen wird. Räumung und Sperren kennt die Ampel nicht. cm = Neuschnee.</p></details>
+   <details class="mini"><summary>So rechnet die Ampel</summary><p class="m">Prognose für Achenpass, Achenkirch und Kanzelkehre, die schlechteste Stelle zählt. Rot ab 5 cm Neuschnee, gelb bei Schneefall, gefrierendem Niederschlag oder Frost ab −2 °C. Heute wird sie auch gelb, wenn in Achenkirch oder nahe dem Achenpass Frost gemessen wird. Räumung und Sperren kennt die Ampel nicht. cm = Neuschnee. Der Verlauf nach Uhrzeit zeigt Regen und Schnee von 6 bis 20 Uhr und kommt erst ab 3 Tage vorher, weiter voraus wären einzelne Stunden geraten. Auch ohne Niederschlag kann die Fahrbahn nach Schneefall noch weiß oder bei Frost glatt sein.</p></details>
   </div>
   <details class="fold box"><summary>Was gilt: Reifen, Maut, Fahrverbote</summary>
    <dl class="rules">
@@ -559,6 +571,7 @@ footer .wrap{padding-block:28px 34px;display:grid;gap:8px}
 <script src="bus.js"></script>
 <script src="stand.js"></script>
 <script src="offen.js"></script>
+<script src="sonne.js"></script>
 <script>
 {
 const PLACES=[
@@ -643,7 +656,16 @@ function showPage(){
  // Angetippt: an den Anfang oder zum Abschnitt. Zurück-Taste: dorthin, wo man vorher war
  if(user){const tag=zeigTag&&p==='prognose';if(tag)drawChart();const e=tag?$('tabs'):target(h);e?e.scrollIntoView():scrollTo(0,0)}else if(ch)scrollTo(0,SY[p]||0);
 }
-addEventListener('scroll',()=>{SY[page]=scrollY},{passive:true});
+let rollt=0;addEventListener('scroll',()=>{SY[page]=scrollY;clearTimeout(rollt);rollt=setTimeout(()=>rollt=0,300)},{passive:true});
+/* Ändert sich oben auf der Startseite die Höhe, bleibt das stehen, was gerade in der Mitte des Bildschirms ist.
+   Der Browser soll das nicht zusätzlich tun (overflow-anchor), und Safari kann es nicht überall */
+const zName=e=>e.className==='e'?e.querySelector('time').textContent+e.querySelector('b').textContent:'';let still=false;
+function ruhig(f){
+ if(still||page!=='heute'||scrollY<1)return f();
+ const L=[...document.querySelectorAll('#bn,#hcond,#wahl,#hstats,.tease,.next,.e,#mh,#planl,.rest h2,#tage,.wege li,.fuss')].map(e=>[e,e.getBoundingClientRect().top,zName(e)]).filter(v=>v[1]>=0&&v[1]<innerHeight).sort((a,b)=>Math.abs(a[1]-innerHeight/2)-Math.abs(b[1]-innerHeight/2));
+ still=true;try{f()}finally{still=false}
+ for(const[e,y,k]of L){const z=e.isConnected?e:k&&[...document.querySelectorAll('.e')].find(x=>zName(x)===k);if(!z||!z.offsetParent)continue;const d=z.getBoundingClientRect().top-y;if(Math.abs(d)>=1)scrollBy(0,d);return}
+}
 addEventListener('hashchange',showPage);
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');if(!a||a.hash.length<2)return;
@@ -747,8 +769,10 @@ function trimDays(d){
  return d;
 }
 let FROM_CACHE=false,loading=0;
-// Stand unten auf der Startseite. Fehlt etwas oder ist es alt, steht es auch oben im Bild
-function stand(t){$('stamp').textContent=t;const a=/^Offline|nicht erreichbar|antwortet nicht/.test(t);$('alt').hidden=!a;$('alt').textContent=a?t.replace(' · gespeicherter',','):'';if(a&&!DATA.berg)$('hcond').textContent='Kein Wetter verfügbar'}
+// Stand unten auf der Startseite und im Kopf der Wetterseiten. Fehlt etwas oder ist es alt, steht es auch oben im Bild
+function stand(t){const a=/^Offline|nicht erreichbar|antwortet nicht/.test(t);for(const e of document.querySelectorAll('[data-stand]')){e.textContent=t;e.classList.toggle('alt',a)}$('alt').hidden=!a;$('alt').textContent=a?t.replace(' · gespeicherter',','):'';if(a&&!DATA.berg)$('hcond').textContent='Kein Wetter verfügbar'}
+// Stand der geladenen Daten, der älteste Ort zählt. Gibt zurück, ob das Ersatzwetter dabei ist
+function standFrisch(){const v=PLACES.map(p=>DATA[p.id]).filter(Boolean),met=v.some(d=>d._src==='met');stand(`Stand ${dstamp(Math.min(...v.map(d=>d._t||Date.now())))}`+(met?' · Reserve MET Norway':''));return met}
 function useCache(){
  const c=store.get('wx',null);if(!c||!c.data)return false;
  for(const id in c.data)if(!DATA[id])DATA[id]=trimDays(c.data[id]);
@@ -757,14 +781,13 @@ function useCache(){
 }
 async function loadAll(){
  loading++;drawRoadStamp();
- const extra=Promise.allSettled(ROADPTS.filter(p=>p.lat).map(async p=>{DATA[p.id]=await load(p,[{daily:BASIC.daily}])}));
+ const extra=Promise.allSettled(ROADPTS.filter(p=>p.lat).map(async p=>{DATA[p.id]=await load(p,[{daily:BASIC.daily,hourly:'temperature_2m,snowfall,weather_code'}])}));
  const res=await Promise.allSettled(PLACES.map(p=>load(p)));
  await extra;
  res.forEach((r,i)=>{if(r.status==='fulfilled')DATA[PLACES[i].id]=r.value});
  const ok=res.some(r=>r.status==='fulfilled');
- if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});const v=PLACES.map(p=>DATA[p.id]).filter(Boolean),met=v.some(d=>d._src==='met'),t=Math.min(...v.map(d=>d._t||Date.now()));
-  stand(`Stand ${dstamp(t)}`+(met?' · Reserve MET Norway':''));
-  $('src').hidden=!met;$('src').textContent=met?`Open-Meteo ${omLimit?'hat das Tageslimit für deinen Internetanschluss erreicht':'antwortet gerade nicht'}. Die Werte kommen deshalb ganz oder teilweise von MET Norway: nur etwa 9 Tage, keine Böen-Vorhersage, Sonnenstunden aus der Bewölkung geschätzt. Der heutige Tag zählt erst ab jetzt.`:''}
+ if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});const met=standFrisch();
+  for(const e of document.querySelectorAll('[data-reserve]')){e.hidden=!met;e.textContent=met?`Open-Meteo ${omLimit?'hat das Tageslimit für deinen Internetanschluss erreicht':'antwortet gerade nicht'}. Die Werte kommen deshalb ganz oder teilweise von MET Norway: nur etwa 9 Tage, keine Böen-Vorhersage, Sonnenstunden aus der Bewölkung geschätzt. Der heutige Tag zählt erst ab jetzt.`:''}}
  else if(!useCache())stand(navigator.onLine===false?'Offline, noch keine Daten gespeichert':omLimit?'Tageslimit bei Open-Meteo erreicht, Reserve antwortet nicht':'Wetterdienste gerade nicht erreichbar');
  loading--;drawAll();
  loadEns();loadPast();
@@ -804,7 +827,11 @@ async function loadEns(){
  drawChart();drawDay();
 }
 const ensAt=(id,day)=>{const e=ENS[id];if(!e)return null;const i=e.time.indexOf(day);if(i<0)return null;const o={};for(const v of EVARS)o[v]=e[v][i];return o};
-addEventListener('online',()=>{if(FROM_CACHE)loadAll()});
+// Wieder Netz: Was fehlt oder älter als 10 Minuten ist, neu holen, sonst nur den Hinweis wegnehmen
+addEventListener('online',()=>{
+ const v=PLACES.map(p=>DATA[p.id]);if(FROM_CACHE||v.some(d=>!d||Date.now()-(d._t||0)>6e5))loadAll();else{ruhig(standFrisch);drawRoadStamp()}
+ if(!AVAL||AVAL.err||AVAL.alt)loadAval();if(!LIFT||lerr)loadLift();if(!WARN||wErr)loadWarn();
+});
 addEventListener('offline',()=>{stand('Offline · '+$('stamp').textContent.replace(/^Offline · /,''));drawRoadStamp()});
 function frzByDay(d){
  const h=d.hourly;if(!h||!h.freezing_level_height)return{};
@@ -820,32 +847,43 @@ function drawHero(){
  $('bt').textContent=r0(mb?mb.m.TL:jetztWert('berg','temperature_2m'))+'°';$('bn').textContent='Berg, '+(mb?mb.e.split(',')[0]:'2.300 m');
  $('tt').textContent=r0(mt?mt.m.TL:jetztWert('tal','temperature_2m'))+'°';
  if(c!=null){
-  const w=tagWetter(n.day),G=[mb&&mb.m.FFX!=null?mb.m.FFX:jetztWert('berg','wind_gusts_10m'),...(w&&n.min<960?w.gg.filter(v=>v[0]*60>=n.min).map(v=>v[1]):[])].filter(v=>v!=null),g=G.length?Math.max(...G):null,k=SUMCAT(c);
+  // Die Schlagzeile gilt für jetzt. Stärkere Böen später am Skitag stehen mit Uhrzeit darunter
+  const w=tagWetter(n.day),g=(mb&&mb.m.FFX!=null?mb.m.FFX:jetztWert('berg','wind_gusts_10m'))??null,G=w&&n.min<960?w.gg.filter(v=>v[0]*60>n.min):[],gm=Math.max(0,...G.map(v=>v[1])),ab=Math.max(50,(g??0)+10),k=SUMCAT(c);
   const [ruhig,wind]={sun:dunkel?['Klar','Klar, aber']:['Sonne','Sonne und'],part:dunkel?['Leicht bewölkt','Leicht bewölkt,']:['Sonne und Wolken','Sonne, Wolken und'],cloud:['Wolken','Wolken und'],fog:['Nebel','Nebel und'],snow:['Schneefall','Schnee und'],rain:['Regen','Regen und'],storm:['Gewitter','Gewitter und']}[k];
   $('hcond').textContent=g>=50?`${wind} ${g>=75?'Sturm':'starker Wind'} am Berg, Böen bis ${r0(g)} km/h`:`${ruhig} am Berg${g==null?'':g<30?', wenig Wind':', mäßiger Wind'}`;
   const s=[],t=tc==null?'':wxn(tc,dunkel)[1];
   if(t)s.push(`Im Tal ${/^(Nebel|Niesel|Regen|Schnee|Gewitter)/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1)}.`);
   if(w&&n.min<900&&w.hrs.length>=5){s.push(`Skitag heute: ${tagWort(w)}, ${tagWerte(w).filter(x=>!x.startsWith('Böen')).join(', ')}.`);if(w.fog&&n.min<720)s.push(FOGT)}
-  if(g>=60&&n.min<960)s.push('Sessel- und Gondelbahnen können stehen.');
+  if(gm>=ab){const v0=G.find(v=>v[1]>=ab)[0],vm=G.find(v=>v[1]===gm)[0];s.push(`Ab ${v0} Uhr ${vm>v0?`starker Wind, gegen ${vm} Uhr `:''}Böen bis ${r0(gm)} km/h.`)}
+  if(g>=60&&n.min>=390&&n.min<960)s.push('Sessel- und Gondelbahnen können stehen.');
   $('sum').textContent=s.join(' ');
  }
  const h=[];
  if(LIFT){
   const heut=LIFT.u.slice(0,10)===n.day,q=parseDay(LIFT.u.slice(0,10)),wann=!heut?`am ${q.getDate()}.${q.getMonth()+1}.`:n.min>=LHRS.hz[1]?'heute':n.min<LHRS.hz[0]?'zuletzt':'offen';
-  for(const[a,t]of[[LIFT.l,'Lifte'],[LIFT.p,'Pisten']]){const x=a.filter(y=>larea(y.i)==='hz');h.push([`${x.filter(y=>y.s==='open').length}<small>/${x.length}</small>`,`${t} ${wann}`,'#lifte'])}
+  for(const[a,t]of[[LIFT.l,'Lifte'],[LIFT.p,'Pisten']]){const x=a.filter(y=>larea(y.i)==='hz');h.push([`${x.filter(y=>y.s==='open').length}<small>/${x.length}</small>`,`${t}<br>${wann}`,'#lifte'])}
  }else h.push(['–','Lifte','#lifte'],['–','Pisten','#lifte']);
  const sd=jetztWert('berg','snow_depth');
- h.push(sn?[`${r0(sn.m.HS)}<small> cm</small>`,sn.m.H24>.5?`Schnee, +${r0(sn.m.H24)} neu`:'Schnee','#stunden']:sd!=null?[`${r0(sd*100)}<small> cm</small>`,'Schnee, geschätzt','#stunden']:['–','Schnee','#stunden']);
+ h.push(sn?[`${r0(sn.m.HS)}<small> cm</small>`,sn.m.H24>.5?`Schnee<br>+${r0(sn.m.H24)} neu`:'Schnee','#stunden']:sd!=null?[`${r0(sd*100)}<small> cm</small>`,'Schnee<br>geschätzt','#stunden']:['–','Schnee','#stunden']);
+ const lw=AVAL&&AVAL.hz&&!avOld(AVAL)?AVAL.hz:0;h.push([lw?`<i class="lv l${lw}">${lw}</i>`:'–','Lawine'+(lw?`<br>${AVAL.hzt.split(',')[0]}`:''),'#lawine']);
  setH($('hstats'),h.map(([v,l,a])=>`<a href="${a}"><b>${v}</b>${l}</a>`).join(''));
- $('herk').textContent=['Zeitachse und Tage: Vorhersage für 2.300 m.',mb&&`Berg: gemessen ${ht(mb.m.t)} Uhr, ${mb.n}.`,mt&&`Tal: gemessen ${ht(mt.m.t)} Uhr, ${mt.n}.`,sn&&`Schneehöhe: gemessen, ${sn.n}.`].filter(Boolean).join(' ');
+ $('herk').textContent=['Zeitachse und Tage: Vorhersage für 2.300 m, beim Bus für das Tal.',mb&&`Berg: gemessen ${ht(mb.m.t)} Uhr, ${mb.n}.`,mt&&`Tal: gemessen ${ht(mt.m.t)} Uhr, ${mt.n}.`,sn&&`Schneehöhe: gemessen, ${sn.n}.`].filter(Boolean).join(' ');
+ drawFehlt();
  const N=NOTES[n.day];$('notiz').hidden=!N;if(N)setH($('notiz'),`<span><b>Eure Notiz für heute</b>${esc(N)}</span>`);
+}
+// Was für die Sicherheit fehlt, steht ausdrücklich da: Kein Hinweis heißt sonst „alles ruhig“
+function drawFehlt(){
+ const F=[],a=AVAL;
+ if(a)if(a.err)F.push('<a href="#lawine">Lawinenbericht</a> gerade nicht abrufbar');else if(a.hz&&avOld(a))F.push(`<a href="#lawine">Lawinenbericht</a> abgelaufen, galt bis ${dstamp(a.bis)}`);else if(a.hz&&a.alt)F.push(`<a href="#lawine">Lawinenbericht</a> gespeichert ${dstamp(a.alt)}`);
+ if(wErr&&(!WARN||Date.now()-WARN.t>12*36e5))F.push('Amtliche Wetterwarnungen gerade nicht abrufbar');
+ const e=$('fehlt');e.hidden=!F.length;setH(e,F.map(x=>`<span>${x}</span>`).join(''));
 }
 /* Wetter in Worten */
 const SUMCAT=c=>c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c<=1?'sun':c===2?'part':'cloud';
 const SUMW={sun:'sonnig',part:'wechselnd bewölkt',cloud:'bedeckt',fog:'Nebel',snow:'Schneefall',rain:'Regen',storm:'Gewitter'};
 const SUMP={storm:7,snow:6,rain:5,fog:4,cloud:3,part:2,sun:1};
 /* Zeitachse der Startseite: was heute noch kommt, ab 15 Uhr auch der ganze morgige Tag */
-const ZI={bus:'M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v11h-17V6A1.5 1.5 0 0 1 5 4.5zM3.5 12h17M7 17v2.5M17 17v2.5M7 14.6h.01M17 14.6h.01',lift:'M3 6.5L21 3M12 5v5M6.5 10h11v8a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2zM6.5 14.5h11M12 10v4.5',
+const ZI={rast:'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3v2.5M12.5 3v2.5',bus:'M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v11h-17V6A1.5 1.5 0 0 1 5 4.5zM3.5 12h17M7 17v2.5M17 17v2.5M7 14.6h.01M17 14.6h.01',lift:'M3 6.5L21 3M12 5v5M6.5 10h11v8a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2zM6.5 14.5h11M12 10v4.5',
  ab:'M3 18h18M6.5 14a5.5 5.5 0 0 1 11 0M12 2.5v4M10 4.8l2 2 2-2M3.5 11l1.6 1M20.5 11l-1.6 1',berg:'M2.5 19L9 7l4 7 2.5-4 6 9z',warm:'M12 3a2.2 2.2 0 0 0-2.2 2.2v8.5a4 4 0 1 0 4.4 0V5.2A2.2 2.2 0 0 0 12 3zM12 8.5v7.5',
  wind:'M3 8h10.5a2.75 2.75 0 1 0-2.6-3.6M3 12.5h15a2.75 2.75 0 1 1-2.6 3.6M3 17h7.5a2.2 2.2 0 1 1-2 3',plan:'M5.5 21V4M5.5 5h12l-2.5 3.7 2.5 3.8h-12'};
 const zi=k=>ZI[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ZI[k]}"/></svg>`:icon(k==='mond'?'sun':k,24,k==='mond');
@@ -890,13 +928,25 @@ const FOGT='Im Tal vermutlich Hochnebel, oben wahrscheinlich Sonne. Schaut zur S
 // Wetterwechsel in Worten: neues Wetter c, vorher v
 const wechsel=(c,v)=>c==='sun'?'Die Sonne kommt':c==='part'?v==='sun'?'Wolken ziehen auf':'Es lockert auf':c==='cloud'?v==='sun'||v==='part'?'Es zieht zu':v==='fog'?'Der Nebel hebt sich':'Es wird trocken':{fog:'Nebel zieht auf',snow:'Es beginnt zu schneien',rain:'Es beginnt zu regnen',storm:'Gewitter möglich'}[c];
 const goldTal=()=>{if(!LIFT||LIFT.u.slice(0,10)!==viNow().day)return'';const g=LIFT.p.filter(x=>x.i==='23244'||x.i==='23245');return g.length?g.every(x=>x.s==='open')?'Goldpiste ins Tal offen':'Goldpiste ins Tal nicht offen':''};
+/* Mittagspause in der Sonne: Bis wann haben die Hütten Sonne? Aus dem Gelände gerechnet wie auf der Karte.
+   Je Tag nur einmal, danach steht es im Speicher. Genannt wird je Gebiet die offene Hütte mit der längsten Sonne */
+let MITTAG=store.get('mittag',{}),mitl=0;
+const mittagSonne=day=>{if(day<BUS[0].a||day>BUS[0].b)return'';const h=[12,13].map(h=>stundenWert('berg',day,h,'weather_code'));if(h.includes(null))return'';const k=h.map(SUMCAT);return k.some(x=>x!=='sun'&&x!=='part')||[12,13].some(h=>stundenWert('berg',day,h,'wind_gusts_10m')>=60)?'':k.includes('part')?'part':'sun'};
+async function ladeMittag(){
+ const t=viNow().day,T=[t,plusTag(t,1)].filter(d=>!MITTAG[d]&&mittagSonne(d));if(!T.length||Date.now()<mitl||typeof sonneBis!=='function')return;mitl=Date.now()+6e5;
+ try{
+  const[g,D]=await Promise.all(['gelaende.json','karte-daten.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()}))),G={f:auspacken(g.f),g:auspacken(g.g)},M={};
+  for(const d of[t,plusTag(t,1)])M[d]=MITTAG[d]||['hz','hf'].map(a=>D.huetten.filter(h=>{const s=h.a===a&&offenStat(h,{day:d,min:750});return s&&s.k==='auf'}).map(h=>[h.n,sonneBis(G,h.p,d)]).filter(x=>x[1]>=780).sort((x,y)=>y[1]-x[1])[0]||null);
+  MITTAG=M;store.set('mittag',M);ruhig(drawZeit);
+ }catch{}
+}
 /* Ereignisse eines Tages. n ist die Uhrzeit in Minuten, wenn es um heute geht, sonst null.
-   m Minute, k Symbol, t Titel, s Zusatz, a Adresse, u Text statt Uhrzeit, g Grad statt Stundenwert */
+   m Minute, k Symbol, t Titel, s Zusatz, a Adresse, u Text statt Uhrzeit, g Grad statt Stundenwert, o Ort der Temperatur (sonst Berg) */
 function ereignisse(day,n){
  const E=[],add=(m,k,t,s,o)=>{if(n==null||m>=n)E.push({m,k,t,s,a:'#stunden',...o})},heut=n!=null;
- const H=busHalt(store.get('halt','')),R=H?H.b:BUS[1],faehrt=!busNicht(R,day),saison=day>=BUS[0].a&&day<=BUS[0].b,B={a:'#bus'},L={a:'#lifte'};
+ const H=busHalt(store.get('halt','')),R=H?H.b:BUS[1],faehrt=!busNicht(R,day),saison=day>=BUS[0].a&&day<=BUS[0].b,B={a:'#bus',o:'tal'},L={a:'#lifte'};
  const P=store.get('planinfo',{})[day],pz=P&&/^(\d+:\d+)–(\d+:\d+)/.exec(P);
- if(pz){const a='karte.html#berg/d%3A';if(!heut||busMin(pz[1])>=n)add(busMin(pz[1]),'plan','Euer Skitag beginnt',`nach Plan bis ${pz[2]} Uhr`,{a});else add(busMin(pz[2]),'plan','Zurück im Tal','nach eurem Tagesplan',{a})}
+ if(pz){const a='karte.html#berg/d%3A';if(!heut||busMin(pz[1])>=n)add(busMin(pz[1]),'plan','Euer Skitag beginnt',`nach Plan bis ${pz[2]} Uhr`,{a});else add(busMin(pz[2]),'plan','Zurück im Tal','nach eurem Tagesplan',{a,o:'tal'})}
  if(H&&faehrt){const x=busHin(H).find(y=>!heut||busMin(y.t)>=n);if(x)add(busMin(x.t),'bus','Skibus hin',`ab ${H.n}, an ${x.an}`,B)}
  else if(!H&&saison&&!heut)add(479,'bus','Skibus hin','Haltestelle wählen',{...B,u:'Früh'});
  if(saison){add(LHRS.hz[0],'lift','Lifte öffnen',`Hochfügen um ${lhm(LHRS.hf[0])}`,L);if(heut)add(LHRS.hz[1],'lift','Lifte schließen',goldTal()||'Hochzillertal und Hochfügen',L)}
@@ -907,6 +957,8 @@ function ereignisse(day,n){
   if(st&&st[1]>=60)add(st[0]*60,'wind',`Böen bis ${r0(st[1])} km/h`,'Lifte können stehen',{f:'wa'});
   if(w.tt.length>=7){const x=w.tt.reduce((a,v)=>v[1]>a[1]?v:a),tl=stundenWert('tal',day,x[0]);add(x[0]*60,'warm','Wärmste Stunde',tl==null?'am Berg':`im Tal ${r0(tl)}°`)}
  }
+ const ms=mittagSonne(day),[mz,mf]=ms&&MITTAG[day]||[];
+ if(mz||mf)add(720,'rast',ms==='sun'?'Sonnige Mittagspause':'Mittag, Sonne möglich',[mz&&`${mz[0]} bis ${lhm(mz[1])}`,mf&&`${mz?'in Hochfügen ':''}${mf[0]} bis ${lhm(mf[1])}`].filter(Boolean).join(', '),{a:'karte.html?um=720#berg/sun%3A',f:'so'});
  if(!heut)return E.sort((a,b)=>a.m-b.m);
  const ried=H&&H.b.l==='2',bahn=ried?zugZur({day,min:n}):[],spaet=ried?`danach Bahn bis ${ZUG.zur[ZUG.zur.length-1]}`:'ab Talstation zurück';
  if(faehrt){
@@ -917,7 +969,7 @@ function ereignisse(day,n){
   if(!a.length&&bahn.length)add(busMin(bahn[0].t),'bus',bahn[0].bus?'Linienbus 8330 zurück':'Zug zurück',bahn.length>1?`ab Bahnhof, danach ${bahn[1].t}`:'ab Bahnhof, letzter heute',B);
  }
  const S=sonnenzeiten(day);add(S.unter,'ab','Sonnenuntergang','dann schnell dunkel');
- if(AVAL&&AVAL.hz&&!avOld(AVAL)&&viLocal(AVAL.bis).slice(0,10)===day)add(1020,'berg','Lawinenbericht',`für morgen, heute Stufe ${AVAL.hz}`,{a:'#lawine'});
+ if(AVAL&&AVAL.hz&&!avOld(AVAL)&&viLocal(AVAL.bis).slice(0,10)===day)add(1020,'berg','Lawinenbericht','neu für morgen',{a:'#lawine'});
  // Die Nacht: ab jetzt bis 6 Uhr früh, nach Mitternacht nur der Rest davon
  const nacht=n<360,U=[];if(!nacht)for(let h=Math.max(19,Math.ceil(n/60));h<24;h++)U.push([day,h]);for(let h=nacht?Math.ceil(n/60):0;h<=6;h++)U.push([nacht?day:plusTag(day,1),h]);
  const q=f=>U.map(([d,h])=>stundenWert('berg',d,h,f)).filter(v=>v!=null),T=q('temperature_2m');
@@ -929,7 +981,7 @@ function ereignisse(day,n){
  return E.sort((a,b)=>a.m-b.m);
 }
 const ZS={sun:'sun',part:'part',cloud:'cloud',fog:'fog',snow:'snow',rain:'rain',storm:'storm'};
-const zZeile=(e,day)=>{const g=e.g??(e.u?null:stundenWert('berg',day,Math.min(23,Math.round(e.m/60))));return`<li><a class="e" href="${e.a}"><time>${e.u||lhm(e.m)}</time><span class="pt${e.f?' '+e.f:''}"><i>${zi(e.k)}</i></span><span><b>${esc(e.t)}</b>${esc(e.s)}</span>${g==null?'':`<em>${r0(g)}°</em>`}</a></li>`};
+const zZeile=(e,day)=>{const g=e.g??(e.u?null:stundenWert(e.o||'berg',day,Math.min(23,Math.round(e.m/60))));return`<li><a class="e" href="${e.a}"><time>${e.u||lhm(e.m)}</time><span class="pt${e.f?' '+e.f:''}"><i>${zi(e.k)}</i></span><span><b>${esc(e.t)}</b>${esc(e.s)}</span>${g==null?'':`<em>${r0(g)}°<small>${e.o==='tal'?'Tal':'Berg'}</small></em>`}</a></li>`};
 const zListe=(E,day)=>E.length?`<ol class="zl">${E.map(e=>zZeile(e,day)).join('')}</ol>`:'';
 function drawZeit(){
  const n=viNow(),S=sonnenzeiten(n.day),frueh=n.min<S.auf-30,dunkel=n.min>S.unter+30,licht=frueh||dunkel?'nacht':n.min>S.unter-50?'abend':'tag';
@@ -1100,7 +1152,32 @@ function roadCalc(day){
  if(w.l==='g')return ok.length<pts.length?{l:'n',s:'Unvollständig, nicht alle Stellen haben Daten',pts}:{l:'g',s:w.s,pts};
  return{l:w.l,s:`${w.name}: ${w.s}`,pts};
 }
-const roadPts=r=>`<ul class="rpts">${r.pts.map(p=>`<li><i class="light ${p.l}"></i><b>${p.name}</b><span>${p.l==='n'?'keine Daten':`${r0(p.lo)}° bis ${r0(p.hi)}°, ${r1(p.sn)} cm`}</span></li>`).join('')}</ul>`;
+/* Straße nach Uhrzeit, 6 bis 20 Uhr: je Stunde und Stelle t kein Niederschlag, r Regen, s Schnee, e gefrierender Regen.
+   Nur bis 3 Tage voraus, weiter vorn sind einzelne Stunden geraten */
+const STW={t:'kein Niederschlag',r:'Regen',s:'Schnee',e:'Glätte durch gefrierenden Regen'},STR={t:1,r:2,s:3,e:4};
+function stArt(id,day,h){
+ const c=stundenWert(id,day,h,'weather_code'),sn=stundenWert(id,day,h,'snowfall'),T=stundenWert(id,day,h);if(c==null)return null;
+ return[56,57,66,67].includes(c)?'e':sn>0||(c>=71&&c<=77)||c===85||c===86?'s':c>=51?T!=null&&T<=0?'e':'r':'t';
+}
+function strasseStunden(day){
+ const n=viNow();if(day<n.day||day>plusTag(n.day,3))return null;
+ const von=day===n.day?Math.max(6,Math.floor(n.min/60)):6;if(von>18)return null;
+ const H=[];for(let h=von;h<20;h++)H.push(h);
+ const P=ROADPTS.map(p=>H.map(h=>stArt(p.id,day,h)));if(P.every(z=>z.every(x=>!x)))return null;
+ // Fehlt etwas, gibt es keinen Satz: Lücken sind nicht trocken
+ if(P.some(z=>z.includes(null)))return{von,P,satz:''};
+ const S=H.map((_,i)=>P.reduce((a,z)=>STR[z[i]]>STR[a]?z[i]:a,'t'));for(let i=1;i<S.length-1;i++)if(S[i]==='t'&&S[i-1]===S[i+1])S[i]=S[i-1];
+ const B=[];S.forEach((x,i)=>{const l=B[B.length-1];if(l&&l.x===x)l.z=i;else B.push({x,a:i,z:i})});
+ const ort=(x,a,z)=>{const o=[['am Achenpass'],['in Achenkirch'],['an der Kanzelkehre']].filter((_,k)=>P[k].slice(a,z+1).includes(x)).flat();return x==='r'?'':' '+(o.length===3?'auf der ganzen Strecke':o.join(' und '))};
+ const wort=(b,i)=>b.x==='t'?i?`kein ${B[i-1].x==='s'?'Schnee':'Regen'} mehr`:STW.t:STW[b.x]+ort(b.x,b.a,b.z),ab=day===n.day?'Ab jetzt':`Von ${von}`,bis=b=>von+b.z+1;
+ let t;if(B.length===1)t=`${ab} bis 20 Uhr ${wort(B[0],0)}`;
+ else if(B.length<4)t=B.map((b,i)=>(!i?`Bis ${bis(b)} Uhr `:i<B.length-1?`dann bis ${bis(b)} Uhr `:'danach ')+wort(b,i)).join(', ');
+ else{const x=S.reduce((a,v)=>STR[v]>STR[a]?v:a),a=S.indexOf(x),z=S.lastIndexOf(x),y=S.find(v=>v!=='t'&&v!==x);t=`Zwischen ${von+a} und ${von+z+1} Uhr ${z>a?'immer wieder ':''}${STW[x]}${ort(x,a,z)}${y?`, außerdem zeitweise ${STW[y]}`:', sonst kein Niederschlag'}`}
+ return{von,P,satz:t+'.'};
+}
+const roadPts=(r,q)=>`<ul class="rpts">${r.pts.map(p=>`<li><i class="light ${p.l}"></i><b>${p.name}</b><span>${p.l==='n'?'keine Daten':`${r0(p.lo)}° bis ${r0(p.hi)}°, ${r1(p.sn)} cm`}</span></li>`).join('')}</ul>`+(!q?'':
+ `<div class="stf" aria-hidden="true">${ROADPTS.map((p,i)=>`<b>${p.name}</b><span>${q.P[i].map(x=>`<i class="${x||'n'}"></i>`).join('')}</span>`).join('')}<b></b><span class="stu">${q.P[0].map((_,i)=>`<i>${(q.von+i)%3?'':q.von+i}</i>`).join('')}</span></div>
+ <p class="stl" aria-hidden="true">${['t','r','s','e'].filter(x=>q.P.some(z=>z.includes(x))).map(x=>`<span><i class="${x}"></i>${x==='e'?'Glätte':gross(STW[x])}</span>`).join('')}</p>`);
 function drawDay(){
  const d=DATA[sel],el=$('daycard');if(!d){el.innerHTML='';return}
  if(document.activeElement&&document.activeElement.id==='dnote')return;
@@ -1132,7 +1209,7 @@ function drawEinkauf(){
 function drawTease(){
  const n=new Date(),day=k=>{const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
  const T=[['Anreise',trip.arr],['Abreise',trip.dep]],k=[0,1].find(k=>T.some(x=>x[1]===day(k))),el=$('tease');el.hidden=k==null;if(k==null)return;
- const r=roadDay(day(k)),a=roadAge();setH(el,`<i class="light ${r.l}"></i><span><b>${k?'Morgen':'Heute'} ist ${T.find(x=>x[1]===day(k))[0]}</b>${esc(r.s)}${!loading&&a&&a.old?` (Prognose von ${a.t?dstamp(a.t):'unbekannter Zeit'})`:''}</span>`);
+ const r=roadDay(day(k)),a=roadAge(),q=strasseStunden(day(k));setH(el,`<i class="light ${r.l}"></i><span><b>${k?'Morgen':'Heute'} ist ${T.find(x=>x[1]===day(k))[0]}</b>${esc(r.s)}${q&&q.satz?'. '+q.satz:''}${!loading&&a&&a.old?` (Prognose von ${a.t?dstamp(a.t):'unbekannter Zeit'})`:''}</span>`);
 }
 // Wie alt ist die Prognose hinter der Ampel? Der älteste Straßenpunkt zählt
 function roadAge(){
@@ -1155,8 +1232,8 @@ function drawRoad(){
  el.innerHTML=days.map(([lab,day])=>{
   const i=t0.indexOf(day),dt=parseDay(day),ds=`${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.`;
   if(i<0)return`<div class="amp"><span class="light n"></span><div><b>${lab}, ${ds}</b><small>${day<t0[0]?'liegt in der Vergangenheit':'noch mehr als 16 Tage entfernt, Prognose folgt'}</small></div></div>`;
-  const r=roadDay(day);
-  return`<div class="amp"><span class="light ${r.l}"></span><div class="rd"><b>${lab}, ${ds}</b>${i>=7?' <span class="m">(Trend)</span>':''}<br>${r.s}${roadPts(r)}${dt.getDay()===6?'<small>Samstag: Fahrverbote 7–19 Uhr, mit Stau rechnen</small>':''}</div></div>`;
+  const r=roadDay(day),q=strasseStunden(day);
+  return`<div class="amp"><span class="light ${r.l}"></span><div class="rd"><b>${lab}, ${ds}</b>${i>=7?' <span class="m">(Trend)</span>':''}<br>${r.s}${q&&q.satz?`<p class="sts">${q.satz}</p>`:''}${roadPts(r,q)}${dt.getDay()===6?'<small>Samstag: Fahrverbote 7–19 Uhr, mit Stau rechnen</small>':''}</div></div>`;
  }).join('');
 }
 // Tageswetter für den Tagesplaner auf der Karte ablegen und den Knopf dorthin beschriften
@@ -1166,7 +1243,8 @@ function drawPlan(){
  const P=store.get('planinfo',{}),n=viLocal(Date.now()),h=n.slice(0,10),k=Object.keys(P).sort().find(x=>x>h||(x===h&&n.slice(11,13)<17)),q=k&&parseDay(k);
  const t=k?`Tagesplan ${k===h?'heute':WD[q.getDay()]+' '+q.getDate()+'.'+(q.getMonth()+1)+'.'}, ${P[k]}`:'Skitag planen';for(const e of document.querySelectorAll('[data-plan]'))e.textContent=t;
 }
-function drawAll(){
+function drawAll(){ruhig(allesNeu);ladeMittag()}
+function allesNeu(){
  drawPlan();
  drawTabs();drawHours();drawBest();drawZeit();drawHero();drawTage();
  if(!picked&&sel==='berg'&&bestIdx>=0)pick=bestIdx;
@@ -1199,7 +1277,7 @@ async function loadWarn(){
  try{const j=await getJson('https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?lon=11.8759&lat=47.2928&lang=de',12000),q=j&&j.properties;if(!q||!q.location)throw 0;
   const z=(w,k,l)=>{const e=w.rawinfo&&+w.rawinfo[k];if(e)return e*1000;const m=/^(\d+)\.(\d+)\.(\d+) (\d+):(\d+)/.exec(w[l]||'');return m?+new Date(m[3],m[2]-1,m[1],m[4],m[5]):NaN};
   WARN={t:Date.now(),o:q.location.properties&&q.location.properties.name||'Kaltenbach',w:(q.warnings||[]).map(x=>x.properties||x).map(w=>({a:+w.warntypid,s:+w.warnstufeid,von:z(w,'start','begin'),bis:z(w,'end','end'),x:[w.text,w.auswirkungen,w.empfehlungen].filter(Boolean)}))};wErr=false;store.set('warn',WARN)}
- catch{wErr=true}drawWarn();
+ catch{wErr=true}ruhig(()=>{drawWarn();drawHero()});
 }
 const wtag=ts=>{const t=new Date(ts),n=new Date(),d=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return d===0?'heute':d===1?'morgen':`${t.getDate()}.${t.getMonth()+1}.`};
 const wzeit=w=>{const u=ts=>{const t=new Date(ts);return t.getHours()+(t.getMinutes()?':'+pad(t.getMinutes()):'')},b=wtag(w.bis);if(w.von<=Date.now())return`bis ${b} ${u(w.bis)} Uhr`;const a=wtag(w.von);return a===b?`${a} ${u(w.von)} bis ${u(w.bis)} Uhr`:`${a} ${u(w.von)} Uhr bis ${b} ${u(w.bis)} Uhr`};
@@ -1209,7 +1287,7 @@ function drawWarn(){
  if(h!==wHtml){const op=[...$('wl').children].map(d=>d.open);wHtml=h;$('wl').innerHTML=h;[...$('wl').children].forEach((d,i)=>{d.open=!!op[i]});$('wl').hidden=!h}
  $('wn').textContent=alt?wErr?'Amtliche Wetterwarnungen sind gerade nicht abrufbar.':'':L.length?'':`Keine amtliche Wetterwarnung für ${WARN.o}${wErr?' beim letzten Abruf':''}, Stand ${dstamp(WARN.t)}.`;
 }
-function showMeas(){drawHero();drawMeas();drawRoad();if(DATA[sel])drawDay()}
+function showMeas(){ruhig(()=>{drawHero();drawMeas();drawRoad();if(DATA[sel])drawDay()})}
 async function loadMeas(){
  // jede Quelle zeichnet für sich, sobald sie da ist
  await Promise.allSettled([
@@ -1260,7 +1338,7 @@ async function loadLift(){
   if(!L.l.length||!L.p.length||!L.u)throw 0;
   LIFT=L;lerr=false;store.set('lift',L);standMerken(L);
  }catch(e){lerr=true}
- drawLift();drawHero();drawZeit();
+ ruhig(()=>{drawLift();drawHero();drawZeit()});
 }
 // nur neu zeichnen, wenn sich etwas geändert hat (sonst gehen Fokus und Scrollstand verloren)
 function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
@@ -1346,7 +1424,7 @@ async function loadAval(){
   if(c&&c.html){AVAL={...c.a,alt:c.t};el.innerHTML=`<p class="err" style="grid-column:1/-1">Offline: gespeicherter Bericht von ${dstamp(c.t)}. ${avOld(AVAL)?'Er ist abgelaufen, die Gefahr kann jetzt höher sein.':'Gültigkeit unten beachten.'}</p>`+c.html}
   else{AVAL={err:true};el.innerHTML='<p class="err">Lawinenbericht gerade nicht abrufbar. Bitte direkt auf lawinen.report nachsehen.</p>'}
  }
- drawZeit();
+ ruhig(()=>{drawHero();drawZeit()});
 }
 
 /* Webcams */
@@ -1402,7 +1480,11 @@ drawPage();drawCount();drawCams();if(useCache())stand(`Gespeicherter Stand ${dst
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden){loadLift();loadMeas();loadWarn()}},10*6e4);
 // Betriebszeit und Alter der Messwerte hängen an der Uhr: ohne Netzabruf neu bewerten
-function tick(){if(!document.hidden){if(AVAL&&AVAL.hz&&avOld(AVAL)&&Date.now()-avTry>10*6e4)loadAval();drawBus();drawLift();drawZeit();drawHero();drawTage();drawMeas();drawRoad();drawWarn();drawEinkauf();camLoad()}}
+function tick(){
+ if(document.hidden)return;if(rollt)return void setTimeout(tick,400); // nicht mitten im Scrollen umbauen
+ if(AVAL&&AVAL.hz&&avOld(AVAL)&&Date.now()-avTry>10*6e4)loadAval();
+ ruhig(()=>{drawBus();drawLift();drawZeit();drawHero();drawTage();drawMeas();drawRoad();drawWarn();drawEinkauf()});camLoad();ladeMittag();
+}
 setInterval(tick,6e4);
 let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();loadAll();loadLift();loadMeas();loadWarn();loadAval();refreshCams()}});
 }
