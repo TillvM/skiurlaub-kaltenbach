@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skiurlaub Kaltenbach</title>
-<meta name="theme-color" content="#0d1117">
+<meta name="theme-color" content="#131a3c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -14,329 +14,336 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200..700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f3f5f7,#0b0f14);--card:light-dark(#ffffff,#121922);--ink:light-dark(#0d1117,#eef2f5);
---mute:light-dark(#5d6873,#8e9aa6);--line:light-dark(#dde3e8,#1f2a35);--soft:light-dark(#e9eef2,#17212b);
---blue:#0a5fb4;--blue-t:light-dark(rgba(10,95,180,.09),rgba(64,140,220,.16));--red:#e30613;--sun:#f2b705;--snow:light-dark(#5aa2e0,#7db8ec);
---disp:"Archivo",system-ui,sans-serif;--text:"Archivo",system-ui,sans-serif}
+--bg:light-dark(#f7fafc,#0d1230);--card:light-dark(#ffffff,#171f47);--ink:light-dark(#131a3c,#eef1ff);
+--mute:light-dark(#4c5678,#aab4d8);--line:light-dark(#d3dcea,#2e3868);--soft:light-dark(#e7eff7,#1f2955);
+--blue:light-dark(#0b5cad,#8cc2f5);--blue-t:light-dark(rgba(11,92,173,.1),rgba(140,194,245,.16));--red:light-dark(#c4101e,#ff9a96);
+--warm:light-dark(#c8402f,#ff9c86);--snow:light-dark(#5aa2e0,#7db8ec);--navy:#131a3c;--sun:#ffc857;
+--font:"Hanken Grotesk",system-ui,sans-serif;
+/* Himmel der Startseite, je nach Tageslicht (kr: dieselbe Farbe als Zahlen für den Verlauf über dem Webcam-Bild) */
+--k:#35536b;--kr:53,83,107;
+--m0:light-dark(#dcecf8,#1c2758);--m1:light-dark(#f7fafc,#0d1230)}
+[data-licht=abend]{--k:#3b4a72;--kr:59,74,114}[data-licht=nacht]{--k:#131a3c;--kr:19,26,60}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 /* Ränder am Handy: Kerbe, runde Ecken, Statusleiste */
 :root{--st:env(safe-area-inset-top,0px);--il:env(safe-area-inset-left,0px);--ir:env(safe-area-inset-right,0px);--sl:max(20px,var(--il));--sr:max(20px,var(--ir))}
-html{scroll-padding-top:calc(20px + var(--st))}
+html{scroll-padding-top:calc(20px + var(--st));-webkit-text-size-adjust:100%}
 /* Als App vom Home-Bildschirm: volle Höhe ab dem ersten Bild, sonst springt die Leiste unten (WebKit 254868) */
 @media(display-mode:standalone),(display-mode:fullscreen){html,body{min-height:100vh}}
-.p-heute [data-p=anreise],.p-anreise [data-p=heute]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);overflow-x:clip;font-variant-numeric:tabular-nums}
-h1,h2,h3,.htemp,.stat b,.count,.hr b,.kv b,.best b,.lvl b,.sos b,.cam .cap b,.stop b,.brand,.hday,.daycard h3,footer b{font-stretch:115%;letter-spacing:-.01em}
-h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;line-height:1}
-h3{font-size:22px}
+/* Mehrere Seiten in einer Datei: nur die gewählte ist zu sehen */
+body:not(.p-heute) [data-p=heute],body:not(.p-stunden) [data-p=stunden],body:not(.p-prognose) [data-p=prognose],body:not(.p-lifte) [data-p=lifte],body:not(.p-bus) [data-p=bus],body:not(.p-webcams) [data-p=webcams],body:not(.p-anreise) [data-p=anreise]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--font);overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:30px}h3{font-size:21px}
+b,strong{font-weight:600}
 a{color:inherit;text-underline-offset:3px}
 p{margin:0}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 var(--sr) 0 var(--sl)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 var(--sr) 0 var(--sl)}
 .m{color:var(--mute)}
 
-/* Kopfzeile */
-.top{background:#0d1117;color:#fff;padding-top:env(safe-area-inset-top)}
-.brand{font-family:var(--disp);font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px;text-decoration:none;min-height:60px;width:fit-content}
-.brand i{width:14px;height:14px;background:var(--red);border-radius:50%}
-.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-inline:-12px}
-.nav a{flex:none;text-decoration:none;font-size:15px;padding:10px 12px;border-radius:8px;color:#c9d2da}
-.nav a:hover{background:#1c2630;color:#fff}
-@media(max-width:899px){.brand{display:none}body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}}
-@media(min-width:900px){.nav{margin-inline:-14px;padding-bottom:6px}.nav a{padding:8px 14px}}
-/* Leiste mit den vier Seiten: am Handy unten, am PC oben */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#0d1117;padding:0 var(--ir) env(safe-area-inset-bottom) var(--il)}
-.tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;color:#a3b0bc;text-decoration:none;font-size:13px;line-height:1.1;font-weight:500;-webkit-tap-highlight-color:transparent}
-.tabs svg{width:25px;height:25px}
+/* Kopfleiste nur am PC, am Handy reicht die Leiste unten */
+.top{display:none;background:var(--navy);color:#fff;padding-top:var(--st)}
+.brand{font-size:20px;font-weight:700;display:flex;align-items:center;text-decoration:none;height:60px;width:fit-content}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:var(--navy);padding:0 var(--ir) env(safe-area-inset-bottom) var(--il)}
+.tabs a{display:grid;justify-items:center;align-content:center;gap:3px;height:58px;color:#c0c8e6;text-decoration:none;font-size:14px;line-height:1.1;font-weight:400;-webkit-tap-highlight-color:transparent}
+.tabs svg{width:24px;height:24px}
 .tabs a[aria-current]{color:#fff;font-weight:700}
-.tabs a[aria-current]::before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 3px 3px;background:var(--red)}
+@media(max-width:899px){footer{padding-bottom:calc(58px + env(safe-area-inset-bottom))}}
 @media(min-width:900px){
- .top{position:sticky;top:0;z-index:30}html{scroll-padding-top:calc(110px + var(--st))}
- .tabs{inset:var(--st) calc(max(0px,50% - 620px) + var(--sr)) auto auto;display:flex;gap:4px;height:60px;align-items:center;background:none;padding:0}
- .tabs a{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px;border-radius:10px;font-size:16px}
- .tabs a:hover{background:#1c2630;color:#fff}.tabs a[aria-current]{background:#1c2630}.tabs a[aria-current]::before{top:auto;bottom:-8px;left:16px;right:16px;width:auto;border-radius:3px 3px 0 0}
+ .top{display:block;position:sticky;top:0;z-index:30}html{scroll-padding-top:calc(80px + var(--st))}
+ .tabs{inset:var(--st) calc(max(0px,50% - 540px) + var(--sr)) auto auto;display:flex;gap:4px;height:60px;align-items:center;background:none;padding:0}
+ .tabs a{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px;border-radius:22px;font-size:16px}
+ .tabs a:hover{background:#2a3468;color:#fff}.tabs a[aria-current]{background:#2a3468}
 }
 
 /* Amtliche Warnungen: ganz oben, nur wenn es welche gibt */
-#wl details{padding:0 var(--sr) 0 var(--sl);border-bottom:1px solid rgba(13,17,23,.22)}.w1{background:#ffe04a;color:#16202b}.w2{background:#ffa033;color:#16202b}.w3{background:#c4151c;color:#fff}
-#wl summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;font-size:16px;line-height:1.3;max-width:1240px;margin-inline:auto}#wl summary::-webkit-details-marker{display:none}
+#wl{background:var(--navy);padding-top:var(--st)}#wl:not([hidden])+.hero{--st:0px}@media(min-width:900px){#wl{padding-top:0}}
+#wl details{padding:0 var(--sr) 0 var(--sl);border-bottom:1px solid rgba(19,26,60,.22)}.w1{background:#ffe04a;color:#131a3c}.w2{background:#ffa033;color:#131a3c}.w3{background:#b8131b;color:#fff}
+#wl summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;font-size:16px;line-height:1.3;max-width:640px;margin-inline:auto}#wl summary::-webkit-details-marker{display:none}
 #wl summary svg{flex:none;width:22px;height:22px}#wl summary::after{content:"+";margin-left:auto;font-size:24px;line-height:1}#wl details[open] summary::after{content:"–"}
-#wl p{max-width:1240px;margin:0 auto 10px}#wl .q{font-size:14px;padding-bottom:6px}
+#wl p{max-width:640px;margin:0 auto 10px}#wl .q{font-size:15px;padding-bottom:6px}
 
-/* Aufmacher */
-.hero{position:relative;color:#fff;background:#0d1117;min-height:min(80vh,780px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
-.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;cursor:zoom-in}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(13,17,23,.2) 0%,rgba(13,17,23,0) 28%,rgba(13,17,23,.55) 60%,rgba(13,17,23,.93) 100%)}
-.hero .wrap{width:100%;padding-block:48px 26px;display:grid;gap:24px}
-/* Der Text liegt am Handy über dem ganzen Livebild: Antippen soll trotzdem das Bild vergrößern */
-.hero .wrap{pointer-events:none}.hero .wrap a{pointer-events:auto}
-.kick{font-size:17px;color:#dfe6ec;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
-.live{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#fff}
-.live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(227,6,19,.32)}
-.hnow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px}
-.htemp{font-family:var(--disp);font-weight:800;font-size:clamp(104px,18vw,200px);line-height:.8;letter-spacing:-.04em}
-.hcond{display:grid;gap:6px;padding-bottom:8px}
-.hcond b{font-size:clamp(22px,3vw,30px);font-weight:600;display:flex;align-items:center;gap:10px}
-.hcond span{color:#c9d2da}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));border-top:1px solid rgba(255,255,255,.28)}
-.stat{padding:14px 18px 2px 0}
-.stat+.stat{padding-left:18px;border-left:1px solid rgba(255,255,255,.18)}
-@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(odd){padding-left:0;border-left:0}}
-.stat{text-decoration:none}.stat small{display:block;color:#b8c3cc;font-size:14px}
-.stat b{font-family:var(--disp);font-size:36px;font-weight:800;line-height:1.05;display:flex;align-items:center;gap:8px}
-.stat em{font-style:normal;font-size:15px;color:#dfe6ec;font-family:var(--text);font-weight:500}
-.stat .lv{font-style:normal;color:#0d1117;padding:0 12px;border-radius:8px}
-.sum{margin:0;max-width:60ch;font-size:clamp(18px,2.2vw,22px);line-height:1.4;color:#fff;text-wrap:pretty}
-.sum:empty{display:none}
-.sum b{font-weight:700}
-.sum .warn{color:#ffb4a8;font-weight:600}
-.credit{font-size:13px;color:#aab6c2}
-.src{font-size:14px;color:#ffd98a;max-width:75ch}
+/* Aufmacher: Webcam im Hintergrund, unten geht das Bild in den Himmel der Zeitachse über.
+   --a ist der freie Blick über dem Text, auf niedrigen Bildschirmen kleiner */
+.sp{max-width:640px;margin:0 auto;padding:0 var(--sr) 0 var(--sl)}
+.hero{--a:calc(clamp(110px,100svh - 654px,190px) - var(--st));position:relative;color:#fff;background:var(--k);overflow:hidden;isolation:isolate}
+.bild{position:absolute;inset:0 0 auto;height:calc(var(--st) + var(--a) + 420px);overflow:hidden;z-index:-1}
+.bild img{position:absolute;left:0;top:-11%;width:100%;height:111%;object-fit:cover;cursor:zoom-in}
+.bild::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,38,54,.76) 0,rgba(20,38,54,.62) calc(var(--st) + 46px),rgba(20,38,54,0) calc(var(--st) + var(--a)*.66),rgba(20,38,54,0) calc(var(--st) + var(--a)*.79),rgba(22,38,56,.64) calc(var(--st) + var(--a) + 48px),rgba(24,42,62,.74) calc(var(--st) + var(--a) + 140px),rgba(var(--kr),.9) calc(100% - 140px),var(--k) 100%)}
+/* Der Text liegt über dem Livebild: Antippen daneben soll trotzdem das Bild vergrößern */
+.hero .sp{padding-top:calc(20px + var(--st));padding-bottom:26px;pointer-events:none}.hero .sp a,.hero .sp button{pointer-events:auto}
+.hk{display:flex;justify-content:space-between;align-items:baseline;gap:12px;line-height:25px}.hk strong{font-size:18px;font-weight:700}
+#alt{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:14px;background:var(--navy);font-size:15px}
+.grad{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:var(--a);line-height:24px}
+#alt:not([hidden])+.grad{margin-top:calc(var(--a) - 42px)}
+.grad b{display:block}.grad i{display:block;font-style:normal;font-weight:300;line-height:.8}
+#bt{font-size:clamp(108px,35vw,136px);letter-spacing:-.05em;margin:12px 0 0 -6px}#tt{font-size:clamp(56px,17.5vw,68px);letter-spacing:-.04em;margin:10px 0 0 -3px}
+.hero h1{margin-top:24px;font-size:28px;line-height:1.15}
+.hero h1+p{margin-top:8px}.hero h1+p:empty{display:none}
+.wahl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:20px}
+.wahl>*{padding:0;border:0;height:56px;border-radius:14px;overflow:hidden;background:#26313c;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.wahl [aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+.wahl img{display:block;width:100%;height:118%;margin-top:-9px;object-fit:cover}
+.wahl a{display:grid;place-items:center;background:rgba(19,26,60,.6);text-decoration:none;font-size:20px;font-weight:600;color:#fff}
+.zahlen{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:14px;margin-top:22px}
+.zahlen a{text-decoration:none;line-height:1.3}.zahlen b{display:block;font-size:32px;line-height:1.1;font-weight:300}.zahlen b small{font-size:20px}
 
-/* Reise-Leiste */
-.tripbar{background:var(--card);border-bottom:1px solid var(--line)}
-.tripbar .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding-block:14px}
-.count{font-family:var(--disp);font-weight:800;font-size:28px;line-height:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 8px}
-.count small{font-family:var(--text);font-weight:500;font-size:15px;color:var(--mute)}
-.dates{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
-.dates label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
-.dates input{font-size:16px;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+/* Zeitachse */
+.z{position:relative}.z .sp{padding-bottom:22px}
+.zh{background:var(--k);color:#fff}.zh .sp{display:grid;gap:10px;padding-bottom:0}.zh .sp>*{margin-bottom:0}.zh .sp:has(>:not([hidden])){padding-bottom:14px}
+.tease{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:18px;background:var(--navy);color:#fff;text-decoration:none;line-height:1.4}.tease .light{width:20px;height:20px;box-shadow:none}.tease b{display:block}
+.z-t{color:#fff;background:linear-gradient(180deg,var(--k) 0,#4f5a7c 50%,#7a4d70 100%)}
+.z-n{color:#fff;background:var(--navy)}
+.z-n::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='300' fill='%23fff'%3E%3Ccircle cx='9' cy='16' r='1.2'/%3E%3Ccircle cx='384' cy='60' r='1'/%3E%3Ccircle cx='6' cy='86' r='1.2'/%3E%3Ccircle cx='384' cy='150' r='1.3'/%3E%3Ccircle cx='8' cy='190' r='1'/%3E%3Ccircle cx='386' cy='236' r='1'/%3E%3Ccircle cx='10' cy='268' r='1.3'/%3E%3C/svg%3E")}
+@media(min-width:700px){.z-n::before{-webkit-mask:linear-gradient(90deg,#000 calc(50% - 330px),transparent 0,transparent calc(50% + 330px),#000 0);mask:linear-gradient(90deg,#000 calc(50% - 330px),transparent 0,transparent calc(50% + 330px),#000 0)}}
+.z-h{color:var(--ink);background:linear-gradient(180deg,var(--m0),var(--m1))}.z-h .sp{padding-top:10px;padding-bottom:30px}
+.z-h h2{font-size:34px;line-height:1.08;letter-spacing:-.02em}.z-h h2+p{margin:10px 0 6px}.z-h h2+.zl{margin-top:10px}.z-h p a{font-weight:600}
+.next{display:flex;align-items:center;gap:16px;padding:14px 18px;min-height:78px;border-radius:18px;background:#fff;color:#131a3c;text-decoration:none}
+.next time{flex:none;font-size:40px;line-height:1;font-weight:300;letter-spacing:-.03em}.next b{display:block}
+.zl{list-style:none;margin:0;padding:0}
+.e{display:grid;grid-template-columns:62px 44px minmax(0,1fr) auto;gap:0 10px;align-items:center;min-height:86px;text-decoration:none;line-height:1.38}
+.e time{font-size:20px;font-weight:600}.e b{display:block}.e em{font-style:normal;font-size:26px;font-weight:300}
+.pt{align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center;--a1:rgba(255,255,255,.5);--p0:#fff;--p1:#131a3c}
+.z-n .pt{--a1:#5b659a;--p0:#2a3468;--p1:#fff}.z-h .pt{--a1:light-dark(#8fb4d6,#4d5a97);--p0:light-dark(#131a3c,#3a4685);--p1:#fff}
+.pt.so.so{--p0:#ffc857;--p1:#131a3c}.pt.wa.wa{--p0:#ff9a3d;--p1:#131a3c}
+.pt::before{content:"";position:absolute;top:0;bottom:0;left:21px;width:2px;background:var(--a1)}
+.pt i{position:relative;width:44px;height:44px;border-radius:50%;background:var(--p0);color:var(--p1);display:grid;place-items:center}.pt svg{width:24px;height:24px}
+/* Berge und Himmel zwischen den Abschnitten, Kachel 780 px (Original und Spiegelbild) */
+.sz{margin-top:-1px}
+:root{--berge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='210'%3E%3Cg id='a'%3E%3Cpath d='M-1 128L28 112 52 120 88 88 104 100 126 74 150 104 172 96 204 122 232 104 262 126 300 96 326 114 356 100 391 118V210H-1Z' fill='%23a65a6e'/%3E%3Cpath d='M126 74L150 104 172 96 158 118 138 108 128 126 112 104Z' fill='%23c67672'/%3E%3Cpath d='M-1 158L36 140 70 150 112 124 150 152 188 138 224 156 264 128 296 142 338 112 366 134 391 126V210H-1Z' fill='%2357406a'/%3E%3Cpath d='M338 112L366 134 391 126V160L360 156 344 138 326 150Z' fill='%236d4d74'/%3E%3Cpath d='M-1 184L46 170 96 182 146 162 208 184 270 164 322 180 391 158V211H-1Z' fill='%23131a3c'/%3E%3C/g%3E%3Cuse href='%23a' transform='matrix(-1 0 0 1 780 0)'/%3E%3C/svg%3E")}
+.sz-ab{height:210px;background:var(--berge) calc(50% + 195px) 100%/780px 210px repeat-x,radial-gradient(circle 21px at 50.3% calc(100% - 110px),#ffe9b8 96%,transparent),linear-gradient(180deg,#7a4d70 0,#d8705f 45%,#ffbe73 80%)}
+.sz-ab.hell{height:320px;background-image:var(--berge),radial-gradient(circle 21px at 50.3% calc(100% - 110px),#ffe9b8 96%,transparent),linear-gradient(180deg,var(--m1) 0,light-dark(#a9b9dc,#39437c) 22%,#7a4d70 46%,#d8705f 68%,#ffbe73 87%)}
+.sz-auf{height:230px;--s0:light-dark(1,0);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='230'%3E%3Cg id='a'%3E%3Cpath d='M-1 146L34 122 58 134 96 96 120 118 142 104 176 138 210 122 246 146 286 118 318 138 352 116 391 140V230H-1Z' fill='%23b9a3bf'/%3E%3Cpath d='M96 96L120 118 142 104 176 138 150 134 130 148 112 128 100 140Z' fill='%23e6c3c0'/%3E%3Cpath d='M-1 182L48 152 80 170 128 138 172 172 216 154 262 178 312 146 346 166 391 150V230H-1Z' fill='%238fb4d6'/%3E%3Cpath d='M128 138L172 172 216 154 200 180 168 190 146 168 126 178ZM312 146L346 166 391 150V180L352 184 326 170Z' fill='%23c3dcf0'/%3E%3Cpath d='M-1 212L60 190 126 206 192 186 262 208 330 188 391 202V231H-1Z' fill='%23dcecf8'/%3E%3C/g%3E%3Cuse href='%23a' transform='matrix(-1 0 0 1 780 0)'/%3E%3C/svg%3E") calc(50% + 195px) 100%/780px 230px repeat-x,radial-gradient(circle 24px at 51.3% 116px,#fff3d0 96%,transparent),linear-gradient(180deg,#131a3c 0,#4a5d9c 35%,#f2a98c 62%,#ffdca6 80%)}
+@media(prefers-color-scheme:dark){.sz-auf{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='230'%3E%3Cg id='a'%3E%3Cpath d='M-1 146L34 122 58 134 96 96 120 118 142 104 176 138 210 122 246 146 286 118 318 138 352 116 391 140V230H-1Z' fill='%236a5784'/%3E%3Cpath d='M96 96L120 118 142 104 176 138 150 134 130 148 112 128 100 140Z' fill='%238d6f92'/%3E%3Cpath d='M-1 182L48 152 80 170 128 138 172 172 216 154 262 178 312 146 346 166 391 150V230H-1Z' fill='%233a4685'/%3E%3Cpath d='M128 138L172 172 216 154 200 180 168 190 146 168 126 178ZM312 146L346 166 391 150V180L352 184 326 170Z' fill='%23566bb0'/%3E%3Cpath d='M-1 212L60 190 126 206 192 186 262 208 330 188 391 202V231H-1Z' fill='%231c2758'/%3E%3C/g%3E%3Cuse href='%23a' transform='matrix(-1 0 0 1 780 0)'/%3E%3C/svg%3E"),radial-gradient(circle 24px at 51.3% 116px,#f6d9a4 96%,transparent),linear-gradient(180deg,#131a3c 0,#3c4a86 35%,#a86a78 62%,#d79a80 80%)}}
+.knopf{display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:16px;padding:8px 20px;border-radius:28px;background:light-dark(#131a3c,#eef1ff);color:light-dark(#fff,#131a3c);text-decoration:none;font-size:18px;font-weight:600;text-align:center}
+
+/* Tage danach und Wege zu den Einzelheiten */
+.rest{background:var(--m1);padding:6px 0 30px}.rest h2{font-size:28px;margin-bottom:8px}
+.tage{display:flex;overflow-x:auto;scrollbar-width:none;margin:10px calc(-1*var(--sr)) 0 calc(-1*var(--sl));padding:0 calc(var(--sr) - 8px) 0 calc(var(--sl) - 8px)}.tage::-webkit-scrollbar{display:none}
+.tage button,.tage a{flex:none;width:74px;min-height:168px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border:0;border-radius:18px;background:none;cursor:pointer;text-decoration:none;line-height:1.25}
+.tage button.trip{background:var(--soft)}.tage button.trip+.trip{margin-left:4px}
+.tage svg{width:30px;height:30px}.tage i{font-style:normal;font-size:26px;line-height:1;font-weight:300}.tage small{font-size:16px;color:var(--mute)}.tage em{font-style:normal;font-weight:600;color:var(--blue)}
+.tage .gut b{padding:0 9px;margin:0 -9px;border-radius:12px;background:var(--sun);color:#131a3c}.tage a{justify-content:center;font-weight:600;color:var(--blue)}
+.wege{list-style:none;margin:26px 0 0;padding:0}.wege li{border-top:1px solid var(--line)}.wege li:last-child{border-bottom:1px solid var(--line)}
+.wege a{display:grid;grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:0 12px;min-height:66px;padding:9px 0;text-decoration:none;line-height:1.35}.wege span{color:var(--mute);font-size:16px;grid-column:1}.wege b{grid-column:1}
+.wege a::after{content:"";grid-column:2;grid-row:1/3;width:9px;height:9px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.fuss{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;color:var(--mute);font-size:16px}.fuss p{flex:1 1 200px}
+.src{margin-top:12px;font-size:15px;color:var(--mute)}
+
+/* Kopf der Unterseiten */
+.kopf{color:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='110' fill='%23fff'%3E%3Cg id='a'%3E%3Cpath d='M0 62L34 38 58 50 96 12 120 34 142 20 176 54 210 38 246 62 286 34 318 54 352 32 390 56V110H0Z' opacity='.07'/%3E%3Cpath d='M0 92L48 66 80 82 128 52 172 84 216 66 262 88 312 58 346 78 390 62V110H0Z' opacity='.08'/%3E%3C/g%3E%3Cuse href='%23a' transform='matrix(-1 0 0 1 780 0)'/%3E%3C/svg%3E") calc(50% + 195px) 100%/780px 110px repeat-x,linear-gradient(180deg,#131a3c,#3f5f86);padding:var(--st) 0 26px}
+@media(min-width:900px){.kopf{padding-top:14px}}
+.kopf h1{font-size:clamp(34px,9.5vw,48px);letter-spacing:-.02em;margin-top:6px}.kopf p{margin-top:8px;max-width:60ch}
+.zur{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding-right:14px;text-decoration:none;font-weight:600}.zur::before{content:"";width:10px;height:10px;margin-left:3px;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.kopf nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.kopf nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.16);text-decoration:none;font-weight:600}
+.kopf.ohne h1{margin-top:0;padding-top:22px}
+
+/* Reisedaten */
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px;max-width:560px}
+.dates label{display:grid;gap:3px;color:var(--mute);font-size:16px}
+.dates input{font-size:17px;padding:8px 12px;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:100%}
+.dates .btn{grid-column:1/-1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 18px;border-radius:24px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none}
 .btn:hover{border-color:var(--ink)}
-.maplink{display:inline-flex;align-items:center;text-decoration:none;margin:0 0 16px}.zwei{display:flex;flex-wrap:wrap;gap:0 10px}.zwei .maplink{margin-bottom:10px}#neu{margin:6px 0 14px}#neu:empty{margin:0 0 6px}
-.tease{flex:1 1 100%;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--soft);text-decoration:none;line-height:1.4}.tease .light{width:20px;height:20px;box-shadow:none}.tease b{display:block}
-.tripbar[data-p=heute] .wrap{column-gap:12px}.tripbar[data-p=heute] .count{flex:1 1 0}@media(max-width:600px){.tripbar[data-p=heute] .count{font-size:22px}}
-.tripbar .btn{margin-left:auto}.tripbar .dates .btn{margin-left:0}
-.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0d1117;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.zwei{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}#neu{margin:6px 0 14px}#neu:empty{display:none}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#131a3c;color:#fff;padding:12px 18px;border-radius:18px;font-size:16px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 
-/* Abschnitte */
-section{padding:72px 0 0}
-.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:14px 48px;align-items:end;margin-bottom:26px}
-.sh h2{font-size:clamp(36px,5vw,60px);letter-spacing:-.02em}
-.sh p{color:var(--mute);font-size:17px}
-@media(max-width:820px){.sh{grid-template-columns:1fr}}
-.kicker{display:block;font-family:var(--text);font-size:16px;font-weight:600;color:var(--red);margin-bottom:10px;line-height:1.3}
-
-.seg{display:flex;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:16px}
-.seg button{flex:none;border:0;background:none;padding:0 14px;min-height:40px;border-radius:9px;font-weight:600;font-size:15px;cursor:pointer;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+/* Abschnitte der Unterseiten */
+main.wrap{padding-bottom:44px}main section{padding:24px 0 0}
+.sh{margin-bottom:18px}.sh p{color:var(--mute);margin-top:8px;max-width:64ch}
+section[data-p=anreise]+section[data-p=anreise]{padding-top:52px}
+.kicker{display:block;font-size:16px;font-weight:600;color:var(--mute);line-height:1.35}
+.seg{display:flex;width:fit-content;max-width:100%;gap:4px;background:var(--soft);padding:4px;border-radius:26px;margin-bottom:16px}
+.seg button{flex:0 1 auto;border:0;background:none;padding:2px 16px;min-height:44px;border-radius:22px;font-weight:600;font-size:16px;line-height:1.15;cursor:pointer;color:var(--mute)}
+.seg button span{display:block;font-size:14px;font-weight:400}
+.seg button[aria-pressed=true]{background:light-dark(#fff,#3a4685);color:var(--ink);box-shadow:0 1px 4px rgba(19,26,60,.18)}
+@media(max-width:400px){.seg button{padding-inline:12px}}
 
 /* Stunden */
-.hours{display:flex;overflow-x:auto;scroll-snap-type:x proximity;background:var(--card);border:1px solid var(--line);border-radius:16px}
-.hr{flex:none;width:80px;scroll-snap-align:start;padding:14px 6px 14px;text-align:center;display:grid;gap:6px;justify-items:center;border-right:1px solid var(--line);font-size:14px}
-.hr .t{color:var(--mute);font-weight:600}
-.hr b{font-family:var(--disp);font-size:24px;font-weight:800;line-height:1}
-.hr .s{color:var(--blue);font-weight:700}.hr .s0{color:var(--mute);opacity:.45}
-.hr .g{font-size:13px;color:var(--mute);padding:0 7px}
-.hr.now{background:var(--blue-t)}.hr.now .t{color:var(--ink)}
-.seg button[aria-pressed=true] .m{color:var(--mute)}
-.hr.gust .g{color:#fff;background:#d98a00;border-radius:999px}
-.hday{flex:none;scroll-snap-align:start;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--disp);font-weight:700;font-size:16px;padding:12px 8px;background:var(--soft);color:var(--mute);text-align:center}
+.hours{display:flex;overflow-x:auto;scroll-snap-type:x proximity;background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--line)}
+.hr{flex:none;width:80px;scroll-snap-align:start;padding:16px 4px;text-align:center;display:grid;gap:8px;justify-items:center;font-size:16px;line-height:1.3}
+.hr .t{color:var(--mute)}
+.hr b{font-size:28px;font-weight:300;line-height:1}
+.hr .s{color:var(--blue);font-weight:600}.hr .s0{color:var(--mute)}
+.hr .g{font-size:14px;color:var(--mute);padding:1px 7px}
+.hr.now{background:var(--blue-t)}.hr.now .t{color:var(--ink);font-weight:600}
+.hr.gust .g{color:#131a3c;background:#ffb45c;border-radius:999px;font-weight:600}
+.hday{flex:none;scroll-snap-align:start;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600;font-size:16px;padding:12px 8px;background:var(--soft);color:var(--mute);text-align:center}
 
 /* 16 Tage */
-.fc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fc{background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
 .chart{overflow-x:auto;scrollbar-width:thin}
 .chart svg{display:block;cursor:pointer}
-.chart text{font-family:var(--text);fill:var(--ink)}
-.chart .lab{font-size:13px;fill:var(--mute)}
-.chart .wd{font-weight:700;font-size:16px}
-.chart .tv{font-size:13px;font-weight:600}
-.chart .tn{font-size:13px;font-weight:600;fill:var(--mute)}
-.chart .sv{font-size:13px;font-weight:700;fill:var(--blue)}
+.chart text{font-family:var(--font);fill:var(--ink)}
+.chart .lab{font-size:14px;fill:var(--mute)}
+.chart .wd{font-weight:600;font-size:16px}
+.chart .tv{font-size:14px;font-weight:600}
+.chart .tn{font-size:14px;font-weight:600;fill:var(--mute)}
+.chart .sv{font-size:14px;font-weight:600;fill:var(--blue)}
 .chart .trip{fill:var(--blue-t)}
 .chart .pick{fill:none;stroke:var(--ink);stroke-width:2}
 .chart .grid{stroke:var(--mute);stroke-opacity:.45}
 .chart .base{stroke:var(--line)}
 .chart .bar{fill:var(--snow)}
-.daycard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 36px;padding:22px;border-top:1px solid var(--line)}
-@media(max-width:760px){.daycard{grid-template-columns:1fr}}
-.daycard h3{font-size:34px}
-.daycard .wx{display:flex;gap:10px;align-items:center;font-size:18px;margin-top:8px}
-.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 22px}
-.kv small{display:block;color:var(--mute);font-size:14px}
-.kv b{font-family:var(--disp);font-size:26px;font-weight:800;line-height:1.1}
-.kv b span{font-family:var(--text);font-size:15px;font-weight:500;color:var(--mute);margin-left:4px}
-.best{display:flex;gap:18px;align-items:center;padding:18px 22px;border-radius:16px;background:#0d1117;color:#fff;margin-bottom:18px}
-.best svg{flex:none}
-.best b{font-family:var(--disp);font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1;display:block;margin:4px 0 6px}
-.best small{color:#b8c3cc;font-size:15px}
-.best .why{display:block;font-size:13px;margin-top:8px;max-width:75ch}
-.note{font-size:14px;color:var(--mute);margin-top:12px}
-/* Skibus: zwei Abfahrten wie auf der Anzeigetafel */
-.halt{display:grid;gap:4px;width:fit-content;max-width:100%;margin-bottom:16px;font-size:15px;color:var(--mute)}
-.halt select{font:inherit;font-size:16px;min-height:48px;min-width:min(100%,280px);padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.abf{display:grid;grid-template-columns:1fr 1fr;background:#0d1117;color:#fff;border:1px solid var(--line);border-radius:16px}
-.abf>div{padding:20px 22px;display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start;align-items:end}.abf>div>*{align-self:start}.abf>div>small:first-child{align-self:end}.abf>div+div{border-left:1px solid rgba(255,255,255,.18)}
-.abf small{display:block;font-size:15px;line-height:1.4;color:#b8c3cc}
-.abf b{display:block;font-family:var(--disp);font-stretch:115%;font-size:clamp(34px,11vw,76px);font-weight:800;line-height:1;letter-spacing:-.02em;margin:8px 0 6px}.abf b.k{font-size:clamp(22px,3vw,30px);line-height:1.15}
-.abf span{display:block;font-weight:600}.abf small+small{margin-top:6px}
-#busnote+.maplink{margin:16px 0 0}@media(max-width:600px){.abf>div{padding:16px 14px}.halt,.halt select{width:100%}}
-.chart .ens{fill:#e30613;fill-opacity:.13}.chart .ensn{fill:#0a5fb4;fill-opacity:.13}
+.chart .lx{stroke:var(--warm);fill:none}.chart .ln{stroke:var(--blue);fill:none}.chart .px{fill:var(--warm)}.chart .pn{fill:var(--blue)}
+.chart .ens{fill:var(--warm);fill-opacity:.15}.chart .ensn{fill:var(--blue);fill-opacity:.15}
 .chart .whis{stroke:var(--blue);stroke-width:2;stroke-linecap:round;opacity:.5}
-.chart .sl{font-size:12px;fill:var(--mute)}
+.chart .sl{font-size:13px;fill:var(--mute)}
 .chart .nt{fill:var(--ink)}
+.daycard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 36px;padding:22px;border-top:1px solid var(--line)}
+@media(max-width:760px){.daycard{grid-template-columns:1fr;padding:20px 18px}}
+.daycard h3{font-size:30px;margin-top:4px}
+.daycard .wx{display:flex;gap:10px;align-items:center;font-size:18px;margin-top:10px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px 18px}
+.kv small{display:block;color:var(--mute);font-size:15px}
+.kv b{font-size:27px;font-weight:300;line-height:1.15}
+.kv b span{font-size:16px;font-weight:400;color:var(--mute);margin-left:4px}
 .dnote{grid-column:1/-1;display:grid;gap:6px}
-.dnote label{font-size:14px;color:var(--mute)}
-.dnote input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#fff);color:var(--ink);width:100%}
-.ensbox{grid-column:1/-1;font-size:15px;color:var(--mute);border-top:1px dashed var(--line);padding-top:12px}
+.dnote label{font-size:16px;color:var(--mute)}
+.dnote input{font-size:17px;padding:10px 14px;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);width:100%}
+.ensbox{grid-column:1/-1;font-size:16px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
 .ensbox b{color:var(--ink)}
+.best{display:flex;gap:18px;align-items:center;padding:18px 20px;border-radius:22px;background:var(--navy);color:#fff;margin-bottom:18px}
+.best svg{flex:none}
+.best b{font-size:clamp(25px,6.6vw,34px);line-height:1.1;display:block;margin:4px 0 6px}
+.best small{color:#c0c8e6;font-size:16px;line-height:1.35;display:block}
+.note{font-size:16px;color:var(--mute);margin-top:12px}
+
+/* Skibus: zwei Abfahrten wie auf der Anzeigetafel */
+.halt{display:grid;gap:4px;max-width:420px;margin-bottom:18px;font-size:16px;color:var(--mute)}
+.halt select{font:inherit;font-size:17px;min-height:52px;width:100%;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.abf{display:grid;grid-template-columns:1fr 1fr;background:var(--navy);color:#fff;border-radius:22px}
+.abf>div{padding:20px 22px;display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start;align-items:end}.abf>div>*{align-self:start}.abf>div>small:first-child{align-self:end}.abf>div+div{border-left:1px solid rgba(255,255,255,.2)}
+.abf small{display:block;font-size:16px;line-height:1.4;color:#c0c8e6}
+.abf b{display:block;font-size:clamp(44px,14vw,84px);font-weight:300;line-height:1;letter-spacing:-.03em;margin:8px 0 6px}.abf b.k{font-size:clamp(23px,3vw,30px);line-height:1.15;font-weight:600;letter-spacing:0}
+.abf span{display:block;font-weight:600}.abf small+small{margin-top:6px}
+#busnote+.btn{margin:16px 0 0}@media(max-width:600px){.abf>div{padding:18px 15px}}
 
 /* Webcams */
 .cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
-.cgrp{grid-column:1/-1;font-size:22px;margin-top:10px}
-.cam{position:relative;margin:0;border-radius:16px;overflow:hidden;background:#1a2430;aspect-ratio:16/9;color:#fff}
+.cgrp{grid-column:1/-1;margin-top:10px}.cgrp:first-child{display:none}
+.cam{position:relative;margin:0;border-radius:22px;overflow:hidden;background:#26313c;aspect-ratio:16/9;color:#fff}
 .cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
-.cam .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(0deg,rgba(13,17,23,.9),rgba(13,17,23,0));pointer-events:none;font-size:14px;color:#d3dbe2}
-.cam .cap b{display:block;font-family:var(--disp);font-size:24px;font-weight:800;line-height:1;color:#fff;margin-bottom:2px}
-.cam .cap a{pointer-events:auto;color:#fff}
-.cam .msg{position:absolute;inset:0;display:none;place-items:center;padding:20px;text-align:center;color:#c9d2da;font-size:15px}
-.cam.pano{aspect-ratio:auto;min-height:220px}.cam.pano img{object-position:64% 50%;cursor:pointer}@media(min-width:761px){.cam.pano{grid-column:span 2}}
+.cam .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 12px;background:linear-gradient(0deg,rgba(19,26,60,.92),rgba(19,26,60,0));pointer-events:none;font-size:15px;line-height:1.35;color:#dfe5f7}
+.cam .cap b{display:block;font-size:21px;line-height:1.2;color:#fff}
+.cam .cap a{pointer-events:auto;color:#fff;display:inline-block;padding:10px 0;margin:-10px 0}
+.cam .msg{position:absolute;inset:0;display:none;place-items:center;padding:20px;text-align:center;color:#dfe5f7}
+.cam.pano img{object-position:64% 50%;cursor:pointer}@media(min-width:761px){.cam.pano{grid-column:span 2;aspect-ratio:auto;min-height:220px}}
 .cam.bad img{visibility:hidden}.cam.bad .msg{display:grid}
-.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
-.lnk{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none}
-.lnk:hover{border-color:var(--ink)}
-.lnk b{font-weight:600}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.lnk{display:flex;flex-direction:column;gap:2px;padding:13px 16px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line);text-decoration:none;line-height:1.35}
+.lnk:hover{box-shadow:0 0 0 1px var(--ink)}
 .lnk b::after{content:" ↗";color:var(--mute);font-weight:400}
-.lnk span{font-size:14px;color:var(--mute)}
+.lnk span{font-size:16px;color:var(--mute)}
 .add{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.add input{flex:1 1 240px;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:44px}
-.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);display:none;place-items:center;padding:max(14px,var(--st)) max(14px,var(--ir)) max(14px,env(safe-area-inset-bottom)) max(14px,var(--il))}
+.add input{flex:1 1 240px;font-size:17px;padding:9px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);min-height:50px}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(6,9,26,.95);display:none;place-items:center;padding:max(14px,var(--st)) max(14px,var(--ir)) max(14px,env(safe-area-inset-bottom)) max(14px,var(--il))}
 .lb.open{display:grid}
 .lb img{max-width:100%;max-height:100%;object-fit:contain}
-.lb button{position:absolute;top:calc(14px + var(--st));right:max(14px,var(--ir));background:#fff;color:#0d1117;border:0}
+.lb button{position:absolute;top:calc(14px + var(--st));right:max(14px,var(--ir));background:#fff;color:#131a3c;border:0}
 
 /* Anreise */
 .route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:4px 0 30px}
-.stop{position:relative;padding:32px 12px 0 0;font-size:14px;color:var(--mute)}
-.stop::before{content:"";position:absolute;top:9px;left:0;right:0;height:6px;background:var(--ink)}
+.stop{position:relative;padding:32px 12px 0 0;font-size:15px;line-height:1.35;color:var(--mute)}
+.stop::before{content:"";position:absolute;top:11px;left:0;right:0;height:2px;background:var(--mute)}
 .stop:last-child::before{right:auto;width:12px}
-.stop::after{content:"";position:absolute;top:2px;left:0;width:20px;height:20px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
-.stop.crit::after{border-color:var(--red);background:var(--red)}
-.stop.crit b{color:var(--red)}
-.stop b{display:block;color:var(--ink);font-family:var(--disp);font-size:18px;font-weight:800;line-height:1.05;margin-bottom:3px}
+.stop::after{content:"";position:absolute;top:2px;left:0;width:20px;height:20px;border-radius:50%;background:var(--card);border:4px solid var(--ink)}
+.stop.crit::after{border-color:#ff9a3d;background:#ff9a3d}
+.stop b{display:block;color:var(--ink);font-size:17px;margin-bottom:2px}
 @media(max-width:760px){
  .route{grid-template-columns:1fr}
  .stop{padding:0 0 20px 40px}
- .stop::before{top:0;bottom:0;left:7px;right:auto;width:6px;height:auto}
- .stop:last-child::before{bottom:auto;height:12px;width:6px}
+ .stop::before{top:4px;bottom:-4px;left:9px;right:auto;width:2px;height:auto}
+ .stop:last-child::before{display:none}
  .stop::after{top:0}
 }
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.box{background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--line);padding:20px 18px}
 .box h3{margin-bottom:12px}
-.amp{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
-.light{flex:none;width:30px;height:30px;border-radius:50%;margin-top:2px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}
-.light.g{background:#2f9e55}.light.y{background:#f0a500}.light.r{background:var(--red)}.light.n{background:#aab6c2}
-.amp b{font-weight:600}
+.amp{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.light{flex:none;width:28px;height:28px;border-radius:50%;margin-top:2px}
+.light.g{background:#2f9e55}.light.y{background:#f0a500}.light.r{background:#d8232f}.light.n{background:#9aa6c0}
 .rd{flex:1;min-width:0}
-.rpts{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:5px;font-size:14px}
+.rpts{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:5px;font-size:15px}
 .rpts li{display:grid;grid-template-columns:12px minmax(88px,auto) 1fr;gap:8px;align-items:center}
-.rpts .light{width:12px;height:12px;margin:0;box-shadow:none}
+.rpts .light{width:12px;height:12px;margin:0}
 .rpts span{color:var(--mute);text-align:right}
-.amp small{color:var(--mute);font-size:14px;display:block}
+.amp small{color:var(--mute);font-size:15px;display:block}
 .rules{display:grid;gap:14px;margin:0}
-.rules dt{font-weight:700}
-.rules dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+.rules dt{font-weight:600}
+.rules dd{margin:2px 0 0;color:var(--mute);font-size:16px}
 
-/* Lawine */
+/* Lawine: Farben der amtlichen Gefahrenstufen */
 .aval{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-bottom:16px}
 .lvl{display:flex;gap:14px;align-items:center;margin:12px 0}
-.lvl i{flex:none;width:56px;height:56px;border-radius:10px;display:grid;place-items:center;font:800 30px var(--disp);font-style:normal;color:#0d1117}
+.lvl i{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font:600 30px var(--font);color:#131a3c}
 .l1{background:#ccff66}.l2{background:#ffff00}.l3{background:#ff9900}.l4{background:#ff0000;color:#fff!important}.l5{background:repeating-conic-gradient(#000 0 25%,#ff0000 0 50%) 0 0/14px 14px;color:#fff!important}
-.lvl b{font-family:var(--disp);font-size:24px;font-weight:800;line-height:1}
+.lvl b{font-size:23px;line-height:1.1}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-.tag{padding:3px 10px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:500}
+.tag{padding:3px 12px;border-radius:999px;background:var(--soft);font-size:16px}
 
 /* Liste und Notruf */
-.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
-@media(max-width:820px){.two{grid-template-columns:1fr}}
 .check{columns:2 230px;gap:24px;list-style:none;padding:0;margin:0}
 .check li{break-inside:avoid}
-.check label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.check label{display:flex;gap:12px;align-items:center;min-height:46px;cursor:pointer}
 .check input{flex:none;width:22px;height:22px;accent-color:var(--ink)}
 .check input:checked+span{color:var(--mute);text-decoration:line-through}
 .sos{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
-.sos div{padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--mute)}
-.sos b{display:block;font-family:var(--disp);font-size:40px;font-weight:800;line-height:1;color:var(--red)}
+.sos div{padding:14px 0;border-bottom:1px solid var(--line);font-size:16px;color:var(--mute)}
+.sos b{display:block;font-size:42px;font-weight:300;line-height:1.1;color:var(--ink)}
 .sos .wide{grid-column:1/-1;display:flex;gap:16px;align-items:center}
 .sos .wide b{font-size:64px}
+.sos a{color:inherit;text-decoration:none}
 
-footer{margin-top:80px;background:#0d1117;color:#aab6c2;font-size:14px}
-footer .wrap{padding-block:30px 44px;display:grid;gap:6px}
-footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
-.fold.box,.fold.box[open]{padding:0 18px}.fold.box[open]{padding-bottom:18px}
-.hero .wrap{text-shadow:0 1px 3px rgba(0,0,0,.65)}#hfeel,#hmeas{color:#fff}#hmeas{display:block}
-.meas{margin:0 0 16px}.meas h3{font-size:18px;margin-bottom:10px}.meas h3 small{font:400 14px var(--text);color:var(--mute);margin-left:6px}
-.meas>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px}.meas>div>div{border-left:3px solid var(--line);padding-left:12px}.meas div b{display:block;font-family:var(--disp);font-size:26px;font-weight:800;line-height:1.15}.meas div small{font-size:14px;color:var(--mute);display:block;line-height:1.4}
-@media(max-width:760px){.meas>div.mg{grid-template-columns:minmax(0,1fr);gap:0}.meas>.mg>div{border:0;border-bottom:1px solid var(--line);padding:7px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.meas .mg b{grid-row:1/3;grid-column:2;text-align:right;font-size:24px}.meas .mg small{grid-column:1;font-size:13px}.meas .mg small:first-child{color:var(--ink);font-weight:600;font-size:15px}}
+footer{background:var(--navy);color:#b9c2e2;font-size:15px}
+footer .wrap{padding-block:28px 34px;display:grid;gap:8px}
+.meas{margin:0 0 20px}.meas h3{margin-bottom:6px}
+.meas>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px}.meas div b{display:block;font-size:28px;font-weight:300;line-height:1.15}.meas div small{font-size:15px;color:var(--mute);display:block;line-height:1.4}.meas small:first-child{color:var(--ink);font-weight:600;font-size:17px}
+@media(max-width:760px){.meas>div.mg{grid-template-columns:minmax(0,1fr);gap:0}.meas>.mg>div{border-bottom:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.meas .mg b{grid-row:1/3;grid-column:2;text-align:right}.meas .mg small{grid-column:1}}
 .err{color:var(--red)}
-.asof{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 14px;color:var(--mute);font-size:15px;line-height:1.4}.asof span{flex:1 1 150px}.asof .btn{color:var(--ink)}.asof .alt{color:var(--red);font-weight:600}
+.asof{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 14px;color:var(--mute);font-size:16px;line-height:1.4}.asof span{flex:1 1 150px}.asof .alt{color:var(--red);font-weight:600}
 
 /* Einklappen */
-.fold{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:12px;padding:0 18px}
-.fold>summary{cursor:pointer;font-weight:600;min-height:50px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;list-style:none;padding:8px 0}
+.fold{border-radius:22px;box-shadow:0 0 0 1px var(--line);background:var(--card);margin-top:12px;padding:0 18px}
+.fold>summary{cursor:pointer;font-weight:600;min-height:56px;display:flex;align-items:center;gap:8px 12px;list-style:none;padding:8px 0;line-height:1.3}
 .fold>summary::-webkit-details-marker{display:none}
-.fold>summary::after{content:"+";margin-left:auto;font-size:24px;line-height:1;color:var(--mute);font-weight:400}
+.fold>summary::after{content:"+";margin-left:auto;font-size:26px;line-height:1;color:var(--mute);font-weight:300}
 .fold[open]>summary::after{content:"–"}
-.fold>summary small{color:var(--mute);font-weight:400;font-size:14px}
-.fold[open]{padding-bottom:18px}
-.fold>summary{flex-wrap:nowrap}
+.fold>summary small{color:var(--mute);font-weight:400;font-size:15px}
+.fold[open]{padding-bottom:18px}.fold .note:first-of-type{margin-top:0}
 .fold .route{margin:14px 0 0}
-.mini{font-size:14px;border-top:1px solid var(--line);padding-top:4px}.mini summary{cursor:pointer;min-height:40px;display:list-item;padding:9px 0;color:var(--mute)}
-.fold.box.box{margin-top:0;align-self:start;padding-top:0}.fold.box:not([open]){padding-bottom:0}
-.sos a{color:inherit;text-decoration:none}
-.tight{grid-template-columns:1fr 1fr!important;gap:8px}.tight .lnk{padding:10px 12px}
+.mini{font-size:16px;border-top:1px solid var(--line);padding-top:4px}.mini summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;color:var(--mute)}
+.fold.box.box{margin-top:0;align-self:start;padding-block:0}.fold.box[open]{padding-bottom:18px}
 
 /* Lifte */
-.lend{padding:12px 16px;border-radius:12px;background:var(--soft);margin-bottom:14px;font-size:15px}.lend b{display:block}
+.lend{padding:14px 16px;border-radius:18px;background:var(--soft);margin-bottom:14px}.lend b{display:block}
 .lsum{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:center;margin-bottom:6px}
-.lsum>div>b{display:block;font-family:var(--disp);font-size:46px;font-weight:800;line-height:1}
-.lsum>div>b small{font-size:24px;color:var(--mute)}
-.lsum>div>span{color:var(--mute);font-size:15px}
+.lsum>div>b{display:block;font-size:56px;font-weight:300;line-height:1;letter-spacing:-.03em}
+.lsum>div>b small{font-size:28px;color:var(--mute)}
+.lsum>div>span{color:var(--mute)}
 .lsum .con{display:flex;gap:10px;align-items:center;flex:1 1 260px}.lsum .con b{color:var(--ink)}
-.lsum .light,.ll .light{width:14px;height:14px;margin:0;box-shadow:none}
-.lh{margin:18px 0 4px;font-size:18px}
+.lsum .light,.ll .light{width:14px;height:14px;margin:0}
+.lh{margin:22px 0 4px}
 .ll{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:32px}
-.ll li{break-inside:avoid;display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.ll b{font-size:14px;font-weight:600}
-.fold h4{margin:12px 0 8px;font-size:15px;display:flex;gap:8px;align-items:center}
-.fold h4 .light{width:12px;height:12px;margin:0;box-shadow:none}
+.ll li{break-inside:avoid;display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.fold h4{margin:14px 0 8px;font-size:16px;font-weight:600;display:flex;gap:8px;align-items:center}
+.fold h4 .light{width:12px;height:12px;margin:0}
 .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.chips li{padding:5px 10px;border-radius:8px;background:var(--soft);font-size:14px;line-height:1.35}
+.chips li{padding:5px 12px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.35}
 .chips.off li{color:var(--mute);background:none;box-shadow:inset 0 0 0 1px var(--line)}
-.leg{font-size:14px}.leg .df{margin-left:10px}.leg .df:first-child{margin-left:0}
-.df{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;background:var(--mute)}
+.leg{font-size:15px}.leg .df{margin-left:10px}.leg .df:first-child{margin-left:0}
+.df{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--mute)}
 .df.b{background:#1f6fd0}.df.r{background:#e30613}.df.s{background:light-dark(#111,#fff)}
-
-@media(max-width:760px){
- section{padding-top:42px}
- .sh{gap:8px;margin-bottom:16px}.sh h2{font-size:32px}.sh p{font-size:15px;line-height:1.45}.kicker{margin-bottom:6px;font-size:15px}
- .dates{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:0}
- .dates label{flex-direction:column;align-items:stretch;gap:2px;font-size:14px}
- .dates .btn{padding:0 8px;font-size:15px}
- .box{padding:18px}
- footer{margin-top:52px}
- .cams{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:calc(-1*var(--sl)) calc(-1*var(--sr));padding-inline:var(--sl) var(--sr);scroll-padding-inline:var(--sl) var(--sr);scrollbar-width:none}
- .cams .cgrp{display:none}
- .cam{flex:0 0 88%;scroll-snap-align:start}.cam:first-of-type{order:-2}.cam.pano{min-height:0;aspect-ratio:16/9;order:-1}
-}
 </style>
 </head>
 <body class="p-heute">
-<script>if(/^#(anreise|strasse|lawine|liste)$/.test(location.hash))document.body.className='p-anreise'</script>
+<script>{const s={anreise:'anreise',strasse:'anreise',lawine:'anreise',liste:'anreise',stunden:'stunden',prognose:'prognose',lifte:'lifte',bus:'bus',webcams:'webcams'}[location.hash.slice(1)];if(s)document.body.className='p-'+s}</script>
 
-<div class="top">
- <div class="wrap">
-  <a class="brand" href="#heute"><i></i>Kaltenbach</a>
-  <nav class="nav" aria-label="Abschnitte">
-   <a href="#stunden" data-p="heute">Stunden</a><a href="#bus" data-p="heute">Skibus</a><a href="#lifte" data-p="heute">Lifte</a><a href="#prognose" data-p="heute">16 Tage</a><a href="#webcams" data-p="heute">Webcams</a><a href="#strasse" data-p="anreise">Straße</a><a href="#lawine" data-p="anreise">Lawine</a><a href="#liste" data-p="anreise">Notruf und Packliste</a>
-  </nav>
- </div>
-</div>
+<div class="top"><div class="wrap"><a class="brand" href="#heute">Kaltenbach</a></div></div>
 <nav class="tabs" id="tabbar" aria-label="Seiten">
  <a href="#heute" data-t="heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg><span>Heute</span></a>
  <a href="karte.html#berg" data-t="karte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.8-12 4 6.6 2.3-3.4 5.9 8.8z"/><path d="M7 11.5l2.3 1.6 1.9-1.9"/></svg><span>Karte</span></a>
@@ -347,93 +354,94 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 <div id="wl" data-p="heute" hidden></div>
 
 <header class="hero" id="start" data-p="heute">
- <img id="heroimg" alt="Livebild Kaltenbach im Zillertal, Blick nach Norden">
- <div class="wrap">
-  <div class="kick"><span class="live">Live</span><span>Kaltenbach im Zillertal, 560 m</span><span id="stamp">Lade Wetter …</span></div>
-  <div class="hnow">
-   <div class="htemp" id="htemp">–°</div>
-   <div class="hcond"><b id="hcond">&nbsp;</b><span id="hfeel"></span><span id="hmeas"></span></div>
+ <div class="bild"><img id="heroimg" alt="Livebild Kaltenbach im Zillertal, Blick nach Norden"></div>
+ <div class="sp">
+  <div class="hk"><strong>Kaltenbach</strong><span id="camname">Webcam Tal</span></div>
+  <span id="alt" role="status" hidden></span>
+  <div class="grad">
+   <div><b id="bn">Berg, 2.300 m</b><i id="bt">–°</i></div>
+   <div><b>Tal</b><i id="tt">–°</i></div>
   </div>
-  <p class="sum" id="sum"></p>
-  <p class="src" id="src" hidden></p>
-  <div class="stats" id="hstats"></div>
-  <div class="credit">Livebild: foto-webcam.eu · antippen vergrößert</div>
+  <h1 id="hcond">Wetter lädt …</h1>
+  <p id="sum"></p>
+  <div class="wahl" id="wahl" role="group" aria-label="Webcam im Hintergrund wählen"></div>
+  <div class="zahlen" id="hstats"></div>
  </div>
 </header>
 
-<div class="tripbar" data-p="heute">
- <div class="wrap">
-  <div class="count" id="count"></div>
-  <button class="btn" type="button" data-reload>Aktualisieren</button>
-  <a class="tease" id="tease" href="#anreise" hidden></a>
-  <a class="tease" id="einkauf" href="karte.html#tal/ein%3A" hidden></a>
- </div>
-</div>
-<div class="tripbar" data-p="anreise">
- <div class="wrap">
-  <div class="count">Eure Reise<small>bleibt auf diesem Gerät</small></div>
-  <div class="dates">
-   <label>Anreise <input type="date" id="arr"></label>
-   <label>Abreise <input type="date" id="dep"></label>
-   <button class="btn" id="share" type="button">Mit Reisedaten teilen</button>
-  </div>
- </div>
-</div>
+<div class="zh" data-p="heute"><div class="sp">
+ <a class="tease" id="notiz" href="#prognose" hidden></a>
+ <a class="tease" id="tease" href="#anreise" hidden></a>
+ <a class="tease" id="einkauf" href="karte.html#tal/ein%3A" hidden></a>
+</div></div>
+<div id="zeit" data-p="heute"></div>
+<div class="z z-h" data-p="heute"><div class="sp">
+ <h2 id="mh">Morgen</h2>
+ <p id="mt"></p>
+ <ol class="zl" id="ml"></ol>
+ <a class="knopf" id="planl" data-plan href="karte.html#berg/d%3A">Skitag planen</a>
+</div></div>
+<div class="rest" data-p="heute"><div class="sp">
+ <h2>Danach</h2>
+ <p id="btext"></p>
+ <div class="tage" id="tage"></div>
+ <ul class="wege">
+  <li><a href="#stunden"><b>Stunde für Stunde</b><span>Berg, Tal und Achenpass, dazu alle Messwerte</span></a></li>
+  <li><a href="#prognose"><b>16 Tage</b><span>Alle Werte je Tag, Bandbreite und eure Notizen</span></a></li>
+  <li><a href="#lifte"><b>Lifte und Pisten</b><span id="wlift">Hochzillertal und Hochfügen, jede Piste einzeln</span></a></li>
+  <li><a href="#bus"><b>Skibus</b><span id="wbus">Hin und zurück</span></a></li>
+  <li><a href="#webcams"><b>Alle Webcams</b><span>Tal, Hochzillertal, Hochfügen und Achensee</span></a></li>
+  <li><a href="#anreise"><b id="count">Reisedaten eintragen</b><span id="countk">Dann zählt die Seite die Tage und prüft die Straße</span></a></li>
+ </ul>
+ <div class="fuss"><p id="stamp">Lade Wetter …</p><button class="btn" type="button" data-reload>Aktualisieren</button></div>
+ <p class="src" id="herk"></p>
+ <p class="src" id="src" hidden></p>
+</div></div>
+
+<header class="kopf" id="stunden" data-p="stunden"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>Stunde für Stunde</h1><p>Heute und morgen von 7 bis 21 Uhr</p></div></header>
+<header class="kopf" id="prognose" data-p="prognose"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>16 Tage</h1><p>Drei Tage sind verlässlich, bis Tag 7 ist es brauchbar, danach nur ein Trend.</p></div></header>
+<header class="kopf" id="lifte" data-p="lifte"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>Lifte und Pisten</h1><p id="lstamp">Aus dem Pistenplan der Bergbahnen</p></div></header>
+<header class="kopf" id="bus" data-p="bus"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>Skibus</h1><p>Nach Fahrplan, Verspätungen sieht man hier nicht.</p></div></header>
+<header class="kopf" id="webcams" data-p="webcams"><div class="wrap"><a class="zur" href="#heute" data-zur>Heute</a><h1>Webcams</h1><p>Antippen vergrößert. Die Uhrzeit steht im Bild, manche machen nachts Pause.</p></div></header>
+<header class="kopf ohne" id="anreise" data-p="anreise"><div class="wrap"><h1>Anreise</h1><p>Über Tegernsee, Achenpass und Achensee, ohne Autobahn und ohne Vignette.</p><nav aria-label="Abschnitte"><a href="#strasse">Straße</a><a href="#lawine">Lawinen</a><a href="#liste">Notruf und Packliste</a></nav></div></header>
 
 <main class="wrap">
 
-<section id="stunden" data-p="heute">
- <div class="sh">
-  <h2><span class="kicker">Heute und morgen</span>Stunde für Stunde</h2>
-  <p>Von 7 bis 21 Uhr. Orange markierte Böen ab 50 km/h heißen: Exponierte Lifte können stehen.</p>
- </div>
+<section data-p="stunden">
  <div class="seg" id="tabs2"></div>
- <div class="meas" id="meas" hidden></div>
  <div class="hours" id="hours"><p class="m" style="padding:20px">Lade …</p></div>
+ <p class="note">Orange Böen ab 50 km/h: Exponierte Lifte können stehen.</p>
  <p class="note" id="wn"></p>
 </section>
+<section data-p="stunden"><div class="meas" id="meas" hidden></div></section>
 
-<section id="bus" data-p="heute">
- <div class="sh">
-  <h2><span class="kicker">Skibus</span>Hin und zurück</h2>
-  <p>Zwischen eurer Haltestelle und der Talstation Kaltenbach. Nach Fahrplan, Verspätungen zeigt die Seite nicht.</p>
- </div>
+<section data-p="bus">
  <label class="halt" for="halt">Eure Haltestelle<select id="halt"></select></label>
  <div class="abf" id="busbox"></div>
  <p class="note" id="busnote"></p>
- <a class="btn maplink" href="karte.html#tal/b%3Abus">Alle Linien und Zeiten</a>
+ <a class="btn" href="karte.html#tal/b%3Abus">Alle Linien und Zeiten</a>
 </section>
 
-<section id="lifte" data-p="heute">
- <div class="sh">
-  <h2><span class="kicker" id="lstamp">Lifte und Pisten</span>Was ist offen?</h2>
-  <p>Direkt aus dem Pistenplan der Bergbahnen. Vor Ort gilt immer die Anzeige am Lift.</p>
- </div>
- <div class="zwei"><a class="btn maplink" href="karte.html#berg">Offene Pisten auf der Karte</a><a class="btn maplink" id="planl" href="karte.html#berg/d%3A">Skitag planen</a></div>
+<section data-p="lifte">
+ <div class="zwei"><a class="btn" href="karte.html#berg">Offene Pisten auf der Karte</a><a class="btn" data-plan href="karte.html#berg/d%3A">Skitag planen</a></div>
  <div id="neu"></div>
  <div class="seg" id="ltabs"></div>
  <div id="lbox"><p class="m">Lade Liftstatus …</p></div>
+ <p class="note">Vor Ort gilt immer die Anzeige am Lift.</p>
 </section>
 
-<section id="prognose" data-p="heute">
- <div class="sh">
-  <h2><span class="kicker">16 Tage</span>Wetter am Berg</h2>
-  <p>Die ersten drei Tage sind verlässlich, bis Tag 7 brauchbar, danach nur noch ein Trend. Tippe auf einen Tag für alle Werte. Eure Urlaubstage sind blau hinterlegt.</p>
- </div>
+<section data-p="prognose">
  <div class="best" id="best" hidden></div>
  <div class="seg" id="tabs"></div>
  <div class="fc">
   <div class="chart" id="chart"></div>
   <div class="daycard" id="daycard"></div>
  </div>
- <details class="fold"><summary>So lest ihr Diagramm und Skitag-Tipp</summary><p class="note">Bester Skitag: Auswahl nach eigener Faustformel: viel Sonne, Neuschnee vom Vortag, wenig Wind und kaum Schneefall am Tag selbst. „Gut“ heißt mindestens 3 Stunden Sonne und Böen unter 60 km/h.</p><p class="note">Rote Linie Höchst-, blaue Linie Tiefsttemperatur, Balken Neuschnee in cm. Die blassen Flächen und Striche zeigen die Bandbreite aus 51 Läufen des ECMWF-Ensembles (die mittleren 80 %): je breiter, desto unsicherer. Das Ensemble rechnet gröber (25 km), seine Werte passen deshalb nicht exakt zur Hauptprognose. Unter den Balken: ungefähre Schneefallgrenze an Tagen mit Niederschlag (Nullgradgrenze minus 300 m, Faustregel). Schwarzer Punkt: Tag mit Notiz. Daten: Open-Meteo, Mix aus ECMWF, ICON, GFS u. a., höhenkorrigiert. Zum Gegenchecken: <a href="https://www.geosphere.at">GeoSphere Austria</a>.</p></details>
+ <p class="note">Tippt auf einen Tag für alle Werte. Eure Urlaubstage sind blau hinterlegt.</p>
+ <details class="fold"><summary>So lest ihr Diagramm und Skitag-Tipp</summary><p class="note">Bester Skitag: Auswahl nach eigener Faustformel: viel Sonne, Neuschnee vom Vortag, wenig Wind und kaum Schneefall am Tag selbst. „Gut“ heißt mindestens 3 Stunden Sonne und Böen unter 60 km/h.</p><p class="note">Rötliche Linie Höchst-, blaue Linie Tiefsttemperatur, Balken Neuschnee in cm. Die blassen Flächen und Striche zeigen die Bandbreite aus 51 Läufen des ECMWF-Ensembles (die mittleren 80 %): je breiter, desto unsicherer. Das Ensemble rechnet gröber (25 km), seine Werte passen deshalb nicht exakt zur Hauptprognose. Unter den Balken: ungefähre Schneefallgrenze an Tagen mit Niederschlag (Nullgradgrenze minus 300 m, Faustregel). Schwarzer Punkt: Tag mit Notiz. Daten: Open-Meteo, Mix aus ECMWF, ICON, GFS u. a., höhenkorrigiert. Zum Gegenchecken: <a href="https://www.geosphere.at">GeoSphere Austria</a>.</p></details>
 </section>
 
-<section id="webcams" data-p="heute">
- <div class="sh">
-  <h2><span class="kicker">Webcams</span>So sieht es gerade aus</h2>
-  <p>Zwei Kameras im Tal, fünf in Hochzillertal und ein Rundblick in Hochfügen. Antippen vergrößert. Einige machen nachts Pause, die Uhrzeit steht im Bild.</p>
- </div>
+<section data-p="webcams">
  <div class="cams" id="cams"></div>
  <details class="fold"><summary>Hochfügen, Achensee und weitere Kameras</summary>
  <p class="m" style="margin-bottom:14px;max-width:70ch">Diese Kameras darf man nicht auf anderen Seiten einbinden, deshalb stehen hier Links zu den Livebildern.</p>
@@ -445,10 +453,20 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
  </details>
 </section>
 
+<section data-p="anreise">
+ <h2>Eure Reise</h2>
+ <p class="m" style="margin-top:8px">Bleibt auf diesem Gerät. Mit Daten prüft die Straßenampel genau eure Reisetage.</p>
+ <div class="dates">
+  <label>Anreise <input type="date" id="arr"></label>
+  <label>Abreise <input type="date" id="dep"></label>
+  <button class="btn" id="share" type="button">Mit Reisedaten teilen</button>
+ </div>
+</section>
+
 <section id="strasse" data-p="anreise">
  <div class="sh">
-  <h2><span class="kicker">Anreise</span>Über den Achensee</h2>
-  <p>Von Bayern über Tegernsee und Achenpass ins Zillertal, ohne Autobahn und ohne Vignette, wenn ihr ab Wiesing über Jenbach fahrt. Bei Schnee ist die steile Kanzelkehre hinunter ins Inntal die heikle Stelle.</p>
+  <h2>Straße</h2>
+  <p>Ohne Vignette geht es, wenn ihr ab Wiesing über Jenbach fahrt. Bei Schnee ist die steile Kanzelkehre hinunter ins Inntal die heikle Stelle.</p>
  </div>
  <div class="grid3">
   <div class="box">
@@ -501,8 +519,8 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 
 <section id="lawine" data-p="anreise">
  <div class="sh">
-  <h2><span class="kicker">Lawinenwarndienst Tirol</span>Lawinengefahr</h2>
-  <p>Live, täglich gegen 17 Uhr für den Folgetag. Wichtig für alles abseits der gesicherten Pisten.</p>
+  <h2>Lawinengefahr</h2>
+  <p>Bericht des Lawinenwarndienstes Tirol, täglich gegen 17 Uhr für den Folgetag. Wichtig für alles abseits der gesicherten Pisten.</p>
  </div>
  <div class="aval" id="aval"><p class="m">Lade Lawinenbericht …</p></div>
  <div class="links">
@@ -512,7 +530,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 
 <section id="liste" data-p="anreise">
  <div class="sh">
-  <h2><span class="kicker">Notruf und Packliste</span>Für den Notfall</h2>
+  <h2>Notruf und Packliste</h2>
   <p>Bergrettung <a href="tel:140">140</a>, Euro-Notruf <a href="tel:112">112</a>. Antippen ruft an.<br><a href="karte.html#tal/arzt%3A">Arzt, Apotheke und Notdienst im Tal</a></p>
  </div>
  <details class="fold"><summary>Alle Notrufnummern</summary>
@@ -533,7 +551,6 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 
 <footer>
  <div class="wrap">
-  <b>Kaltenbach</b>
   <span>Wetter: Open-Meteo.com, Reserve MET Norway (beide CC BY 4.0). Liftstatus: Pistenplan der Bergbahnen (Intermaps). Messwerte: Lawinenwarndienst Tirol, Hydrographischer Dienst Tirol, GeoSphere Austria (CC BY 4.0). Warnungen: GeoSphere Austria. Lawinen: Lawinenwarndienst Tirol, avalanche.report. Webcams: foto-webcam.eu und Partner.</span>
   <span>Verkehrsregeln Stand Dezember 2026, vor der Fahrt prüfen.</span>
  </div>
@@ -558,7 +575,6 @@ const ROADPTS=[
 const FW='https://www.foto-webcam.eu/webcam/';
 const fw=(id,o)=>({...o,img:FW+id+'/current/720.jpg',big:FW+id+'/current/1200.jpg',page:FW+id+'/'});
 const fwp=(id,o)=>({...o,img:FW+'tmp/partner/'+id+'/current/400.jpg',big:FW+'tmp/partner/'+id+'/current/400.jpg',page:'https://www.foto-webcam.org/webcam/'+id+'/'});
-const HERO=fw('das-kaltenbach',{});
 const HZ='https://webcamshochzillertal.schultz.at/webcam/';
 const hz=(id,o)=>({...o,img:HZ+id+'/current/720.jpg',big:HZ+id+'/current/1200.jpg',page:HZ+id+'/'});
 const CAMS=[
@@ -593,11 +609,16 @@ const pad=n=>String(n).padStart(2,'0');
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const parseDay=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const r0=v=>v==null||isNaN(v)?'–':String(Math.round(v)).replace('-','−');
-const r1=v=>v==null||isNaN(v)?'–':(Math.round(v*10)/10).toLocaleString('de-AT');
-const m100=v=>(Math.round(v/100)*100).toLocaleString('de-AT');
+const r1=v=>v==null||isNaN(v)?'–':(Math.round(v*10)/10).toLocaleString('de-DE');
+const m100=v=>(Math.round(v/100)*100).toLocaleString('de-DE');
 const bust=u=>u+(u.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/3e5);
 
-/* Wetter-Symbole */
+/* Wetter-Symbole im Linienstil, Farbe vom Text */
+const ICO={sun:'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19',moon:'M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z',
+ part:'M8.5 2v1.7M3.6 4l1.2 1.2M1.6 8.9h1.7M13.4 4l-1.2 1.2M5.3 11.6A4 4 0 1 1 12.3 7.8M10 20.5a4 4 0 0 1-.500-7.97A5.3 5.3 0 0 1 19.7 12a4.3 4.3 0 0 1-.400 8.5z',nacht:'M9.8 3A4.9 4.9 0 1 0 14 9.3M9.8 3a3.9 3.9 0 0 0 4.2 6.3M10 20.5a4 4 0 0 1-.500-7.97A5.3 5.3 0 0 1 19.7 12a4.3 4.3 0 0 1-.400 8.5z',
+ cloud:'M7 18.5a4.5 4.5 0 0 1-.600-8.96A6 6 0 0 1 18 8.6a5 5 0 0 1-.500 9.9z',snow:'M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8M9.5 4L12 6.4 14.5 4M9.5 20l2.5-2.4 2.5 2.4',fog:'M4 7.5h16M2.5 12h15M6.5 16.5h15',
+ rain:'M7 14.5a4 4 0 0 1-.500-7.97A5.5 5.5 0 0 1 17.2 5.7a4.45 4.45 0 0 1-.200 8.8zM8.3 17.8l-1 3.2M12.5 17.8l-1 3.2M16.7 17.8l-1 3.2',storm:'M7 13.5a4 4 0 0 1-.500-7.97A5.5 5.5 0 0 1 17.2 4.7a4.45 4.45 0 0 1-.200 8.8M12.8 10.5l-3.3 5.3h4.2L11 21.5'};
+const icon=(kind,size=26,night=false,x=null,y=null)=>`<svg${x!=null?` x="${x}" y="${y}"`:''} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICO[night&&kind==='sun'?'moon':night&&kind==='part'?'nacht':kind]||ICO.cloud}"/></svg>`;
 // Nachts scheint keine Sonne, dann heißt es klar
 const wxn=(c,nacht)=>{const w=wx(c);return nacht?[w[0],w[1].replace('Sonnig','Klar').replace('sonnig','klar')]:w};
 function wx(c){
@@ -607,42 +628,27 @@ function wx(c){
  if(c===71)return['snow','Leichter Schneefall'];if(c===73)return['snow','Schneefall'];if(c===75)return['snow','Starker Schneefall'];if(c===77)return['snow','Schneegriesel'];
  if(c>=80&&c<=82)return['rain','Regenschauer'];if(c===85||c===86)return['snow','Schneeschauer'];if(c>=95)return['storm','Gewitter'];return['cloud','–'];
 }
-const CLOUD='M6.5 19h11a4.2 4.2 0 0 0 .5-8.37A6 6 0 0 0 6.6 9.5 4.75 4.75 0 0 0 6.5 19z';
-function sunG(cx,cy,r){let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f2b705"/>`;for(let k=0;k<8;k++){const a=k*Math.PI/4,c=Math.cos(a),n=Math.sin(a);s+=`<line x1="${(cx+c*(r+2)).toFixed(1)}" y1="${(cy+n*(r+2)).toFixed(1)}" x2="${(cx+c*(r+4.2)).toFixed(1)}" y2="${(cy+n*(r+4.2)).toFixed(1)}" stroke="#f2b705" stroke-width="2" stroke-linecap="round"/>`}return s}
-function icon(kind,size=26,night=false,x=null,y=null){
- const cl='fill="#aab6c2"',pos=x!=null?` x="${x}" y="${y}"`:'';
- let g;
- if(kind==='sun')g=night?'<path d="M15.5 4.5a8 8 0 1 0 4 13.5 7 7 0 0 1-4-13.5z" fill="#c9d2da"/>':sunG(12,12,4.6);
- else if(kind==='part')g=(night?'<path d="M10 2.5a6 6 0 1 0 5 9.5 5 5 0 0 1-5-9.5z" fill="#c9d2da"/>':sunG(9,8,3.6))+`<path d="${CLOUD}" ${cl} transform="translate(2.5 2.5) scale(.85)"/>`;
- else if(kind==='cloud')g=`<path d="${CLOUD}" ${cl}/>`;
- else if(kind==='fog')g='<g stroke="#aab6c2" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="2" y1="12.5" x2="18" y2="12.5"/><line x1="6" y1="17" x2="22" y2="17"/></g>';
- else{
-  g=`<path d="${CLOUD}" ${cl} transform="translate(0 -4.5)"/>`;
-  if(kind==='snow')g+='<g fill="#5aa2e0"><circle cx="7.5" cy="19" r="1.7"/><circle cx="12.5" cy="21.5" r="1.7"/><circle cx="17.5" cy="19" r="1.7"/></g>';
-  else if(kind==='rain')g+='<g stroke="#0a5fb4" stroke-width="2" stroke-linecap="round"><line x1="8" y1="17" x2="6.8" y2="21.5"/><line x1="12.5" y1="17" x2="11.3" y2="21.5"/><line x1="17" y1="17" x2="15.8" y2="21.5"/></g>';
-  else g+='<path d="M13 15l-3.5 5h3l-1.5 4 5-6h-3l1.5-3z" fill="#e30613"/>';
- }
- return`<svg${pos} width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`;
-}
-
-/* Zwei Seiten in einer Datei: Heute und Anreise. Die Adresse (#…) entscheidet, was zu sehen ist */
-const ROUTE={anreise:'anreise',strasse:'anreise',lawine:'anreise',liste:'anreise'};
-let page=document.body.className.slice(2),tap=false;const SY={};
+/* Mehrere Seiten in einer Datei. Die Adresse (#…) entscheidet, was zu sehen ist */
+const TITEL={heute:'Skiurlaub Kaltenbach',stunden:'Stunde für Stunde',prognose:'16 Tage',lifte:'Lifte und Pisten',bus:'Skibus',webcams:'Webcams',anreise:'Anreise und Sicherheit'};
+const ROUTE={strasse:'anreise',lawine:'anreise',liste:'anreise'},seite=h=>ROUTE[h]||(TITEL[h]?h:'heute');
+let page=document.body.className.slice(2),tap=false,vonHeute=false,zeigTag=false;const SY={};
 const target=h=>h&&h!=='start'?$(h):null;
 function drawPage(){
- document.title=page==='anreise'?'Anreise und Sicherheit':'Skiurlaub Kaltenbach';
- for(const a of document.querySelectorAll('.tabs a'))a.dataset.t===page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ document.title=TITEL[page];
+ for(const a of document.querySelectorAll('.tabs a'))a.dataset.t===(page==='anreise'?page:'heute')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
 }
 function showPage(){
- const h=location.hash.slice(1),p=ROUTE[h]||'heute',ch=p!==page,user=tap;tap=false;
- if(ch){page=p;document.body.className='p-'+p;drawPage();if(p==='heute'&&camsDue)refreshCams()}
+ const h=location.hash.slice(1),p=seite(h),ch=p!==page,user=tap;tap=false;
+ if(ch){vonHeute=user&&page==='heute';page=p;document.body.className='p-'+p;drawPage();camLoad()}
  // Angetippt: an den Anfang oder zum Abschnitt. Zurück-Taste: dorthin, wo man vorher war
- if(user){const e=target(h);e?e.scrollIntoView():scrollTo(0,0)}else if(ch)scrollTo(0,SY[p]||0);
+ if(user){const tag=zeigTag&&p==='prognose';if(tag)drawChart();const e=tag?$('tabs'):target(h);e?e.scrollIntoView():scrollTo(0,0)}else if(ch)scrollTo(0,SY[p]||0);
 }
 addEventListener('scroll',()=>{SY[page]=scrollY},{passive:true});
 addEventListener('hashchange',showPage);
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');if(!a||a.hash.length<2)return;
+ // Zurück auf einer Unterseite: an dieselbe Stelle der Startseite
+ if('zur' in a.dataset&&vonHeute){e.preventDefault();history.back();return}
  if(a.hash!==(location.hash||'#heute')){tap=true;return}
  e.preventDefault();const el=target(a.hash.slice(1));el?el.scrollIntoView():scrollTo({top:0,behavior:'smooth'});
 });
@@ -655,7 +661,7 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.se
  if(ok(q.get('an'))){trip.arr=q.get('an');trip.dep=ok(q.get('ab'))&&q.get('ab')>=trip.arr?q.get('ab'):'';store.set('trip',trip);
   history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>toast('Reisedaten aus dem Link übernommen'),600)}}
 $('arr').value=trip.arr;$('dep').value=trip.dep;
-function onTrip(){trip.arr=$('arr').value;trip.dep=$('dep').value;store.set('trip',trip);orderPage();drawCount();drawAll()}
+function onTrip(){trip.arr=$('arr').value;trip.dep=$('dep').value;store.set('trip',trip);drawCount();drawAll()}
 $('share').addEventListener('click',async()=>{
  if(!trip.arr){toast('Bitte zuerst die Anreise eintragen');$('arr').focus();return}
  const u=location.origin+location.pathname+'?'+new URLSearchParams(trip.dep?{an:trip.arr,ab:trip.dep}:{an:trip.arr});
@@ -667,9 +673,9 @@ $('share').addEventListener('click',async()=>{
 $('arr').addEventListener('change',onTrip);$('dep').addEventListener('change',onTrip);
 const isTrip=d=>!!trip.arr&&d>=trip.arr&&d<=(trip.dep||trip.arr);
 function drawCount(){
- const el=$('count');if(!trip.arr){el.innerHTML='Wann geht’s los?<small><a href="#anreise">Reisedaten eintragen</a></small>';return}
- const days=Math.round((parseDay(trip.arr)-parseDay(todayStr()))/864e5);
- el.innerHTML=days>0?`Noch ${days} ${days===1?'Tag':'Tage'}<small>bis zur Anreise</small>`:(trip.dep&&todayStr()>trip.dep?'Urlaub vorbei<small>bis zum nächsten Mal</small>':'Ski heil<small>ihr seid im Urlaub</small>');
+ const k=$('countk'),mehr='Straße, Lawinen, Packliste und Notruf';if(!trip.arr){$('count').textContent='Anreise';k.textContent='Reisedaten eintragen, Straße, Lawinen, Packliste';return}
+ const days=Math.round((parseDay(trip.arr)-parseDay(todayStr()))/864e5);k.textContent=mehr;
+ $('count').textContent=days>0?`Noch ${days} ${days===1?'Tag':'Tage'} bis zur Anreise`:trip.dep&&todayStr()>trip.dep?'Urlaub vorbei, bis zum nächsten Mal':'Ski heil, ihr seid im Urlaub';
 }
 
 /* Wetterdaten */
@@ -741,11 +747,13 @@ function trimDays(d){
  return d;
 }
 let FROM_CACHE=false,loading=0;
+// Stand unten auf der Startseite. Fehlt etwas oder ist es alt, steht es auch oben im Bild
+function stand(t){$('stamp').textContent=t;const a=/^Offline|nicht erreichbar|antwortet nicht/.test(t);$('alt').hidden=!a;$('alt').textContent=a?t.replace(' · gespeicherter',','):'';if(a&&!DATA.berg)$('hcond').textContent='Kein Wetter verfügbar'}
 function useCache(){
  const c=store.get('wx',null);if(!c||!c.data)return false;
  for(const id in c.data)if(!DATA[id])DATA[id]=trimDays(c.data[id]);
  const ce=store.get('ens',null);if(ce&&ce.data)for(const id in ce.data)if(!ENS[id])ENS[id]=ce.data[id];
- FROM_CACHE=true;$('stamp').textContent=`Offline · gespeicherter Stand ${dstamp(c.t)}`;return true;
+ FROM_CACHE=true;stand(`Offline · gespeicherter Stand ${dstamp(c.t)}`);return true;
 }
 async function loadAll(){
  loading++;drawRoadStamp();
@@ -755,16 +763,15 @@ async function loadAll(){
  res.forEach((r,i)=>{if(r.status==='fulfilled')DATA[PLACES[i].id]=r.value});
  const ok=res.some(r=>r.status==='fulfilled');
  if(ok){FROM_CACHE=false;store.set('wx',{t:Date.now(),data:DATA});const v=PLACES.map(p=>DATA[p.id]).filter(Boolean),met=v.some(d=>d._src==='met'),t=Math.min(...v.map(d=>d._t||Date.now()));
-  $('stamp').textContent=`Stand ${dstamp(t)}`+(met?' · Reserve MET Norway':'');
+  stand(`Stand ${dstamp(t)}`+(met?' · Reserve MET Norway':''));
   $('src').hidden=!met;$('src').textContent=met?`Open-Meteo ${omLimit?'hat das Tageslimit für deinen Internetanschluss erreicht':'antwortet gerade nicht'}. Die Werte kommen deshalb ganz oder teilweise von MET Norway: nur etwa 9 Tage, keine Böen-Vorhersage, Sonnenstunden aus der Bewölkung geschätzt. Der heutige Tag zählt erst ab jetzt.`:''}
- else if(!useCache())$('stamp').textContent=navigator.onLine===false?'Offline, noch keine Daten gespeichert':omLimit?'Tageslimit bei Open-Meteo erreicht, Reserve antwortet nicht':'Wetterdienste gerade nicht erreichbar';
+ else if(!useCache())stand(navigator.onLine===false?'Offline, noch keine Daten gespeichert':omLimit?'Tageslimit bei Open-Meteo erreicht, Reserve antwortet nicht':'Wetterdienste gerade nicht erreichbar');
  loading--;drawAll();
  loadEns();loadPast();
 }
 
 /* Neuschnee der letzten 3 Tage (Modellschätzung, Berg) */
 let PAST=store.get('past',null);
-const yesterday=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 async function loadPast(){
  try{const r=await fetch(url(PLACES[0],{daily:'snowfall_sum',past_days:3,forecast_days:1}));if(!r.ok)throw 0;
   const dy=(await r.json()).daily,t=todayStr(),v=dy.time.map((d,i)=>[d,dy.snowfall_sum[i]]).filter(([d,x])=>d<t&&x!=null);
@@ -798,7 +805,7 @@ async function loadEns(){
 }
 const ensAt=(id,day)=>{const e=ENS[id];if(!e)return null;const i=e.time.indexOf(day);if(i<0)return null;const o={};for(const v of EVARS)o[v]=e[v][i];return o};
 addEventListener('online',()=>{if(FROM_CACHE)loadAll()});
-addEventListener('offline',()=>{$('stamp').textContent='Offline · '+$('stamp').textContent.replace(/^Offline · /,'');drawRoadStamp()});
+addEventListener('offline',()=>{stand('Offline · '+$('stamp').textContent.replace(/^Offline · /,''));drawRoadStamp()});
 function frzByDay(d){
  const h=d.hourly;if(!h||!h.freezing_level_height)return{};
  const out={};h.time.forEach((t,i)=>{const hr=+t.slice(11,13);if(hr<9||hr>16)return;const v=h.freezing_level_height[i];if(v==null)return;const k=t.slice(0,10);out[k]=Math.max(out[k]??-1e9,v)});
@@ -806,45 +813,59 @@ function frzByDay(d){
 }
 
 /* Aufmacher */
+// Aktueller Wert der Vorhersage. Ist sie älter als eine Stunde, zählt der Stundenwert von jetzt
+const jetztWert=(id,f)=>{const d=DATA[id];if(!d)return null;const n=viNow();return(Date.now()-(d._t||0)>36e5?stundenWert(id,n.day,Math.floor(n.min/60),f):null)??d.current[f]};
 function drawHero(){
- const t=DATA.tal,b=DATA.berg;
- if(t){
-  const c=t.current,[k,txt]=wxn(c.weather_code,c.is_day===0);
-  $('htemp').textContent=r0(c.temperature_2m)+'°';
-  $('hcond').innerHTML=icon(k,34,c.is_day===0)+esc(txt);
-  $('hfeel').textContent=(c.apparent_temperature!=null&&!mst('tal')?`Gefühlt ${r0(c.apparent_temperature)}°, `:'')+`Wind ${r0(c.wind_speed_10m)} km/h`+(c.wind_gusts_10m!=null?`, Böen ${r0(c.wind_gusts_10m)}`:'');
+ const mt=mst('tal'),mb=mst('berg'),sn=snowNow(),n=viNow(),b=DATA.berg,c=jetztWert('berg','weather_code'),tc=jetztWert('tal','weather_code'),dunkel=document.body.dataset.licht==='nacht';
+ $('bt').textContent=r0(mb?mb.m.TL:jetztWert('berg','temperature_2m'))+'°';$('bn').textContent='Berg, '+(mb?mb.e.split(',')[0]:'2.300 m');
+ $('tt').textContent=r0(mt?mt.m.TL:jetztWert('tal','temperature_2m'))+'°';
+ if(c!=null){
+  const w=tagWetter(n.day),G=[mb&&mb.m.FFX!=null?mb.m.FFX:jetztWert('berg','wind_gusts_10m'),...(w&&n.min<960?w.gg.filter(v=>v[0]*60>=n.min).map(v=>v[1]):[])].filter(v=>v!=null),g=G.length?Math.max(...G):null,k=SUMCAT(c);
+  const [ruhig,wind]={sun:dunkel?['Klar','Klar, aber']:['Sonne','Sonne und'],part:dunkel?['Leicht bewölkt','Leicht bewölkt,']:['Sonne und Wolken','Sonne, Wolken und'],cloud:['Wolken','Wolken und'],fog:['Nebel','Nebel und'],snow:['Schneefall','Schnee und'],rain:['Regen','Regen und'],storm:['Gewitter','Gewitter und']}[k];
+  $('hcond').textContent=g>=50?`${wind} ${g>=75?'Sturm':'starker Wind'} am Berg, Böen bis ${r0(g)} km/h`:`${ruhig} am Berg${g==null?'':g<30?', wenig Wind':', mäßiger Wind'}`;
+  const s=[],t=tc==null?'':wxn(tc,dunkel)[1];
+  if(t)s.push(`Im Tal ${/^(Nebel|Niesel|Regen|Schnee|Gewitter)/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1)}.`);
+  if(w&&n.min<900&&w.hrs.length>=5){s.push(`Skitag heute: ${tagWort(w)}, ${tagWerte(w).filter(x=>!x.startsWith('Böen')).join(', ')}.`);if(w.fog&&n.min<720)s.push(FOGT)}
+  if(g>=60&&n.min<960)s.push('Sessel- und Gondelbahnen können stehen.');
+  $('sum').textContent=s.join(' ');
  }
- const mt=mst('tal');if(mt)$('htemp').textContent=r0(mt.m.TL)+'°';else if(!t)$('htemp').textContent='–°';
- $('hmeas').textContent=mt?`Gemessen ${ht(mt.m.t)} Uhr, ${mt.n}`:'';
- const st=[],mb=mst('berg'),sn=snowNow();
- if(b||mb){
-  const c=b?b.current:{},[k]=wx(c.weather_code),ic=b?icon(k,30,c.is_day===0):'';
-  if(mb)st.push(['Oben, gemessen',`${ic}${r0(mb.m.TL)}°`,(mb.m.FFX!=null?`Böen ${r0(mb.m.FFX)} km/h, `:'')+mb.n]);
-  else st.push(['Oben, 2.300 m',`${ic}${r0(c.temperature_2m)}°`,c.wind_gusts_10m!=null?`Böen ${r0(c.wind_gusts_10m)} km/h`:`Wind ${r0(c.wind_speed_10m)} km/h`]);
-  if(b){
-  const past=PAST&&PAST.last===yesterday()?`letzte 3 Tage ${r0(PAST.sum)} cm, `:'';
-  st.push(['Neuschnee oben (Modell)',`${r0(b.daily.snowfall_sum[0]??0)}<em>cm heute</em>`,`${past}morgen ${r0(b.daily.snowfall_sum[1]??0)} cm`]);
-  }
-  if(sn)st.push(['Schneehöhe, gemessen',`${r0(sn.m.HS)}<em>cm</em>`,`${sn.m.H24!=null?`${sn.m.H24>0.5?'+':''}${r0(sn.m.H24)} cm in 24 h, `:''}${sn.n}`]);
-  else if(c.snow_depth!=null)st.push(['Schneehöhe oben',`${r0(c.snow_depth*100)}<em>cm</em>`,'Schätzung aus dem Modell']);
- }
- const av=avTile();if(av)st.push(['Lawinengefahr ›',...av,'#lawine']);
- $('hstats').innerHTML=st.map(([l,v,e,u])=>`<${u?`a href="${u}"`:'div'} class="stat"><small>${l}</small><b>${v}</b><small>${e}</small></${u?'a':'div'}>`).join('');
- drawSum();
+ const h=[];
+ if(LIFT){
+  const heut=LIFT.u.slice(0,10)===n.day,q=parseDay(LIFT.u.slice(0,10)),wann=!heut?`am ${q.getDate()}.${q.getMonth()+1}.`:n.min>=LHRS.hz[1]?'heute':n.min<LHRS.hz[0]?'zuletzt':'offen';
+  for(const[a,t]of[[LIFT.l,'Lifte'],[LIFT.p,'Pisten']]){const x=a.filter(y=>larea(y.i)==='hz');h.push([`${x.filter(y=>y.s==='open').length}<small>/${x.length}</small>`,`${t} ${wann}`,'#lifte'])}
+ }else h.push(['–','Lifte','#lifte'],['–','Pisten','#lifte']);
+ const sd=jetztWert('berg','snow_depth');
+ h.push(sn?[`${r0(sn.m.HS)}<small> cm</small>`,sn.m.H24>.5?`Schnee, +${r0(sn.m.H24)} neu`:'Schnee','#stunden']:sd!=null?[`${r0(sd*100)}<small> cm</small>`,'Schnee, geschätzt','#stunden']:['–','Schnee','#stunden']);
+ setH($('hstats'),h.map(([v,l,a])=>`<a href="${a}"><b>${v}</b>${l}</a>`).join(''));
+ $('herk').textContent=['Zeitachse und Tage: Vorhersage für 2.300 m.',mb&&`Berg: gemessen ${ht(mb.m.t)} Uhr, ${mb.n}.`,mt&&`Tal: gemessen ${ht(mt.m.t)} Uhr, ${mt.n}.`,sn&&`Schneehöhe: gemessen, ${sn.n}.`].filter(Boolean).join(' ');
+ const N=NOTES[n.day];$('notiz').hidden=!N;if(N)setH($('notiz'),`<span><b>Eure Notiz für heute</b>${esc(N)}</span>`);
 }
-/* Tageszusammenfassung (Berg, Skizeit 8-16 Uhr) */
+/* Wetter in Worten */
 const SUMCAT=c=>c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c<=1?'sun':c===2?'part':'cloud';
 const SUMW={sun:'sonnig',part:'wechselnd bewölkt',cloud:'bedeckt',fog:'Nebel',snow:'Schneefall',rain:'Regen',storm:'Gewitter'};
 const SUMP={storm:7,snow:6,rain:5,fog:4,cloud:3,part:2,sun:1};
-function drawSum(){
- const el=$('sum'),d=DATA.berg,h=d&&d.hourly;
- if(!h||!h.weather_code){el.innerHTML='';return}
- const now=new Date(),late=now.getHours()>=15;
- const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(late?1:0));
- const ds=`${day.getFullYear()}-${pad(day.getMonth()+1)}-${pad(day.getDate())}`;
+/* Zeitachse der Startseite: was heute noch kommt, ab 15 Uhr auch der ganze morgige Tag */
+const ZI={bus:'M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v11h-17V6A1.5 1.5 0 0 1 5 4.5zM3.5 12h17M7 17v2.5M17 17v2.5M7 14.6h.01M17 14.6h.01',lift:'M3 6.5L21 3M12 5v5M6.5 10h11v8a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2zM6.5 14.5h11M12 10v4.5',
+ ab:'M3 18h18M6.5 14a5.5 5.5 0 0 1 11 0M12 2.5v4M10 4.8l2 2 2-2M3.5 11l1.6 1M20.5 11l-1.6 1',berg:'M2.5 19L9 7l4 7 2.5-4 6 9z',warm:'M12 3a2.2 2.2 0 0 0-2.2 2.2v8.5a4 4 0 1 0 4.4 0V5.2A2.2 2.2 0 0 0 12 3zM12 8.5v7.5',
+ wind:'M3 8h10.5a2.75 2.75 0 1 0-2.6-3.6M3 12.5h15a2.75 2.75 0 1 1-2.6 3.6M3 17h7.5a2.2 2.2 0 1 1-2 3',plan:'M5.5 21V4M5.5 5h12l-2.5 3.7 2.5 3.8h-12'};
+const zi=k=>ZI[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ZI[k]}"/></svg>`:icon(k==='mond'?'sun':k,24,k==='mond');
+const plusTag=(d,n)=>{const x=parseDay(d);x.setDate(x.getDate()+n);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+const viNow=()=>{const v=viLocal(Date.now());return{day:v.slice(0,10),min:+v.slice(11,13)*60+ +v.slice(14,16)}};
+// Auf- und Untergang in Minuten: aus der Vorhersage, sonst nach den NOAA-Formeln (auf rund 2 Minuten genau)
+function sonnenzeiten(day){
+ const y=DATA.berg&&DATA.berg.daily,i=y&&y.sunrise?y.time.indexOf(day):-1;if(i>=0&&y.sunrise[i])return{auf:busMin(y.sunrise[i].slice(11)),unter:busMin(y.sunset[i].slice(11))};
+ const t=Date.parse(day+'T12:00:00Z'),g=2*Math.PI/365*((t-Date.UTC(+day.slice(0,4),0,1))/864e5),R=Math.PI/180,c=Math.cos,s=Math.sin;
+ const eq=229.18*(.000075+.001868*c(g)-.032077*s(g)-.014615*c(2*g)-.040849*s(2*g)),de=.006918-.399912*c(g)+.070257*s(g)-.006758*c(2*g)+.000907*s(2*g);
+ const ha=Math.acos(c(90.833*R)/(c(47.27*R)*c(de))-Math.tan(47.27*R)*Math.tan(de))/R,z=m=>{const v=viLocal(Date.parse(day+'T00:00:00Z')+Math.round(m)*6e4);return busMin(v.slice(11))};
+ return{auf:z(720-4*(11.87+ha)-eq),unter:z(720-4*(11.87-ha)-eq)};
+}
+// Stundenwert am Berg oder im Tal zu einer Uhrzeit
+function stundenWert(id,day,h,f='temperature_2m'){const x=DATA[id]&&DATA[id].hourly;if(!x||!x[f])return null;const i=x.time.indexOf(day+'T'+pad(h)+':00');return i<0?null:x[f][i]??null}
+/* Skitag 8-16 Uhr am Berg: Wetterabschnitte, Temperatur, Böen, Neuschnee, Hochnebel */
+function tagWetter(ds){
+ const h=DATA.berg&&DATA.berg.hourly;if(!h||!h.weather_code)return null;
  const idx={};h.time.forEach((t,i)=>{if(t.slice(0,10)===ds)idx[+t.slice(11,13)]=i});
- const hrs=[8,9,10,11,12,13,14,15,16].filter(x=>idx[x]!=null&&h.weather_code[idx[x]]!=null);
- if(hrs.length<5){el.innerHTML='';return}
+ const hrs=[8,9,10,11,12,13,14,15,16].filter(x=>idx[x]!=null&&h.weather_code[idx[x]]!=null);if(!hrs.length)return null;
  const blocks=[];
  for(const b of[8,10,12,14]){
   const cs=[b,b+1].filter(x=>idx[x]!=null&&h.weather_code[idx[x]]!=null).map(x=>SUMCAT(h.weather_code[idx[x]]));
@@ -854,32 +875,119 @@ function drawSum(){
   if(blocks.length&&blocks[blocks.length-1].c===c)continue;
   blocks.push({c,from:b});
  }
- let s1;
- if(blocks.length===1)s1=`den ganzen Skitag ${SUMW[blocks[0].c]}`;
- else s1=blocks.map((b,i)=>i===0?SUMW[b.c]:`ab ${b.from} Uhr ${SUMW[b.c]}`).join(', ');
- const tt=hrs.map(x=>h.temperature_2m[idx[x]]).filter(v=>v!=null);
- const gg=hrs.map(x=>(h.wind_gusts_10m||[])[idx[x]]).filter(v=>v!=null);
+ const tt=hrs.map(x=>[x,h.temperature_2m[idx[x]]]).filter(v=>v[1]!=null),gg=hrs.map(x=>[x,(h.wind_gusts_10m||[])[idx[x]]]).filter(v=>v[1]!=null);
  let sn=0;for(let x=0;x<=16;x++)if(idx[x]!=null)sn+=(h.snowfall||[])[idx[x]]||0;
- const parts=[];
- if(tt.length){const a=r0(Math.min(...tt)),z=r0(Math.max(...tt));parts.push(a===z?`${a}°`:`${a} bis ${z}°`)}
- const gmax=gg.length?Math.max(...gg):null;
- if(gmax!=null)parts.push(`Böen bis ${r0(gmax)} km/h`);
- if(sn>=1)parts.push(`${r0(sn)} cm Neuschnee bis 16 Uhr`);
- const lead=late?'Morgen am Berg':'Heute am Berg';
  // Hochnebel: Tal grau, Berg frei, mindestens 2 Stunden zwischen 8 und 12 Uhr.
  // Geprüft an Modelldaten und Webcams Okt.-Dez. 2026: 2 von 8 Nebeltagen erkannt, kein Fehlalarm.
  const tv=DATA.tal&&DATA.tal.hourly,ti={};if(tv&&tv.weather_code)tv.time.forEach((x,i)=>{if(x.slice(0,10)===ds)ti[+x.slice(11,13)]=i});
- const fogH=[8,9,10,11,12].filter(x=>ti[x]!=null&&idx[x]!=null&&[3,45,48].includes(tv.weather_code[ti[x]])&&h.weather_code[idx[x]]<=2).length;
- const inv=fogH>=2?' <b>Im Tal vermutlich Hochnebel, oben wahrscheinlich Sonne. Zur Sicherheit auf die Berg-Webcams schauen.</b>':'';
- const note=NOTES[ds]?` Eure Notiz: ${esc(NOTES[ds])}.`:'';
- el.innerHTML=`<b>${lead}:</b> ${esc(s1.charAt(0).toUpperCase()+s1.slice(1))}.`+(parts.length?` ${esc(parts.join(', '))}.`:'')+inv+(gmax!=null&&gmax>=60?' <span class="warn">Sturm: Sessel- und Gondelbahnen können stehen.</span>':'')+note;
+ const fog=[8,9,10,11,12].filter(x=>ti[x]!=null&&idx[x]!=null&&[3,45,48].includes(tv.weather_code[ti[x]])&&h.weather_code[idx[x]]<=2).length>=2;
+ return{blocks,hrs,tt,gg,sn,fog,gmax:gg.length?Math.max(...gg.map(v=>v[1])):null};
 }
-function heroImg(){const im=$('heroimg');im.onerror=()=>{im.style.visibility='hidden'};im.onload=()=>{im.style.visibility=''};im.src=bust(HERO.big)}
-$('heroimg').addEventListener('click',()=>openLb(HERO.big,'Kaltenbach'));
+const gross=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const tagWerte=w=>{const p=[];if(w.tt.length){const a=r0(Math.min(...w.tt.map(v=>v[1]))),z=r0(Math.max(...w.tt.map(v=>v[1])));p.push(a===z?`${a}°`:`${a}\u00a0bis\u00a0${z}°`)}if(w.gmax!=null)p.push(`Böen bis ${r0(w.gmax)} km/h`);if(w.sn>=1)p.push(`${r0(w.sn)} cm Neuschnee bis 16 Uhr`);return p};
+const tagWort=w=>w.blocks.length===1?SUMW[w.blocks[0].c]:w.blocks.map((b,i)=>i?`ab ${b.from} Uhr ${SUMW[b.c]}`:SUMW[b.c]).join(', ');
+const FOGT='Im Tal vermutlich Hochnebel, oben wahrscheinlich Sonne. Schaut zur Sicherheit auf die Berg-Webcams.';
+// Wetterwechsel in Worten: neues Wetter c, vorher v
+const wechsel=(c,v)=>c==='sun'?'Die Sonne kommt':c==='part'?v==='sun'?'Wolken ziehen auf':'Es lockert auf':c==='cloud'?v==='sun'||v==='part'?'Es zieht zu':v==='fog'?'Der Nebel hebt sich':'Es wird trocken':{fog:'Nebel zieht auf',snow:'Es beginnt zu schneien',rain:'Es beginnt zu regnen',storm:'Gewitter möglich'}[c];
+const goldTal=()=>{if(!LIFT||LIFT.u.slice(0,10)!==viNow().day)return'';const g=LIFT.p.filter(x=>x.i==='23244'||x.i==='23245');return g.length?g.every(x=>x.s==='open')?'Goldpiste ins Tal offen':'Goldpiste ins Tal nicht offen':''};
+/* Ereignisse eines Tages. n ist die Uhrzeit in Minuten, wenn es um heute geht, sonst null.
+   m Minute, k Symbol, t Titel, s Zusatz, a Adresse, u Text statt Uhrzeit, g Grad statt Stundenwert */
+function ereignisse(day,n){
+ const E=[],add=(m,k,t,s,o)=>{if(n==null||m>=n)E.push({m,k,t,s,a:'#stunden',...o})},heut=n!=null;
+ const H=busHalt(store.get('halt','')),R=H?H.b:BUS[1],faehrt=!busNicht(R,day),saison=day>=BUS[0].a&&day<=BUS[0].b,B={a:'#bus'},L={a:'#lifte'};
+ const P=store.get('planinfo',{})[day],pz=P&&/^(\d+:\d+)–(\d+:\d+)/.exec(P);
+ if(pz){const a='karte.html#berg/d%3A';if(!heut||busMin(pz[1])>=n)add(busMin(pz[1]),'plan','Euer Skitag beginnt',`nach Plan bis ${pz[2]} Uhr`,{a});else add(busMin(pz[2]),'plan','Zurück im Tal','nach eurem Tagesplan',{a})}
+ if(H&&faehrt){const x=busHin(H).find(y=>!heut||busMin(y.t)>=n);if(x)add(busMin(x.t),'bus','Skibus hin',`ab ${H.n}, an ${x.an}`,B)}
+ else if(!H&&saison&&!heut)add(479,'bus','Skibus hin','Haltestelle wählen',{...B,u:'Früh'});
+ if(saison){add(LHRS.hz[0],'lift','Lifte öffnen',`Hochfügen um ${lhm(LHRS.hf[0])}`,L);if(heut)add(LHRS.hz[1],'lift','Lifte schließen',goldTal()||'Hochzillertal und Hochfügen',L)}
+ const w=tagWetter(day);
+ if(w){
+  w.blocks.forEach((b,i)=>{if(!i)return;const e=w.blocks[i+1];add(b.from*60,ZS[b.c],wechsel(b.c,w.blocks[i-1].c),e?`bis ${e.from} Uhr`:saison?'bis die Lifte schließen':'bis zum Abend',b.c==='sun'?{f:'so'}:{})});
+  const st=w.gg.filter(v=>!heut||v[0]*60>=n).reduce((a,v)=>!a||v[1]>a[1]?v:a,null);
+  if(st&&st[1]>=60)add(st[0]*60,'wind',`Böen bis ${r0(st[1])} km/h`,'Lifte können stehen',{f:'wa'});
+  if(w.tt.length>=7){const x=w.tt.reduce((a,v)=>v[1]>a[1]?v:a),tl=stundenWert('tal',day,x[0]);add(x[0]*60,'warm','Wärmste Stunde',tl==null?'am Berg':`im Tal ${r0(tl)}°`)}
+ }
+ if(!heut)return E.sort((a,b)=>a.m-b.m);
+ const ried=H&&H.b.l==='2',bahn=ried?zugZur({day,min:n}):[],spaet=ried?`danach Bahn bis ${ZUG.zur[ZUG.zur.length-1]}`:'ab Talstation zurück';
+ if(faehrt){
+  const r=R.r,a=r.filter(t=>busMin(t)>=n),z=r[r.length-1];
+  if(n<busMin(r[0])-45)add(busMin(r[0]),'bus','Erster Skibus zurück','dann alle 30 Minuten',B);
+  else if(a.length>1)add(busMin(a[0]),'bus','Skibus ab Talstation','dann alle 30 Minuten',B);
+  add(busMin(z),'bus','Letzter Skibus',spaet,B);
+  if(!a.length&&bahn.length)add(busMin(bahn[0].t),'bus',bahn[0].bus?'Linienbus 8330 zurück':'Zug zurück',bahn.length>1?`ab Bahnhof, danach ${bahn[1].t}`:'ab Bahnhof, letzter heute',B);
+ }
+ const S=sonnenzeiten(day);add(S.unter,'ab','Sonnenuntergang','dann schnell dunkel');
+ if(AVAL&&AVAL.hz&&!avOld(AVAL)&&viLocal(AVAL.bis).slice(0,10)===day)add(1020,'berg','Lawinenbericht',`für morgen, heute Stufe ${AVAL.hz}`,{a:'#lawine'});
+ // Die Nacht: ab jetzt bis 6 Uhr früh, nach Mitternacht nur der Rest davon
+ const nacht=n<360,U=[];if(!nacht)for(let h=Math.max(19,Math.ceil(n/60));h<24;h++)U.push([day,h]);for(let h=nacht?Math.ceil(n/60):0;h<=6;h++)U.push([nacht?day:plusTag(day,1),h]);
+ const q=f=>U.map(([d,h])=>stundenWert('berg',d,h,f)).filter(v=>v!=null),T=q('temperature_2m');
+ if(T.length){
+  const C=q('weather_code').map(SUMCAT),cm=q('snowfall').reduce((a,b)=>a+b,0),bo=Math.max(0,...q('wind_gusts_10m')),kl=C.filter(c=>c==='sun'||c==='part').length*2>=C.length,nass=C.includes('rain')||C.includes('storm'),lo=Math.min(...T);
+  const t=cm>=1?`${r0(cm)} cm Neuschnee`:nass?'Regen möglich':`${lo<=-5?'Kalt':kl?'Klar':'Bewölkt'} und trocken`,s=bo>=60?`Böen bis ${r0(bo)} km/h`:cm>=1?'über Nacht am Berg':nass?'am Berg':C.includes('snow')?'kaum Neuschnee':kl?'sternenklar':'kein Neuschnee';
+  E.push({m:nacht?n:1500,k:cm>=1?'snow':'mond',t,s,a:'#stunden',u:'Nacht',g:lo});
+ }
+ return E.sort((a,b)=>a.m-b.m);
+}
+const ZS={sun:'sun',part:'part',cloud:'cloud',fog:'fog',snow:'snow',rain:'rain',storm:'storm'};
+const zZeile=(e,day)=>{const g=e.g??(e.u?null:stundenWert('berg',day,Math.min(23,Math.round(e.m/60))));return`<li><a class="e" href="${e.a}"><time>${e.u||lhm(e.m)}</time><span class="pt${e.f?' '+e.f:''}"><i>${zi(e.k)}</i></span><span><b>${esc(e.t)}</b>${esc(e.s)}</span>${g==null?'':`<em>${r0(g)}°</em>`}</a></li>`};
+const zListe=(E,day)=>E.length?`<ol class="zl">${E.map(e=>zZeile(e,day)).join('')}</ol>`:'';
+function drawZeit(){
+ const n=viNow(),S=sonnenzeiten(n.day),frueh=n.min<S.auf-30,dunkel=n.min>S.unter+30,licht=frueh||dunkel?'nacht':n.min>S.unter-50?'abend':'tag';
+ document.body.dataset.licht=licht;
+ const E=ereignisse(n.day,n.min),k=E.length&&!E[0].u?E.shift():null,d=k&&k.m-n.min;
+ const in_=k&&(d<1?'jetzt':d<60?`in ${d} ${d===1?'Minute':'Minuten'}`:''),karte=k?`<a class="next" href="${k.a}"><time>${lhm(k.m)}</time><span><b>${esc(k.t)}</b>${esc([in_,k.s].filter(Boolean).join(', '))}</span></a>`:'';
+ const teil=(c,h)=>h?`<div class="z ${c}"><div class="sp">${h}</div></div>`:'',L=a=>zListe(a,n.day),tag=E.filter(e=>e.m<=S.unter),abend=E.filter(e=>e.m>S.unter),SZ=c=>`<div class="sz ${c}"></div>`;
+ let h;
+ if(frueh){const a=tag.filter(e=>e.u==='Nacht'),b=tag.filter(e=>e.u!=='Nacht');h=teil('z-n',karte+L(a)||' ')+SZ('sz-auf')+teil('z-h',`<h2>${esc(tagKopf('Heute',n.day))}</h2>`+L(b))+SZ('sz-ab hell')+teil('z-n',L(abend))}
+ else if(dunkel)h=teil('z-n',karte+L(E)||' ');
+ else h=teil('z-t',karte+L(tag)||' ')+SZ('sz-ab')+teil('z-n',L(abend));
+ setH($('zeit'),h+SZ('sz-auf'));
+ drawMorgen(n);
+}
+// Überschrift eines Tages, zum Beispiel "Morgen bedeckt, ab 12 Uhr sonnig"
+function tagKopf(wort,day){
+ const w=tagWetter(day),i=DATA.berg?DATA.berg.daily.time.indexOf(day):-1;
+ if(i>=0&&i===bestIdx&&bestOk)return`${wort}, der beste Skitag ${isTrip(day)?'im Urlaub':'der Woche'}`;
+ if(w&&w.hrs.length>=5)return w.blocks.length>2?`${wort} wechselhaft`:`${wort} ${tagWort(w).replace('Nebel','neblig').replace('Schneefall','Schnee')}`;
+ return i>=0?`${wort} ${wx(DATA.berg.daily.weather_code[i])[1].toLowerCase()}`:wort;
+}
+function drawMorgen(n){
+ const m=plusTag(n.day,1),w=tagWetter(m),spaet=n.min>=900,i=DATA.berg?DATA.berg.daily.time.indexOf(m):-1,dy=i>=0?DATA.berg.daily:null,s=[];
+ $('mh').textContent=tagKopf('Morgen',m);
+ if(w&&w.hrs.length>=5){if(w.blocks.length>2||(i===bestIdx&&bestOk))s.push(gross(tagWort(w))+'.');s.push(gross(tagWerte(w).join(', '))+'.');if(w.fog)s.push(`<b>${FOGT}</b>`);if(w.gmax>=60)s.push('<b>Sessel- und Gondelbahnen können stehen.</b>')}
+ else if(dy)s.push(`${r0(dy.temperature_2m_min[i])} bis ${r0(dy.temperature_2m_max[i])}°, ${r0(dy.snowfall_sum[i]??0)} cm Neuschnee.`);
+ if(AVAL&&AVAL.hz&&!avOld(AVAL)&&viLocal(AVAL.bis).slice(0,10)===m)s.push(`<a href="#lawine">Lawinengefahr ${AVAL.hz}, ${esc(AVAL.hzt.split(',')[0])}</a>`);
+ if(NOTES[m])s.push(`<b>Eure Notiz: ${esc(NOTES[m])}</b>`);
+ setH($('mt'),s.join(' '));setH($('ml'),spaet?ereignisse(m,null).map(e=>zZeile(e,m)).join(''):'');
+}
+/* Die Tage nach morgen, bis Tag 7. Weiter hinten ist es nur ein Trend, der steht auf der 16-Tage-Seite */
+function drawTage(){
+ const d=DATA.berg,el=$('tage'),b=$('btext');if(!d){setH(el,'');setH(b,'');return}
+ const dy=d.daily,t=viNow().day,von=dy.time.indexOf(plusTag(t,2));
+ setH(el,(von<0?'':dy.time.map((x,i)=>[x,i]).slice(von,Math.max(von+5,8)).map(([x,i])=>{const dt=parseDay(x),[k,txt]=wx(dy.weather_code[i]),sn=dy.snowfall_sum[i]??0,gut=i===bestIdx&&bestOk;
+  return`<button type="button" data-i="${i}" class="${isTrip(x)?'trip ':''}${gut?'gut':''}" aria-label="${WDL[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}., ${esc(txt)}, ${r0(dy.temperature_2m_max[i])} Grad, ${r0(sn)} cm Neuschnee${gut?', bester Skitag':''}${NOTES[x]?', mit Notiz':''}"><b>${WD[dt.getDay()]}${NOTES[x]?' •':''}</b>${icon(k,30)}<i>${r0(dy.temperature_2m_max[i])}°</i><small>${r0(dy.temperature_2m_min[i])}°</small><em>${sn>=.5?r0(sn)+' cm':''}</em></button>`}).join(''))+'<a href="#prognose">Alle<br>16 Tage</a>');
+ const z=bestIdx>=0?dy.time[bestIdx]:'',q=z&&parseDay(z),n=z===t?'heute':z===plusTag(t,1)?'morgen':q?WDL[q.getDay()]:'',so=dy.sunshine_duration&&bestIdx>=0?r0(dy.sunshine_duration[bestIdx]/3600):0,sun=so>=1?`, ${so} ${so===1?'Stunde':'Stunden'} Sonne`:'';
+ setH(b,!z?'':bestOk?`Bester Skitag ${isTrip(z)?'im Urlaub':'der Woche'}: <b>${n}</b>${sun}.`:`Kein richtig guter Skitag in Sicht, am ehesten <b>${n}</b>${sun}.`);
+}
+$('tage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=+b.dataset.i;picked=true;zeigTag=true;sel='berg';store.set('tab2',sel);drawTabs();drawHours();drawChart();drawDay();tap=true;location.hash='prognose'});
+
+/* Webcam im Hintergrund, umschaltbar: Kamera, Name, Bildausschnitt groß und klein */
+const WAHL=[[0,'Tal','27%','40% 60%'],[1,'Marendalm','50%','50% 80%'],[3,'Wimbachkopf','40%','30% 50%'],[2,'Wedelhütte','45%','40% 60%']];let kam=0;
+function drawWahl(){
+ $('wahl').innerHTML=WAHL.map(([i,n,,p],k)=>`<button type="button" data-k="${k}" aria-pressed="${k===kam}" aria-label="Webcam ${n}"><img alt="" data-src="${CAMS[i].img.replace('/720.','/240.')}" style="object-position:${p}"></button>`).join('')+`<a href="#webcams" aria-label="${camList().length-WAHL.length} weitere Webcams">+${camList().length-WAHL.length}</a>`;
+}
+function heroImg(){
+ const im=$('heroimg'),k=kam,[i,n,p]=WAHL[k],u=bust(CAMS[i].big),v=new Image();$('camname').textContent='Webcam '+n;
+ // erst laden, dann tauschen, sonst ist der Hintergrund kurz leer
+ v.onload=()=>{if(k!==kam)return;im.src=u;im.alt=`Livebild ${CAMS[i].title}, ${CAMS[i].sub}`;im.style.objectPosition=p+' 50%';im.style.visibility=''};
+ v.onerror=()=>{if(k!==kam)return;im.style.visibility='hidden';$('camname').textContent=`Webcam ${n}, kein Bild`};v.src=u;
+}
+$('wahl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kam=+b.dataset.k;for(const x of $('wahl').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);heroImg()});
+$('heroimg').addEventListener('click',()=>{const c=CAMS[WAHL[kam][0]];openLb(c.big,c.title)});
 
 /* Ortswahl */
 function drawTabs(){
- const h=PLACES.map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${p.id===sel}">${esc(p.name)} <span class="m" style="font-weight:500">${p.ele.toLocaleString('de-AT')} m</span></button>`).join('');
+ const h=PLACES.map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${p.id===sel}">${esc(p.name)}<span>${p.ele.toLocaleString('de-DE')} m</span></button>`).join('');
  $('tabs').innerHTML=h;$('tabs2').innerHTML=h;
 }
 for(const t of['tabs','tabs2'])$(t).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;store.set('tab2',sel);drawTabs();drawChart();drawDay();drawHours()});
@@ -945,25 +1053,25 @@ function drawChart(){
  if(lo<0&&hi>0)s+=`<line class="grid" x1="0" x2="${W}" y1="${ty(0)}" y2="${ty(0)}" stroke-dasharray="2 4"/><text class="lab" x="4" y="${ty(0)-4}">0°</text>`;
  const band=(key,lo_,hi_,cls)=>{const pts=[],bot=[];ens.forEach((e,i)=>{const v=e&&e[key];if(v){pts.push(cx(i)+','+ty(v[hi_]).toFixed(1));bot.unshift(cx(i)+','+ty(v[lo_]).toFixed(1))}});return pts.length>1?`<polygon class="${cls}" points="${pts.concat(bot).join(' ')}"/>`:''};
  s+=band('temperature_2m_max','p10','p90','ens')+band('temperature_2m_min','p10','p90','ensn');
- const line=(arr,col)=>`<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${arr.map((v,i)=>v==null?'':cx(i)+','+ty(v).toFixed(1)).join(' ')}"/>`;
- s+=line(tx,'#e30613')+line(tn,'#0a5fb4');
+ const line=(arr,col)=>`<polyline class="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${arr.map((v,i)=>v==null?'':cx(i)+','+ty(v).toFixed(1)).join(' ')}"/>`;
+ s+=line(tx,'lx')+line(tn,'ln');
  for(let i=0;i<n;i++){
   const dt=parseDay(dy.time[i]),[k]=wx(dy.weather_code[i]),bh=sy(sn[i]);
   s+=`<g${i>=7?' opacity=".55"':''}><text class="wd" x="${cx(i)}" y="26" text-anchor="middle">${i===0?'Heute':WD[dt.getDay()]}</text><text class="lab" x="${cx(i)}" y="44" text-anchor="middle">${dt.getDate()}.${dt.getMonth()+1}.</text>`;
   s+=icon(k,30,false,(cx(i)-15).toFixed(1),52);
-  if(tx[i]!=null)s+=`<circle cx="${cx(i)}" cy="${ty(tx[i])}" r="4.5" fill="#e30613"/><text class="tv" x="${cx(i)}" y="${ty(tx[i])-11}" text-anchor="middle">${r0(tx[i])}°</text>`;
-  if(tn[i]!=null)s+=`<circle cx="${cx(i)}" cy="${ty(tn[i])}" r="4.5" fill="#0a5fb4"/><text class="tn" x="${cx(i)}" y="${ty(tn[i])+21}" text-anchor="middle">${r0(tn[i])}°</text>`;
+  if(tx[i]!=null)s+=`<circle cx="${cx(i)}" cy="${ty(tx[i])}" r="4.5" class="px"/><text class="tv" x="${cx(i)}" y="${ty(tx[i])-11}" text-anchor="middle">${r0(tx[i])}°</text>`;
+  if(tn[i]!=null)s+=`<circle cx="${cx(i)}" cy="${ty(tn[i])}" r="4.5" class="pn"/><text class="tn" x="${cx(i)}" y="${ty(tn[i])+21}" text-anchor="middle">${r0(tn[i])}°</text>`;
   const es=ens[i]&&ens[i].snowfall_sum;
   if(es&&es.p90>=1)s+=`<line class="whis" x1="${cx(i)+cw*.36}" x2="${cx(i)+cw*.36}" y1="${S1-sy(es.p10)}" y2="${S1-sy(es.p90)}"/>`;
   const fzv=fz[dy.time[i]];
-  if(fzv!=null&&(dy.precipitation_sum[i]??0)>=1)s+=`<text class="sl" x="${cx(i)}" y="${S1+20}" text-anchor="middle">${Math.max(0,Math.round((fzv-300)/100)*100).toLocaleString('de-AT')}</text>`;
+  if(fzv!=null&&(dy.precipitation_sum[i]??0)>=1)s+=`<text class="sl" x="${cx(i)}" y="${S1+20}" text-anchor="middle">${Math.max(0,Math.round((fzv-300)/100)*100).toLocaleString('de-DE')}</text>`;
   if(NOTES[dy.time[i]])s+=`<circle class="nt" cx="${cx(i)+cw/2-11}" cy="14" r="4.5"/>`;
   if(sn[i]>=0.5)s+=`<rect class="bar" x="${cx(i)-cw*.28}" y="${S1-bh}" width="${cw*.56}" height="${bh}" rx="3"/><text class="sv" x="${cx(i)}" y="${S1-bh-6}" text-anchor="middle">${r0(sn[i])}</text>`;
   s+='</g>';
  }
  s+=`<line class="base" x1="0" x2="${W}" y1="${S1}" y2="${S1}"/>`;
  el.innerHTML=`<svg width="${W}" height="${H+12}" viewBox="0 0 ${W} ${H+12}" role="img" aria-label="16-Tage-Prognose mit Höchst- und Tiefsttemperatur und Neuschnee">${s}</svg>`;
- if(!picked)el.scrollLeft=Math.max(0,(pick+.5)*cw-el.clientWidth/2);
+ if(!picked||zeigTag)el.scrollLeft=Math.max(0,(pick+.5)*cw-el.clientWidth/2);if(el.clientWidth)zeigTag=false;
  el.firstChild.addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();pick=Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/cw)));picked=true;drawChart();drawDay()});
 }
 function roadLevel(d,i){
@@ -1011,10 +1119,10 @@ function drawDay(){
   eb=`<div class="ensbox"><b>Bandbreite aus ${es.n} ECMWF-Läufen:</b> Neuschnee ${r0(es.p10)} bis ${r0(es.p90)} cm, Höchstwert ${r0(e.temperature_2m_max.p10)} bis ${r0(e.temperature_2m_max.p90)}°. In ${Math.round(es.ge5*100)} % der Läufe fallen mindestens 5 cm.</div>`}
  if(fz!=null&&(dy.precipitation_sum[i]??0)>=1)kv.push(['Schneefallgrenze ca.',`${m100(Math.max(0,fz-300))}<span>m</span>`]);
  const nb=`<div class="dnote"><label for="dnote">Eure Notiz für diesen Tag (bleibt nur auf diesem Gerät)</label><input id="dnote" data-day="${t}" maxlength="120" placeholder="z. B. Hochfügen, Hütte reserviert" value="${esc(NOTES[t]||'')}"></div>`;
- el.innerHTML=`<div><span class="kicker" style="margin-bottom:6px">${esc(p.note)}${isTrip(t)?' · Urlaubstag':''}${i===bestIdx&&sel==='berg'?(bestOk?' · bester Skitag':' · am ehesten geeignet'):''}${i>=7?' · Trend':''}</span><h3>${i===0?'Heute':i===1?'Morgen':WDL[dt.getDay()]}, ${dt.getDate()}.${dt.getMonth()+1}.</h3><div class="wx">${icon(k,36)}${esc(txt)}</div>${extra}</div><div class="kv">${kv.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>${eb}${nb}`;
+ el.innerHTML=`<div><span class="kicker">${esc(p.note)}${isTrip(t)?' · Urlaubstag':''}${i===bestIdx&&sel==='berg'?(bestOk?' · bester Skitag':' · am ehesten geeignet'):''}${i>=7?' · Trend':''}</span><h3>${i===0?'Heute':i===1?'Morgen':WDL[dt.getDay()]}, ${dt.getDate()}.${dt.getMonth()+1}.</h3><div class="wx">${icon(k,36)}${esc(txt)}</div>${extra}</div><div class="kv">${kv.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>${eb}${nb}`;
 }
 $('daycard').addEventListener('input',e=>{const f=e.target;if(f.id!=='dnote')return;const v=f.value.trim();if(v)NOTES[f.dataset.day]=v;else delete NOTES[f.dataset.day];store.set('notes',NOTES)});
-$('daycard').addEventListener('change',e=>{if(e.target.id==='dnote'){drawChart();drawSum()}});
+$('daycard').addEventListener('change',e=>{if(e.target.id==='dnote'){drawChart();drawHero();drawZeit();drawTage()}});
 // Am Tag vor Sonn- und Feiertagen: fast alle Geschäfte haben dann zu
 function drawEinkauf(){
  const el=$('einkauf');if(typeof einkauf!=='function')return;const z=viLocal(Date.now()),e=einkauf({day:z.slice(0,10),min:+z.slice(11,13)*60+ +z.slice(14,16)});
@@ -1056,11 +1164,11 @@ function drawPlan(){
  const d=DATA.berg&&DATA.berg.daily;
  if(d){const o={};d.time.forEach((t,i)=>{if(d.temperature_2m_max[i]!=null)o[t]=[wx(d.weather_code[i])[1],d.temperature_2m_min[i],d.temperature_2m_max[i],d.snowfall_sum[i]??0,d.wind_gusts_10m_max[i]??0]});store.set('wtag',{t:Date.now(),d:o})}
  const P=store.get('planinfo',{}),n=viLocal(Date.now()),h=n.slice(0,10),k=Object.keys(P).sort().find(x=>x>h||(x===h&&n.slice(11,13)<17)),q=k&&parseDay(k);
- $('planl').textContent=k?`Tagesplan ${k===h?'heute':WD[q.getDay()]+' '+q.getDate()+'.'+(q.getMonth()+1)+'.'}, ${P[k]}`:'Skitag planen';
+ const t=k?`Tagesplan ${k===h?'heute':WD[q.getDay()]+' '+q.getDate()+'.'+(q.getMonth()+1)+'.'}, ${P[k]}`:'Skitag planen';for(const e of document.querySelectorAll('[data-plan]'))e.textContent=t;
 }
 function drawAll(){
  drawPlan();
- drawHero();drawTabs();drawHours();drawBest();
+ drawTabs();drawHours();drawBest();drawZeit();drawHero();drawTage();
  if(!picked&&sel==='berg'&&bestIdx>=0)pick=bestIdx;
  drawChart();drawDay();drawRoad();
 }
@@ -1152,7 +1260,7 @@ async function loadLift(){
   if(!L.l.length||!L.p.length||!L.u)throw 0;
   LIFT=L;lerr=false;store.set('lift',L);standMerken(L);
  }catch(e){lerr=true}
- drawLift();
+ drawLift();drawHero();drawZeit();
 }
 // nur neu zeichnen, wenn sich etwas geändert hat (sonst gehen Fokus und Scrollstand verloren)
 function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
@@ -1160,7 +1268,7 @@ function drawLift(){
  const el=$('lbox'),lnk=`<a href="${LIFTMAP}" target="_blank" rel="noopener">Offizieller Pistenplan mit Karte</a>`;
  if(!LIFT){setH($('ltabs'),'');setH(el,lerr?`<p class="err">Liftstatus gerade nicht abrufbar.</p><p>${lnk}</p>`:'<p class="m">Lade Liftstatus …</p>');return}
  const day=LIFT.u.slice(0,10),fresh=day===viLocal(Date.now()).slice(0,10),dt=parseDay(day),hhmm=LIFT.u.slice(11,16);
- $('lstamp').textContent=`Lifte und Pisten · Stand ${fresh?'heute':WD[dt.getDay()]+' '+dt.getDate()+'.'+(dt.getMonth()+1)+'.'}, ${hhmm} Uhr`;
+ $('lstamp').textContent=`Pistenplan der Bergbahnen, Stand ${fresh?'heute':WD[dt.getDay()]+' '+dt.getDate()+'.'+(dt.getMonth()+1)+'.'}, ${hhmm} Uhr`;
  const has=LAREA.filter(([k])=>LIFT.l.concat(LIFT.p).some(x=>larea(x.i)===k));if(!has.some(([k])=>k===lsel))lsel=has[0][0];
  setH($('ltabs'),has.map(([k,n])=>`<button type="button" data-id="${k}" aria-pressed="${k===lsel}">${n}</button>`).join(''));
  const nt=viLocal(Date.now()),nm=+nt.slice(11,13)*60+ +nt.slice(14,16),H=LHRS[lsel],before=H&&nm<H[0],after=H&&nm>=H[1],live=fresh&&!before&&!after;
@@ -1177,6 +1285,7 @@ function drawLift(){
   return(o.length?`<h4><i class="light ${live?'g':'n'}"></i>${live?'Offen':'Zuletzt offen'}</h4><ul class="chips">${o.map(x=>li(x,ps)).join('')}</ul>`:'')+(z.length?`<h4><i class="light ${live?'r':'n'}"></i>Nicht offen</h4><ul class="chips off">${z.map(x=>li(x,ps)).join('')}</ul>`:'')};
  const con=LIFT.l.find(x=>x.i==='23404');
  setH($('neu'),standText(LIFT,x=>esc((LIFT.p.includes(x)?'Piste ':'')+x.t)));
+ const ne=standNeu(LIFT),na=ne?ne.auf.length:0,nz=ne?ne.zu.length:0;$('wlift').textContent=na||nz?`Neu: ${[na&&na+' offen',nz&&nz+' zu'].filter(Boolean).join(', ')}`:'Hochzillertal und Hochfügen, jede Piste einzeln';
  const val=q.filter(x=>/Talabfahrt/.test(x.u)&&(lsel!=='hf'));
  setH(el,`${!fresh||lerr?`<p class="err" style="margin-bottom:12px">${fresh?'Gerade nicht abrufbar, das ist der letzte gespeicherte Stand.':'Dieser Stand ist nicht von heute. Bitte im offiziellen Pistenplan nachsehen.'}</p>`:''}
  ${fresh&&!live?`<p class="lend"><b>${after?'Betrieb für heute beendet':'Noch kein Betrieb'}</b> ${after?`Laut Schneebericht bis ${lhm(H[1])} Uhr. Die Angaben sind von heute, ${hhmm} Uhr.`:`Laut Schneebericht ab ${lhm(H[0])} Uhr. Bis dahin kann sich der Stand von ${hhmm} Uhr noch ändern.`}</p>`:''}
@@ -1192,7 +1301,7 @@ $('ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 
 /* Skibus: nächste Abfahrt an der selbst gewählten Haltestelle und zurück ab Talstation */
 const haltEl=$('halt');haltEl.innerHTML=busWahl(store.get('halt',''));
-haltEl.addEventListener('change',()=>{store.set('halt',haltEl.value);drawBus()});
+haltEl.addEventListener('change',()=>{store.set('halt',haltEl.value);drawBus();drawZeit()});
 function drawBus(){
  const v=viLocal(Date.now()),n={day:v.slice(0,10),min:+v.slice(11,13)*60+ +v.slice(14,16)},H=busHalt(store.get('halt','')),R=H?H.b:BUS[1];
  const col=(kopf,x,an,zug)=>x.h?`<small>${kopf}</small><b>${x.h}</b><span>${[x.t,an?'an '+an:''].filter(Boolean).join(', ')}</span>${x.w.length?`<small>danach ${x.w.slice(0,4).join(', ')}</small>`:`<small>letzter für heute</small>`}`
@@ -1202,33 +1311,17 @@ function drawBus(){
  if(H){const L=busHin(H),x=busNaechste(L.map(y=>y.t),H.b,n),t=x.h;hin=col('Ab '+esc(H.n),x,t&&L.find(y=>y.t===t).an,zh?`, nächster Zug ab Ried ${zh}`:'')}
  const z=busNaechste(R.r,R,n),Z=ried&&!z.h?zugZur(n):[];
  const rueck=Z.length?`<small>Ab Bahnhof</small><b>${Z[0].t}</b><span>${[Z[0].bus?'Linienbus 8330':'Zug',busAb(Z[0].t,n.min)].filter(Boolean).join(', ')}</span><small>${Z.length>1?`danach ${Z.slice(1,5).map(y=>y.t+(y.bus?' (Bus)':'')).join(', ')}`:'letzter für heute'}. Skibus ${z.t}.</small>`:col('Ab Talstation',z);
+ $('wbus').textContent=H?`Eure Haltestelle: ${H.n}`:'Haltestelle wählen, dann steht der Bus oben in der Zeitachse';
  setH($('busbox'),`<div>${hin}</div><div>${rueck}</div>`);
  setH($('busnote'),`${H?`Linie ${H.b.l}, ${esc(H.b.n)}. `:''}Letzter Skibus zurück um 18:00 Uhr.${ried?' Zwischendurch und danach fährt die Zillertalbahn ab Bahnhof Kaltenbach-Stumm, zuletzt um 20:11 Uhr. In Ried hält sie nur, wenn ihr den Halteknopf drückt.':''} Mit dem Superskipass kostenlos. Fahrplan 2026/27 der Bergbahn.`);
-}
-
-/* Reihenfolge nach Reisephase: vor dem Urlaub zählt die Prognose, danach was heute offen ist */
-function orderPage(){
- const t=todayStr(),travel=!!trip.arr&&(t===trip.arr||t===trip.dep),on=isTrip(t);
- const o=(trip.arr&&t<trip.arr&&!travel?['stunden','prognose','webcams','bus','lifte']:['stunden','bus','lifte','webcams','prognose']).concat('strasse','lawine','liste');
- const m=document.querySelector('main'),nav=document.querySelector('.nav');
- if([...m.children].map(x=>x.id).join()===o.join())return;
- for(const id of o){m.appendChild($(id));nav.appendChild(nav.querySelector(`[href="#${id}"]`))}
 }
 
 /* Lawine */
 const AV_REG=[{id:'AT-07-16',label:'Hochzillertal und Hochfügen',note:'Region Tuxer Alpen Ost'}];
 const AV_LVL={low:[1,'gering'],moderate:[2,'mäßig'],considerable:[3,'erheblich'],high:[4,'groß'],very_high:[5,'sehr groß']};
 const AV_PROB={new_snow:'Neuschnee',wind_slab:'Triebschnee',persistent_weak_layers:'Altschnee',wet_snow:'Nassschnee',gliding_snow:'Gleitschnee',favourable_situation:'günstige Situation',cornices:'Wechten'};
-const elev=e=>{if(!e)return'';const v=x=>x==='treeline'?'Waldgrenze':Number(x).toLocaleString('de-AT')+' m';return e.lowerBound?'oberhalb '+v(e.lowerBound):e.upperBound?'unterhalb '+v(e.upperBound):''};
-// Kachel auf Heute: eine Stufe nur, solange der Bericht gilt. Gespeicherte Berichte bekommen ihre Uhrzeit dazu
+const elev=e=>{if(!e)return'';const v=x=>x==='treeline'?'Waldgrenze':Number(x).toLocaleString('de-DE')+' m';return e.lowerBound?'oberhalb '+v(e.lowerBound):e.upperBound?'unterhalb '+v(e.upperBound):''};
 let avTry=0;const avOld=a=>Date.now()>=(a.bis||0);
-function avTile(){
- if(!AVAL)return null;
- if(AVAL.err)return['–','gerade nicht abrufbar'];
- if(!AVAL.hz)return null;
- if(avOld(AVAL))return['–','Bericht abgelaufen'+(AVAL.bis?`, galt bis ${dstamp(AVAL.bis)}`:'')];
- return[`<i class="lv l${AVAL.hz}">${AVAL.hz}</i>`,AVAL.hzt+(AVAL.alt?`, gespeichert ${dstamp(AVAL.alt)}`:'')];
-}
 async function loadAval(){
  const el=$('aval');avTry=Date.now();
  try{
@@ -1253,7 +1346,7 @@ async function loadAval(){
   if(c&&c.html){AVAL={...c.a,alt:c.t};el.innerHTML=`<p class="err" style="grid-column:1/-1">Offline: gespeicherter Bericht von ${dstamp(c.t)}. ${avOld(AVAL)?'Er ist abgelaufen, die Gefahr kann jetzt höher sein.':'Gültigkeit unten beachten.'}</p>`+c.html}
   else{AVAL={err:true};el.innerHTML='<p class="err">Lawinenbericht gerade nicht abrufbar. Bitte direkt auf lawinen.report nachsehen.</p>'}
  }
- drawHero();
+ drawZeit();
 }
 
 /* Webcams */
@@ -1263,27 +1356,28 @@ function camList(){return CAMS.concat(own.map(u=>({grp:'Eigene',title:'Eigene We
 function drawCams(){
  let g='';
  $('cams').innerHTML=camList().map(c=>(c.grp!==g?`<h3 class="cgrp">${esc(GRP[g=c.grp])}</h3>`:'')+`<figure class="cam${c.px?' pano':''}">
-  <img alt="Webcam ${esc(c.title)}"${c.px?` data-page="${esc(c.page)}"`:''} data-src="${esc(c.img)}" data-big="${esc(c.big)}">
+  <img loading="lazy" alt="Webcam ${esc(c.title)}"${c.px?` data-page="${esc(c.page)}"`:''} data-src="${esc(c.img)}" data-big="${esc(c.big)}">
   <span class="msg">Bild gerade nicht ladbar</span>
   <figcaption class="cap"><b>${esc(c.title)}</b>${esc(c.sub)}${c.px?`<span data-px="${c.px}"></span>`:''} · <a href="${esc(c.page)}" target="_blank" rel="noopener">${c.px?'drehen (Panomax)':'Verlauf'}</a>${c.own?` · <a href="#" data-del="${esc(c.img)}">entfernen</a>`:''}</figcaption></figure>`).join('');
- refreshCams();
+ drawWahl();refreshCams();
 }
 // Aufnahmezeit einer Panomax-Kamera, alte Bilder mit Datum
 async function pxZeit(e){
  try{const r=await fetch(`https://api.panomax.com/1.0/cams/${e.dataset.px}/images/recent`);if(!r.ok)throw 0;const t=viLocal((await r.json()).image.timestampIso),d=t.slice(0,10);
   e.textContent=`, ${d===viLocal(Date.now()).slice(0,10)?'':'alt: '+(+d.slice(8))+'.'+(+d.slice(5,7))+'., '}${t.slice(11,16)} Uhr`}catch{e.textContent=''}
 }
-let camsDue=false;
-function refreshCams(){
- // Bilder nur laden, wenn man sie auch sieht
- camsDue=page!=='heute';if(camsDue)return;
+const camsDue={};
+// Bilder nur laden, wenn man sie auch sieht
+function refreshCams(){camsDue.heute=camsDue.webcams=true;camLoad()}
+function camLoad(){
+ if(!camsDue[page]||document.hidden)return;camsDue[page]=false;
+ if(page==='heute'){heroImg();for(const im of $('wahl').querySelectorAll('img'))im.src=bust(im.dataset.src);return}
  document.querySelectorAll('[data-px]').forEach(pxZeit);
  document.querySelectorAll('.cam img').forEach(im=>{
   const box=im.parentElement;
   im.onerror=()=>box.classList.add('bad');im.onload=()=>box.classList.remove('bad');
   im.src=bust(im.dataset.src);
  });
- heroImg();
 }
 function openLb(src,alt){$('lbimg').src=bust(src);$('lbimg').alt='Webcam '+alt;$('lb').classList.add('open');$('lbx').focus()}
 function closeLb(){$('lb').classList.remove('open');$('lbimg').removeAttribute('src')}
@@ -1303,14 +1397,14 @@ $('check').innerHTML=CHECK.map((t,i)=>`<li><label><input type="checkbox" data-k=
 $('check').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;store.set('check',ticks)});
 
 for(const b of document.querySelectorAll('[data-reload]'))b.addEventListener('click',()=>{omPause=0;loadAll();refreshCams();loadAval();loadLift();loadMeas();loadWarn()});
-drawPage();drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;orderPage();drawAll();drawBus();drawLift();drawWarn();drawEinkauf();loadAll();loadAval();loadLift();loadMeas();loadWarn();
+drawPage();drawCount();drawCams();if(useCache())stand(`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`);drawAll();drawBus();drawLift();drawWarn();drawEinkauf();loadAll();loadAval();loadLift();loadMeas();loadWarn();
 {const e=target(location.hash.slice(1));if(e)e.scrollIntoView()}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden){loadLift();loadMeas();loadWarn()}},10*6e4);
 // Betriebszeit und Alter der Messwerte hängen an der Uhr: ohne Netzabruf neu bewerten
-function tick(){if(!document.hidden){if(AVAL&&AVAL.hz&&avOld(AVAL)&&Date.now()-avTry>10*6e4)loadAval();drawBus();drawLift();drawHero();drawMeas();drawRoad();drawWarn();drawEinkauf()}}
+function tick(){if(!document.hidden){if(AVAL&&AVAL.hz&&avOld(AVAL)&&Date.now()-avTry>10*6e4)loadAval();drawBus();drawLift();drawZeit();drawHero();drawTage();drawMeas();drawRoad();drawWarn();drawEinkauf();camLoad()}}
 setInterval(tick,6e4);
-let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();orderPage();loadAll();loadLift();loadMeas();loadWarn();loadAval();refreshCams()}});
+let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();loadAll();loadLift();loadMeas();loadWarn();loadAval();refreshCams()}});
 }
 </script>
 </body>
