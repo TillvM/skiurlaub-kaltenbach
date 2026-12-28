@@ -55,6 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;display:flex;align-items:center;gap:7px;border:0;border-radius:99px;min-height:44px;padding:0 15px;background:#fff;color:#131a3c;font-size:15px;font-weight:600;box-shadow:0 1px 4px rgba(19,26,60,.28)}
 .chips button[aria-pressed=false]{background:rgba(255,255,255,.93);color:#4d5863;font-weight:500}
+.chips{clip-path:inset(0 0 3px calc(max(12px,var(--il)) - 2px) round 25px 0 0 25px)}.chips button[data-k=solo]{position:sticky;left:0;z-index:1;color:#131a3c;background:#fff;font-weight:600;box-shadow:0 0 0 2px #131a3c,0 1px 4px rgba(19,26,60,.28)}.chips button[data-k=solo][aria-pressed=true]{background:#131a3c;color:#fff}
 .chips i{width:10px;height:10px;border-radius:50%;background:#b8c2cb}.chips button[aria-pressed=true] i{background:var(--c,#131a3c)}
 .ctl{position:fixed;right:max(12px,var(--ir));top:calc(var(--top) + env(safe-area-inset-top) + 70px);z-index:10;display:grid;gap:8px}
 .ctl button{width:48px;height:48px;border:0;border-radius:16px;background:#fff;color:#131a3c;display:grid;place-items:center;font-weight:700;font-size:15px;box-shadow:0 1px 4px rgba(19,26,60,.28)}
@@ -130,7 +131,7 @@ progress{width:100%;height:10px;accent-color:var(--link)}
 @media(min-width:900px){
  #sheet{top:calc(var(--top) + 12px);bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,var(--il));right:auto;width:400px;height:auto;max-height:none;border-radius:16px}
  .grip{display:none}.body{padding:18px 18px 24px}
- .chips{left:calc(420px + var(--il));right:calc(58px + max(12px,var(--ir)));padding-inline:12px}#attr{left:auto;right:0;bottom:0;padding:3px max(9px,var(--ir)) 3px 9px;border-radius:6px 0 0}
+ .chips{clip-path:inset(0 0 3px 10px round 25px 0 0 25px);left:calc(420px + var(--il));right:calc(58px + max(12px,var(--ir)));padding-inline:12px}#attr{left:auto;right:0;bottom:0;padding:3px max(9px,var(--ir)) 3px 9px;border-radius:6px 0 0}
 }
 @media(prefers-reduced-motion:reduce){#sheet,#attr{transition:none}}
 .nogl #map,.nogl .chips,.nogl .ctl,.nogl #attr{display:none}.nogl #sheet{top:calc(var(--top) + env(safe-area-inset-top));bottom:calc(var(--bot) + env(safe-area-inset-bottom));left:0;right:0;width:auto;height:auto;max-height:none;border-radius:0}.nogl .grip{display:none}.nogl .body{padding:18px max(18px,var(--ir)) 24px max(18px,var(--il))}
@@ -309,15 +310,18 @@ function push(){
 }
 const LAY={piste:['fl','pc','pv','pz','po','pn','psel'],lift:['lc','lz','lo','ls','ln','lsel'],huette:['hu'],cam:['cam'],skiline:['ski'],wetter:['temp'],rodel:['ro'],loipe:['nlc','nl'],e:['tale'],b:['talb'],l:['tall'],m:['talm'],s:['tals'],v:['talv'],t:['talh'],bus:['bus']};
 const BERG=['piste','lift','huette','cam','wetter','skiline','rodel','loipe'],TALL=['e','b','s','l','loipe','t','v','m','bus'];
+// „Nur eins“: Es ist genau eine Art zu sehen, je Ansicht gemerkt. Die normale Auswahl in on bleibt dabei unverändert
+const solo=Object.assign({a:0,berg:'huette',tal:'e'},store.get('ksolo',{}));
+const an=k=>solo.a&&k!=='offen'?solo[view]===k:!!on[k];
 function vis(){
  if(!map||!map.getLayer('snow'))return;
  const b=view==='berg',v=(i,x)=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',x?'visible':'none');
  v('snow',b&&!sat);v('sat',sat);v('road',!b&&!sat);v('tint',b&&!sat);v('gi',b);v('ort',b);
- for(const k in LAY)for(const i of LAY[k])v(i,!!on[k]&&((b?BERG:TALL).includes(k)||(k==='lift'&&i!=='ln')));
- v('bus',b||!!on.bus);talh();
+ for(const k in LAY)for(const i of LAY[k])v(i,an(k)&&((b?BERG:TALL).includes(k)||(k==='lift'&&i!=='ln')));
+ v('bus',b?!solo.a:an('bus'));talh();
 }
 // Pfoten im Tal immer, am Berg nur, solange eine Seite mit Orten im Tal offen ist
-function talh(){if(map&&map.getLayer('talh'))map.setLayoutProperty('talh','visibility',on.t&&(view==='tal'||/^(hd|r):/.test(sel||''))?'visible':'none')}
+function talh(){if(map&&map.getLayer('talh'))map.setLayoutProperty('talh','visibility',(view==='tal'?an('t'):on.t)&&(view==='tal'||/^(hd|r):/.test(sel||''))?'visible':'none')}
 
 /* ---------- Karte aufbauen ---------- */
 const HOME={
@@ -688,7 +692,7 @@ function vBus(){
  <div class="btns">${ext(BUSPDF,'Original-Fahrplan (PDF)',1)}<button type="button" class="btn" data-o="b:bahn">Zillertalbahn</button></div><p class="src">Fahrplan 2026/27 der Bergbahn, abgeschrieben am 26.12.2026. Im Zweifel gilt das Original.</p>`;
 }
 function vTal(){
- const O=['','Kaltenbach','Stumm','Ried','Aschau'],H=vHalt();
+ const O=['','Kaltenbach','Stumm','Ried','Aschau','Hart','Fügenberg'].filter(o=>!o||D.tal.some(t=>t.o===o)),H=vHalt();
  const fr=k=>k.includes('s')||k.includes('v'),L=k=>D.tal.map((t,i)=>({t,i})).filter(x=>k.includes(x.t.k)&&(!ort||fr(k)||x.t.o===ort));
  const zl=({t,i})=>row('r:'+i,esc(t.n),esc([t.x,ort&&!fr(t.k)?'':t.o].filter(Boolean).join(' · '))+(t.z?`<br>${esc(t.z)}`:'')+`<span class="hz">${D.auf?offT(t):''}${'eb'.includes(t.k)?hundT(t):''}</span>`,t.m?ext(t.m,'Menü'):'');
  return`<div><h2>Im Tal</h2><p class="m">Essen, Einkaufen, Freizeit und Skibus rund um Kaltenbach</p></div>
@@ -731,7 +735,18 @@ function draw(force){
 function chips(){
  const C={piste:['Pisten','#e30613'],lift:['Lifte','#5b2a9d'],huette:['Hütten','#131a3c'],cam:['Webcams','#0a5fb4'],wetter:['Wetter','#5aa2e0'],skiline:['Skiline','#c2256e'],rodel:['Rodeln','#8a4b14'],loipe:['Loipen, Wege','#00838f'],e:['Essen','#131a3c'],b:['Après-Ski','#a8327e'],l:['Einkaufen','#1c7a43'],m:['Arzt','#c4151c'],s:['Freizeit','#00708a'],v:['Verleih, Skischule','#4353b5'],bus:['Bus und Bahn','#b35900'],t:['Mit Hund','#7a4a1e']};
  const K=view==='berg'?['offen',...BERG]:TALL;
- $('chips').innerHTML=K.map(k=>k==='offen'?`<button type="button" data-k="offen" aria-pressed="${!!on.offen}" style="--c:#2f9e55"><i></i>Nur offene</button>`:`<button type="button" data-k="${k}" aria-pressed="${!!on[k]}" style="--c:${C[k][1]}"><i></i>${C[k][0]}</button>`).join('');
+ $('chips').innerHTML=`<button type="button" data-k="solo" aria-pressed="${!!solo.a}">Nur eins</button>`+K.map(k=>k==='offen'?`<button type="button" data-k="offen" aria-pressed="${!!on.offen}" style="--c:#2f9e55"><i></i>Nur offene</button>`:`<button type="button" data-k="${k}" aria-pressed="${an(k)}" style="--c:${C[k][1]}"><i></i>${C[k][0]}</button>`).join('');
+}
+function chipTipp(k){
+ const B=[...$('chips').children],von=k=>B.find(b=>b.dataset.k===k);
+ if(k==='solo'){solo.a=solo.a?0:1;store.set('ksolo',solo)}
+ else if(solo.a&&k!=='offen'){solo[view]=k;store.set('ksolo',solo)}
+ else{on[k]=on[k]?0:1;store.set('kon',on)}
+ for(const b of B)b.setAttribute('aria-pressed',b.dataset.k==='solo'?!!solo.a:an(b.dataset.k));
+ vis();push();
+ if(k!=='solo')return;const w=von(solo[view]);
+ if(solo.a&&w){const c=$('chips'),x=w.offsetLeft-von('solo').offsetWidth-28;if(w.offsetLeft+w.offsetWidth>c.scrollLeft+c.clientWidth||x<c.scrollLeft)c.scrollTo({left:x,behavior:'smooth'})}
+ toast(solo.a?`Nur ${w?w.textContent:'eine Art'}. Tippe an, was du allein sehen willst.`:'Wieder deine normale Auswahl.');
 }
 
 /* ---------- Treffpunkt: steht nur im Link, nirgends auf einem Server ---------- */
@@ -1058,7 +1073,7 @@ function read(first){
  if(map&&map.getLayer('snow')){vis();mark();if(ch)terrain();if(s)focus(s);else if(ch||first)go(HOME[v]())}
 }
 addEventListener('popstate',()=>{if(!quiet)read()});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;on[k]=on[k]?0:1;store.set('kon',on);b.setAttribute('aria-pressed',!!on[k]);vis();push()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chipTipp(b.dataset.k)});
 $('body').addEventListener('click',e=>{
  const o=e.target.closest('[data-o]');if(o){trotz=false;open(o.dataset.o,false,'r'in o.dataset);return}
  const p=e.target.closest('[data-pl]');if(p){plTipp(p.dataset.pl);return}

@@ -17,12 +17,14 @@ const ozWT=['So','Mo','Di','Mi','Do','Fr','Sa'],ozUhr=m=>`${m/60|0}${m%60?':'+St
 /* Zeiten eines Hauses in karte-daten.json: oz [["12345",von,bis],…] mit 0 = Sonntag und Minuten ab Mitternacht, bis fehlt = Schluss unbekannt.
    fe: 'z' feiertags zu, 'a' feiertags wie sonst, '0' feiertags wie sonntags. Ohne fe sind Geschäfte, Ärzte und Apotheken feiertags zu.
    zu [von,bis] = Urlaub, od = bis zu diesem Tag ohne Ruhetag, ku = die Zeiten gelten für die Küche,
+   wb [Wochentag,Tag] = dieser Wochentag gilt nur bis zu diesem Tag, danach ist er Ruhetag,
    sb = Sonntagszeiten gelten nur bis zu diesem Tag, kz = Küchenzeiten wie oz, sz = letzter Tag der Saison */
 const feZ=t=>(t.fe||('lmt'.includes(t.k)?'z':'a'))==='z';
 function ozTag(t,d){
  if(!t.oz)return null;if(t.sz&&d>t.sz)return[];if(t.zu&&d>=t.zu[0]&&d<=t.zu[1])return[];
  let w=String(wTag(d));if(feiertag(d)){if(feZ(t))return[];if(t.fe==='0')w='0'}
  if(t.sb&&d>t.sb&&w==='0')return[];
+ if(t.wb&&d>t.wb[1]&&w===t.wb[0])return[];
  return t.oz.filter(q=>q[0].includes(w)||(t.od&&d<=t.od)).map(q=>[q[1],q[2]]).sort((a,b)=>a[0]-b[0]);
 }
 function offenStat(t,n){
