@@ -11,6 +11,10 @@ const BUS=[
   ['Hotel Wiesenhof','8:00','8:30','9:05','9:40','10:15','11:50'],['Komerhof','8:00','8:30','9:05','9:40','10:15','11:50'],['Kreuzung Neubauweg','8:01','8:31','9:06','9:41','10:16','11:51'],['Gästehaus Kupfner','8:02','8:32','9:07','9:42','10:17','11:52'],['Campingplatz','8:04','8:34','9:09','9:44','10:19','11:54'],['Talstation','8:06','8:36','9:11','9:47','10:21','11:57']]},
  {l:'4',n:'Aschau',a:'2026-12-19',b:'2027-04-04',r:HALF,x:['13:50','14:20','14:50','15:20','15:50','16:20','16:50','17:20','17:50']},
  {l:'5',n:'Uderns, Fügen, Strass',a:'2026-12-20',b:'2027-04-02',sa:1,r:['13:45','14:45','15:15','15:45','16:15','16:45','17:45']}];
+// Linie 4 vom Ende der Skiroute Aschau zur Talstation, nur bei offener Skiroute (laut Bergbahn voraussichtlich 26.12. bis 7.3.):
+// [Abfahrt, Ankunft] in Minuten, ab 11:30 Uhr jede Viertelstunde bis 18:15 Uhr
+const SKIR=[[498,506],[531,540],[569,578],[590,599],[600,610],[615,625],[626,635],[630,640],[645,655],[660,670],[675,685],[686,695],...Array.from({length:28},(_,i)=>690+15*i).map(t=>[t,t+(t<840?10:t%30?15:20)])];
+const skirBus=m=>SKIR.find(x=>x[0]>=m)||null;
 /* Zillertalbahn und Linienbus 8330, Fahrplan der Zillertaler Verkehrsbetriebe vom 13.12.2026 bis 11.12.2027,
    übertragen am 26.12.2026. Ohne Dampfzug. Die Haltestelle Ried ist ein Bedarfshalt.
    f = nur Freitag und Samstag, wenn Werktag */

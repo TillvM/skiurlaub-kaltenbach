@@ -43,13 +43,15 @@ function route(A,B,L){
  wegM.set(k,r);return r;
 }
 // Einen Weg abfahren: t Startzeit in Minuten, an Anstehen je Lift, te Tempo. Vor der Öffnung wird am Lift gewartet.
-// frei = für eine Frist: ohne Öffnungszeiten, und eine gemessene Liftfahrt zählt nur, wenn sie länger dauert als hinterlegt
+// frei = für eine Frist: ohne Öffnungszeiten, und eine gemessene Liftfahrt zählt nur, wenn sie länger dauert als hinterlegt.
+// Skibus: nach Fahrplan, für eine Frist 15 min Warten und 20 min Fahrt. o.bus = Minuten bis zur Haltestelle
 function laufen(w,t,an,te,frei){
  const o={lifte:[],spaet:null,frueh:null,km:0,hm:0};let x=t*60;
  for(const e of w.way){
   if(e.k===1||e.k===2){const l=D.lifte[e.p],[a,b]=lzeit(l);x+=(e.w||0)+an*60;
    if(!frei&&x<a*60){o.frueh=o.frueh||l;x=a*60}if(!frei&&!o.spaet&&x>b*60)o.spaet=l;
    o.lifte.push([l,x/60]);x+=frei?Math.max(liftS(e.p),D.netz.z[e.p]):liftS(e.p)}
+  else if(e.k===5){const q=!frei&&t>=450&&typeof skirBus==='function'&&skirBus(x/60+2);o.bus=x/60-t;x=q?q[1]*60:x+(frei?2100:1500)}
   else if(e.k===0){const s=secs(e)-(e.w||0);x+=(e.w||0)+(e.m?s:s/te);o.km+=e.L;if(e.h)o.hm+=Math.max(0,e.h[0]-e.h[e.h.length-1])}
   else x+=secs(e)}
  o.t=x/60-t;return o;
@@ -58,14 +60,14 @@ function laufen(w,t,an,te,frei){
 // Eigene Messwerte zählen nur, wenn ihr langsamer seid oder länger ansteht. So bleibt die Frist auf der sicheren Seite
 const heimAn=()=>Math.max(ANS,mein().an),heimTe=()=>Math.min(1,(mein().te||100)/100);
 function spaetestens(w,an=ANS,te=1){
- const d=laufen(w,0,Math.max(an,heimAn()),Math.min(te,heimTe()),true);let s=ABEND-d.t,e=null;for(const[l,x]of d.lifte)if(lzeit(l)[1]-x<s){s=lzeit(l)[1]-x;e=l}
+ const d=laufen(w,0,Math.max(an,heimAn()),Math.min(te,heimTe()),true);let s=ABEND-(d.bus??d.t),e=null;for(const[l,x]of d.lifte)if(lzeit(l)[1]-x<s){s=lzeit(l)[1]-x;e=l}
  return{ab:Math.floor((s-RES)/5)*5,e,t:d.t};
 }
 // Eine Piste ganz abfahren: vom höchsten Punkt, von dem es durchgeht, bis ganz unten
 const abM=new Map();
 function abfahrt(i){
  if(abM.has(i))return abM.get(i);const g=graph(),aus=new Map(),V=new Set();let b=null;
- for(const e of g.E)if(e.k===0&&e.p===i){aus.has(e.a)?aus.get(e.a).push(e):aus.set(e.a,[e]);V.add(e.a);V.add(e.b)}
+ for(const e of g.E)if(e.k===0&&e.p===i&&!e.x){aus.has(e.a)?aus.get(e.a).push(e):aus.set(e.a,[e]);V.add(e.a);V.add(e.b)}
  for(const s of aus.keys()){const d=new Map([[s,0]]),pre=new Map(),O=new Set([s]);
   while(O.size){let u=null;for(const v of O)if(u===null||d.get(v)<d.get(u))u=v;O.delete(u);for(const e of aus.get(u)||[]){const n=d.get(u)+secs(e)+(e.m?e.L:0);if(n<(d.get(e.b)??1e12)){d.set(e.b,n);pre.set(e.b,e);O.add(e.b)}}}
   for(const v of d.keys()){const hm=g.N[s][2]-g.N[v][2];if(v!==s&&(!b||hm>b.hm))b={s,v,hm,pre}}}
@@ -75,7 +77,9 @@ function abfahrt(i){
 }
 
 /* ---------- Rechtzeitig zurück ---------- */
-const imGebiet=()=>me&&near(me.p,[11.83,47.265])<15000&&(!me.alt||me.alt>700)&&near(me.p,TAL)>600;
+// Ende der Skiroute in Aschau, dort hält der Skibus
+const skirZ=()=>{const e=graph().E.find(e=>e.k===5);return e&&e.c[0]};
+const imGebiet=()=>me&&near(me.p,[11.83,47.265])<15000&&(!me.alt||me.alt>700||(z=>!!z&&near(me.p,z)<500)(skirZ()))&&near(me.p,TAL)>600;
 const betrieb=()=>{const n=viNow();return n.day>='2026-12-04'&&n.day<='2027-04-11'&&n.min>=450&&n.min<ABEND};
 function heim(A){const r=route(A,place('tal'),lv);return r&&r.way?{r,...spaetestens(r)}:r}
 // Zeile für die Übersicht: erscheint ab Mittag von selbst, wenn der Standort an ist
@@ -140,7 +144,7 @@ function plMich(){
  if(!me)return null;if(near(me.p,TAL)<=600)return{o:'t',m:0};if(!imGebiet())return null;
  const O=[...D.huetten.map((h,i)=>['h'+i,h.p]),...D.lifte.filter(l=>l.v).flatMap(l=>[['l'+l.i,l.c[0]],['b'+l.i,l.c[l.c.length-1]]])].map(([o,p])=>({o,d:near(me.p,p)})).sort((a,b)=>a.d-b.d),
   P=D.pisten.map((r,i)=>r.i&&abfahrt(i)?{o:'p'+r.i,d:Math.min(...r.c.map(c=>c.length>1?proj(me.p,c).d:1e9))}:null).filter(x=>x&&x.d<=160).sort((a,b)=>a.d-b.d);
- for(const{o}of[...O.filter(x=>x.d<=70),...P,...O.filter(x=>x.d<=400)].slice(0,8)){const Z=plOrt(o),r=route({n:'',p:me.p,h:me.alt||null},Z,3),z=route(Z,place('tal'),3);if(z&&z.way&&r&&r.way)return{o,m:Math.round(laufen(r,0,0,1).t)}}
+ for(const{o}of[...O.filter(x=>x.d<=70),...P,...O.filter(x=>x.d<=400)].slice(0,8)){const Z=plOrt(o),r=route({n:'',p:me.p,h:me.alt||null},Z,3),z=route(Z,place('tal'),3);if(z&&z.way&&r&&r.way&&!r.way.some(e=>e.k===5))return{o,m:Math.round(laufen(r,0,0,1).t)}}
  return null;
 }
 const plAb=()=>{const n=viNow();return n.min<960?n.day:busPlus(n.day)};
@@ -175,7 +179,7 @@ function vorschlagen(art,day,ab=null,fertig=[]){
  for(const x of fertig){if(x.k==='h')war.add(+x.id);else if(x.k==='p'){const r=byId[x.id];oft[r.r+r.g]=(oft[r.r+r.g]||0)+1}}
  // Reicht es von Z um x Uhr noch gemütlich zurück?
  const geht=(Z,x)=>{const r=f(Z,T,LH);return r&&x<=spaetestens(r,an,te).ab-10&&x+laufen(r,x,an,te).t<=945};
- const huette=(g,n)=>{const L=D.huetten.map((h,i)=>({h,i})).filter(({h,i})=>h.a===g&&h.h>1450&&!war.has(i)).map(x=>{const B={n:x.h.n,p:x.h.p,h:x.h.h},r=f(cur,B,l1());if(!r)return null;const d=laufen(r,t,an,te).t,z=t+d,so=SG&&sonnenzeit('h:'+x.i,[x.h.p]).some(v=>v[0]<=z&&v[1]>=z+n*.7);return geht(B,z+n)?{...x,B,d,w:d-(so?12:0)+Math.random()*8}:null}).filter(Boolean).sort((a,b)=>a.w-b.w)[0];
+ const huette=(g,n)=>{const L=D.huetten.map((h,i)=>({h,i})).filter(({h,i})=>h.a===g&&h.h>1450&&!war.has(i)).map(x=>{const B={n:x.h.n,p:x.h.p,h:x.h.h},r=f(cur,B,l1());if(!r)return null;const d=laufen(r,t,an,te).t,z=t+d,so=SG&&sonnenzeit('h:'+x.i,[x.h.p]).some(v=>v[0]<=z&&v[1]>=z+n*.7);return geht(B,z+n)&&plHof(x.h,day,z)&&plHof(x.h,day,z+Math.min(n,45))?{...x,B,d,w:d-(so?12:0)+Math.random()*8}:null}).filter(Boolean).sort((a,b)=>a.w-b.w)[0];
   if(L){P.it.push({k:'h',id:String(L.i),n});war.add(L.i);t+=L.d+n;cur=L.B}return L};
  for(let s=0;s<16;s++){
   const g=art==='hf'?t<hfBis?'hf':'hz':von==='hf'&&t<800?'hf':'hz';
@@ -215,13 +219,17 @@ function plSet(P,zoom){
  plDay=P.day;plWeg=false;plSpeichern(P);sel='d:'+plCode(P);history.replaceState(null,'',hash());const b=$('body'),y=b.scrollTop;draw(true);b.scrollTop=y;if(zoom&&P.it.length)focus(sel);
 }
 // Kurzer Name für einen Weg: Lifte und nummerierte Pisten, ohne Kleinkram
-const plUeber=r=>r.steps.filter(s=>s.k===1||s.k===2||(s.k===0&&D.pisten[s.p].i)).map(s=>s.k===0?'Piste '+D.pisten[s.p].r:D.lifte[s.p].n).filter((x,i,a)=>x!==a[i-1]).map(esc).join(', ');
+const plUeber=r=>r.steps.filter(s=>s.k===1||s.k===2||s.k===5||(s.k===0&&D.pisten[s.p].i)).map(s=>s.k===5?'Skibus Linie 4':s.k===0?'Piste '+D.pisten[s.p].r:D.lifte[s.p].n).filter((x,i,a)=>x!==a[i-1]).map(esc).join(', ');
 function plWetter(day){const w=store.get('wtag',null),x=w&&Date.now()-w.t<1728e5&&w.d[day];return x?`<p class="m">Am Berg: ${esc(x[0])}, ${num(x[1])} bis ${num(x[2])}°${x[3]>=1?`, ${num(x[3])} cm Neuschnee`:''}${x[4]>=50?`, Böen bis ${num(x[4])} km/h`:''}</p>`:''}
+// Zeiten einer Hütte an einem Tag als Text
+const plHz=(h,day)=>(ozTag(h,day)||[]).filter(q=>q[1]!=null).map(q=>`${ozUhr(q[0])}–${ozUhr(q[1])}`).join(' und ')+((ozTag(h,day)||[]).length?' Uhr':'');
+// Hat die Hütte dann offen? Ohne bekannte Zeiten: ja
+const plHof=(h,day,min)=>{const s=typeof offenStat==='function'&&offenStat(h,{day,min:Math.round(min)});return!s||s.k==='auf'};
 function plZeile(P,o,r){
  const x=r.x,a=plAuf===r.i,n=viNow(),jetzt=P.day===n.day&&n.min>=r.t&&n.min<r.e,p=x.k==='p'?byId[x.id]:null,s=p&&stat(p.i,p.g),run=p&&abfahrt(pidx(x.id));
  const so=x.k==='h'&&SG?sonnenzeit('h:'+x.id,[D.huetten[x.id].p]).find(v=>v[1]>r.t+10&&v[0]<r.e-10):null;
  const uk=[p?`${num(run.km*x.n/1000,1)} km, ${num(run.hm*x.n)} Höhenmeter`:x.k==='h'?`Pause${so?`, Sonne ${so[0]>r.t?`ab ${lhm(so[0])}`:`bis ${lhm(so[1])}`}`:''}`:'dort, wo ihr gerade seid'].join('');
- const w=[r.err?'Kein Weg hierher gefunden':'',r.eins?'Von unten kommt ihr nicht direkt wieder hinauf, deshalb nur einmal gerechnet':'',p&&plStat(p.i,p.g)==='c'?s.k==='c'?`Stand jetzt ${s.t}`:'Zuletzt geschlossen':'',r.r&&r.r.z&&r.r.zu.length?`Auf dem Weg nicht offen: ${r.r.zu.map(q=>esc(qname(q))).join(', ')}`:'',r.r&&!r.r.z&&r.r.l>P.l?`Hierher nur über ${r.r.l===2?'rote':'schwarze'} Pisten`:'',r.d&&r.d.frueh?`${esc(r.d.frueh.n)} öffnet erst um ${lhm(lzeit(r.d.frueh)[0])} Uhr`:'',r.d&&r.d.spaet?`${esc(r.d.spaet.n)} ist dann schon zu`:''].filter(Boolean);
+ const w=[r.err?'Kein Weg hierher gefunden':x.k==='h'&&!plHof(D.huetten[x.id],P.day,r.t)?`Hat dann laut Hütte nicht offen${(z=>z?`, geöffnet ${z}`:'')(plHz(D.huetten[x.id],P.day))}`:'',r.eins?'Von unten kommt ihr nicht direkt wieder hinauf, deshalb nur einmal gerechnet':'',p&&plStat(p.i,p.g)==='c'?s.k==='c'?`Stand jetzt ${s.t}`:'Zuletzt geschlossen':'',r.r&&r.r.z&&r.r.zu.length?`Auf dem Weg nicht offen: ${r.r.zu.map(q=>esc(qname(q))).join(', ')}`:'',r.r&&!r.r.z&&r.r.l>P.l?`Hierher nur über ${r.r.l===2?'rote':'schwarze'} Pisten`:'',r.d&&r.d.frueh?`${esc(r.d.frueh.n)} öffnet erst um ${lhm(lzeit(r.d.frueh)[0])} Uhr`:'',r.d&&r.d.spaet?`${esc(r.d.spaet.n)} ist dann schon zu`:''].filter(Boolean);
  const st=(d,t,l,off)=>`<button type="button" data-pl="${d}" aria-label="${l}"${off?' disabled':''}>${t}</button>`;
  return(r.d&&r.d.t>=2?`<li class="weg"><time></time><small>${dauer(r.d.t)} Weg${plUeber(r.r)?': '+plUeber(r.r):''}</small></li>`:'')+
  `<li class="${jetzt?'jetzt':''}${a?' offen':''}"><time>${lhm(auf5(r.t))}</time><div class="was"><button type="button" class="it" data-pl="auf:${r.i}" aria-expanded="${a}"><b>${p?`<i class="no ${p.d}">${esc(p.r)}</i> ${esc(p.n||'Piste')}`:esc(plName(x))}${p&&x.n>1?` <span class="mal">${x.n}×</span>`:''}</b><small>${dauer(r.e-r.t)} · ${uk}</small>${w.map(t=>`<small class="ach">${t}</small>`).join('')}</button>
@@ -333,7 +341,7 @@ function plTipp(c){
   // Läuft der Tag schon, wird nur der Rest vorgeschlagen. Was nach Uhr oder Angabe erledigt ist, bleibt stehen
   if(P.day===n.day&&n.min>505){const h=plHierVor(P),q=me?plMich():null,o=q?q.o:h.uhr,t=Math.min(ABEND,Math.ceil((n.min+5+(q?q.m:0))/5)*5);alt=P.it.slice(0,plTrenne(P,h));
    if(!alt.length&&o==='t'&&t<=840)start=t;ab={i:alt.length,t,o}}
-  const N=vorschlag(plArt,P.day,ab,alt);if(N.it.length<=alt.length)return toast(ab&&ab.t>=(plArt==='hf'?720:810)?'Dafür reicht die Zeit heute nicht mehr':ab&&!(route(plOrt(ab.o),place('tal'),3)||{}).way?'Von hier führt kein Weg zurück zu den Liften':'Gerade ist zu wenig offen für einen Vorschlag');
+  const N=vorschlag(plArt,P.day,ab,alt),zr=ab&&route(plOrt(ab.o),place('tal'),3);if(N.it.length<=alt.length)return toast(zr&&zr.z?`Von hier geht es nur über ${zr.zu.map(q=>qname(q)).filter((x,i,a)=>a.indexOf(x)===i).join(' und ')} zurück, gerade nicht offen`:ab&&ab.t>=(plArt==='hf'?720:810)?'Dafür reicht die Zeit heute nicht mehr':ab&&!(zr||{}).way?'Von hier führt kein Weg zurück zu den Liften':'Gerade ist zu wenig offen für einen Vorschlag');
   if(ab&&!alt.length)N.t=Math.min(840,ab.t);else if(ab)N.t=P.t;if(start)N.ab=null;
   plSet(N,true);$('body').scrollTop=0;return}
  if(w==='n')x.n=plGr(x.k,x.k==='p'?x.n+ +b:Math.max(15,x.n+15*b));
