@@ -366,6 +366,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
   <div class="count" id="count"></div>
   <button class="btn" type="button" data-reload>Aktualisieren</button>
   <a class="tease" id="tease" href="#anreise" hidden></a>
+  <a class="tease" id="einkauf" href="karte.html#tal/ein%3A" hidden></a>
  </div>
 </div>
 <div class="tripbar" data-p="anreise">
@@ -512,7 +513,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 <section id="liste" data-p="anreise">
  <div class="sh">
   <h2><span class="kicker">Notruf und Packliste</span>Für den Notfall</h2>
-  <p>Bergrettung <a href="tel:140">140</a>, Euro-Notruf <a href="tel:112">112</a>. Antippen ruft an.</p>
+  <p>Bergrettung <a href="tel:140">140</a>, Euro-Notruf <a href="tel:112">112</a>. Antippen ruft an.<br><a href="karte.html#tal/arzt%3A">Arzt, Apotheke und Notdienst im Tal</a></p>
  </div>
  <details class="fold"><summary>Alle Notrufnummern</summary>
    <div class="sos">
@@ -540,6 +541,7 @@ footer b{color:#fff;font-family:var(--disp);font-size:20px;font-weight:800}
 
 <script src="bus.js"></script>
 <script src="stand.js"></script>
+<script src="offen.js"></script>
 <script>
 {
 const PLACES=[
@@ -1013,6 +1015,11 @@ function drawDay(){
 }
 $('daycard').addEventListener('input',e=>{const f=e.target;if(f.id!=='dnote')return;const v=f.value.trim();if(v)NOTES[f.dataset.day]=v;else delete NOTES[f.dataset.day];store.set('notes',NOTES)});
 $('daycard').addEventListener('change',e=>{if(e.target.id==='dnote'){drawChart();drawSum()}});
+// Am Tag vor Sonn- und Feiertagen: fast alle Geschäfte haben dann zu
+function drawEinkauf(){
+ const el=$('einkauf');if(typeof einkauf!=='function')return;const z=viLocal(Date.now()),e=einkauf({day:z.slice(0,10),min:+z.slice(11,13)*60+ +z.slice(14,16)});
+ el.hidden=!e;if(e)setH(el,`<span><b>${esc(e.b)}</b>${esc(e.s)}</span>`);
+}
 // Am Reisetag und am Tag davor steht die Straßenampel auch auf der Seite Heute
 function drawTease(){
  const n=new Date(),day=k=>{const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1296,12 +1303,12 @@ $('check').innerHTML=CHECK.map((t,i)=>`<li><label><input type="checkbox" data-k=
 $('check').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;store.set('check',ticks)});
 
 for(const b of document.querySelectorAll('[data-reload]'))b.addEventListener('click',()=>{omPause=0;loadAll();refreshCams();loadAval();loadLift();loadMeas();loadWarn()});
-drawPage();drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;orderPage();drawAll();drawBus();drawLift();drawWarn();loadAll();loadAval();loadLift();loadMeas();loadWarn();
+drawPage();drawCount();drawCams();if(useCache())$('stamp').textContent=`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`;orderPage();drawAll();drawBus();drawLift();drawWarn();drawEinkauf();loadAll();loadAval();loadLift();loadMeas();loadWarn();
 {const e=target(location.hash.slice(1));if(e)e.scrollIntoView()}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden){loadLift();loadMeas();loadWarn()}},10*6e4);
 // Betriebszeit und Alter der Messwerte hängen an der Uhr: ohne Netzabruf neu bewerten
-function tick(){if(!document.hidden){if(AVAL&&AVAL.hz&&avOld(AVAL)&&Date.now()-avTry>10*6e4)loadAval();drawBus();drawLift();drawHero();drawMeas();drawRoad();drawWarn()}}
+function tick(){if(!document.hidden){if(AVAL&&AVAL.hz&&avOld(AVAL)&&Date.now()-avTry>10*6e4)loadAval();drawBus();drawLift();drawHero();drawMeas();drawRoad();drawWarn();drawEinkauf()}}
 setInterval(tick,6e4);
 let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();orderPage();loadAll();loadLift();loadMeas();loadWarn();loadAval();refreshCams()}});
 }
