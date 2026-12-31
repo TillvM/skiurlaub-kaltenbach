@@ -23,3 +23,25 @@ function standText(L,name){
  return`<p class="neu"><b>Neu seit ${w}:</b> ${[n.auf.length?`offen ${l(n.auf)}`:'',n.zu.length?`zu ${l(n.zu)}`:''].filter(Boolean).join('; ')}.</p>`;
 }
 const viTag=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna'}).format(new Date());
+
+/* Amtliche Warnungen der GeoSphere Austria für die Gemeinde. Sie gelten für besiedelte Lagen, nicht fürs Hochgebirge */
+const WT={1:'Sturm',2:'Regen',3:'Schnee',4:'Glatteis',5:'Gewitter',6:'Hitze',7:'Kälte'},WS={1:'Gelb',2:'Orange',3:'Rot'};
+// hole ist die Abruffunktion der Seite, auf der Startseite ist sie von hier aus nicht sichtbar
+async function warnHolen(hole){
+ const j=await hole('https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?lon=11.8759&lat=47.2928&lang=de',12000),q=j&&j.properties;if(!q||!q.location)throw 0;
+ const z=(w,k,l)=>{const e=w.rawinfo&&+w.rawinfo[k];if(e)return e*1000;const m=/^(\d+)\.(\d+)\.(\d+) (\d+):(\d+)/.exec(w[l]||'');return m?+new Date(m[3],m[2]-1,m[1],m[4],m[5]):NaN};
+ const W={t:Date.now(),o:q.location.properties&&q.location.properties.name||'Kaltenbach',w:(q.warnings||[]).map(x=>x.properties||x).map(w=>({a:+w.warntypid,s:+w.warnstufeid,von:z(w,'start','begin'),bis:z(w,'end','end'),x:[w.text,w.auswirkungen,w.empfehlungen].filter(Boolean)}))};
+ lager.set('warn',W);return W;
+}
+const wtag=ts=>{const t=new Date(ts),n=new Date(),d=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return d===0?'heute':d===1?'morgen':`${t.getDate()}.${t.getMonth()+1}.`};
+const wzeit=w=>{const u=ts=>{const t=new Date(ts);return t.getHours()+(t.getMinutes()?':'+String(t.getMinutes()).padStart(2,'0'):'')},b=wtag(w.bis);if(w.von<=Date.now())return`bis ${b} ${u(w.bis)} Uhr`;const a=wtag(w.von);return a===b?`${a} ${u(w.von)} bis ${u(w.bis)} Uhr`:`${a} ${u(w.von)} Uhr bis ${b} ${u(w.bis)} Uhr`};
+/* Sturmwarnung an einem Tag zwischen zwei Uhrzeiten (Minuten), sonst null. Mehrere Warnungen zählen zusammen.
+   s höchste Stufe, a und b Beginn und Ende an diesem Tag. Warnungen, die älter als 12 Stunden abgerufen sind, zählen nicht */
+function sturmAn(W,day,von,bis){
+ if(!W||von>=bis||Date.now()-W.t>12*36e5)return null;
+ const f=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',dateStyle:'short',timeStyle:'short'}),m=ts=>{const v=f.format(ts),d=v.slice(0,10);return d<day?0:d>day?1440:+v.slice(11,13)*60+ +v.slice(14,16)};
+ const L=W.w.filter(w=>w.a===1&&WS[w.s]&&w.von<w.bis).map(w=>({s:w.s,a:m(w.von),b:m(w.bis)})).filter(x=>x.a<bis&&x.b>von);
+ return L.length?{s:Math.max(...L.map(x=>x.s)),a:Math.min(...L.map(x=>x.a)),b:Math.max(...L.map(x=>x.b))}:null;
+}
+// Die Zeit dazu in Worten, bezogen auf einen Skitag von a bis b
+const sturmZeit=(x,a,b)=>{const u=m=>`${m/60|0}${m%60?':'+String(m%60).padStart(2,'0'):''}`;return x.a<=a?x.b>=b?'den ganzen Skitag':`bis ${u(x.b)} Uhr`:x.b>=b?`ab ${u(x.a)} Uhr`:`${u(x.a)} bis ${u(x.b)} Uhr`};

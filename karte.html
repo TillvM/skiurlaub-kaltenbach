@@ -99,6 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .camr img,.shot img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--soft)}[src*=panomax]{object-position:64% 50%}
 .camr b{display:block;margin-top:6px;font-weight:600;line-height:1.3}
 .warn{background:var(--soft);border-radius:12px;padding:11px 14px;font-size:15px}
+.sturm.w1{background:#ffe04a;color:#131a3c}.sturm.w2{background:#ffa033;color:#131a3c}.sturm.w3{background:#b8131b;color:#fff}.sturm a{color:inherit;font-weight:600}
 .big{font-size:40px;font-weight:300}
 .leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 14px;font-size:15px}.leg span{display:flex;align-items:center;gap:9px}
 .leg i{flex:none;width:28px;height:0;border-top:5px solid var(--n);border-radius:3px}
@@ -487,6 +488,15 @@ const pname=r=>r.n||'Piste '+r.r;
 const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
 const acts=()=>{const m=mp(MP),b=(o,p,t)=>`<button type="button" data-o="${esc(o)}">${ic(p)}<span>${t}</span></button>`;return`<div class="acts">${b('me:','M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 2v4M12 18v4M2 12h4M18 12h4','Wo bin ich?').replace('data-o="me:"','data-a="wo"')}${b(`w:${from()}>`,'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7','Weg finden')}${b('z:'+(from()==='me'?'me':''),'M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-3','Zurück ins Tal')}${b(m?'m:'+MP:'mx:','M6 21V4h12l-3 4 3 4H6',m?`Treffpunkt${m.t?'<br>'+(m.day===heute()?'':dayName(m.day)+' ')+m.t:''}`:'Treffpunkt')}${b('sun:','M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19','Sonne')}${b('d:','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 14h6','Tagesplan')}</div><div class="mini">${b('u:','M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 10.500V14l2 1.500M10 3h4','Stoppuhr')}${b('f:','M3 19l5-9 4 5 3-7 6 11','Skiline')}${b('off:','M12 4v11M7 11l5 5 5-5M5 20h14','Offline laden')}</div>`};
 const hsub=h=>[h.h?num(h.h)+' m':'',h.x].filter(Boolean).join(' · ');
+// Sturmwarnung für heute oder morgen, solange noch Lifte fahren würden
+let WARN=store.get('warn',null);
+const loadWarn=async()=>{try{WARN=await warnHolen(getJson);draw()}catch{}};
+function sturmKarte(){
+ if(typeof sturmAn!=='function')return''; // ältere stand.js noch im Speicher
+ const n=viNow(),a=HRS.hz[0],b=HRS.hz[1],T=[['Heute',sturmAn(WARN,n.day,Math.max(n.min,a),b)],['Morgen',sturmAn(WARN,tagPlus(n.day,1),a,b)]].filter(x=>x[1]);
+ const s=Math.max(...T.map(x=>x[1].s));
+ return T.length?`<p class="warn sturm w${s}"><b>Sturmwarnung, Stufe ${WS[s]}.</b> ${T.map(([w,x],i)=>`${i?w.toLowerCase():w} ${sturmZeit(x,a,b)}`).join(', ')}. Lifte können dann ausfallen oder früher schließen. <a href="./#heute">Zur Warnung</a></p>`:'';
+}
 function vBerg(){
  const n=viNow(),cnt=(a,g)=>{const q=a.filter(x=>area(x.i)===g);return[q.filter(x=>x.s==='open').length,q.length]};
  let st;
@@ -498,7 +508,7 @@ function vBerg(){
  const hut=g=>{let L=D.huetten.map((h,i)=>({t:h,i})).filter(x=>x.t.a===g);if(me)L.sort((a,b)=>near(me.p,a.t.p)-near(me.p,b.t.p));
   return`<h3 style="margin:16px 0 0">${AREA[g]}</h3>${talListe('h',L,({t:h,i})=>row('h:'+i,nm(h),(me?`<b>${km(near(me.p,h.p))}</b> `:'')+esc(hsub(h))+`<span class="hz">${offT(h)}${hundT(h)}</span>`,h.m?ext(h.m,'Menü'):''))}`};
  const T=temps();
- return`<div><h2>Skigebiet live</h2>${LIFT?`<p class="m">Stand ${stand()}</p>`:''}</div>${rueckZeile()}<div>${acts()}</div>${plJetzt()}${sonnenHuette()}${st}${standText(LIFT,sname)}
+ return`<div><h2>Skigebiet live</h2>${LIFT?`<p class="m">Stand ${stand()}</p>`:''}</div>${sturmKarte()}${rueckZeile()}<div>${acts()}</div>${plJetzt()}${sonnenHuette()}${st}${standText(LIFT,sname)}
  <div class="sec"><h3>Webcams</h3><div class="camr">${CAMS.filter(c=>c.img).map(c=>`<button type="button" data-o="c:${c.i}"><img src="${c.img}?${stamp()}" alt="Webcam ${esc(c.n)}" loading="lazy"><b>${esc(c.n)}</b></button>`).join('')}</div>
  <details><summary>Livestreams der Bergbahnen (${CAMS.filter(c=>c.l).length})</summary><ul class="rows">${CAMS.filter(c=>c.l).map(c=>`<li><span class="it"><b>${esc(c.n)}</b></span>${ext(c.l,'Ansehen')}</li>`).join('')}</ul></details></div>
  <div class="sec"><h3>Hütten und Speisekarten</h3>${D.hund?'<div class="btns">'+hutBtn()+favBtn()+'<button type="button" class="btn" data-o="hd:hz">Einkehren mit Hund</button>'+(D.mithund?'<button type="button" class="btn" data-o="hd:los">Mit Hund unterwegs</button>':'')+'</div>':''}${hut('hz')}${hut('hf')}${D.huetten.some(h=>h.oz)?'<p class="m">Zeiten laut den Hütten. Bei Sturm oder wenn der Lift dorthin steht, kann früher Schluss sein.</p>':''}</div>
@@ -1166,7 +1176,7 @@ async function loadMod(){
 }
 // Im Panomax-Bild steht keine Uhrzeit, deshalb extra abfragen
 let pxT='';async function loadPx(){try{const t=new Date((await getJson('https://api.panomax.com/1.0/cams/4137/images/recent')).image.timestampIso),v=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',dateStyle:'short',timeStyle:'short'}).format(t);pxT=(v.slice(0,10)===viNow().day?'':dayName(v.slice(0,10))+', ')+v.slice(11)+' Uhr'}catch{pxT=''}draw()}
-const live=()=>{loadLift();loadStat();loadMod();loadPx()};
+const live=()=>{loadWarn();loadLift();loadStat();loadMod();loadPx()};
 setInterval(()=>{if(!document.hidden){push();draw()}},6e4);setInterval(()=>{if(!document.hidden)live()},10*6e4);
 let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;push();draw();if(Date.now()-seen>5*6e4){seen=Date.now();live()}});
 addEventListener('online',live);

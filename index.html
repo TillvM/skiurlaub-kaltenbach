@@ -112,6 +112,10 @@ button,input{font:inherit;color:inherit}
 .e time{font-size:20px;font-weight:600}.e b{display:block}.e em{font-style:normal;font-size:26px;line-height:1.1;font-weight:300;text-align:right}.e em small{display:block;font-size:14px;font-weight:400}
 .pt{align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center;--a1:rgba(255,255,255,.5);--p0:#fff;--p1:#131a3c}
 .z-n .pt{--a1:#5b659a;--p0:#2a3468;--p1:#fff}.z-h .pt{--a1:light-dark(#8fb4d6,#4d5a97);--p0:light-dark(#131a3c,#3a4685);--p1:#fff}
+.ab{margin-top:26px}.ab h2{font-size:26px;line-height:1.15;letter-spacing:-.015em}.ab h2+p{margin:6px 0 4px;opacity:.85}.ab ul{list-style:none;margin:0 0 16px;padding:0}
+.ab li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid #39437c}.ab li:first-child{border-top:0}.ab li>a:first-child{display:block;padding:13px 0;color:inherit;text-decoration:none;line-height:1.38}.ab li b{display:block}
+.ab .ruf{width:48px;height:48px;border-radius:50%;background:#2a3468;color:#fff;display:grid;place-items:center}.ab .ruf svg{width:22px;height:22px}
+.ab .knopf{background:#eef1ff;color:#131a3c}
 .pt.so.so{--p0:#ffc857;--p1:#131a3c}.pt.wa.wa{--p0:#ff9a3d;--p1:#131a3c}
 .pt::before{content:"";position:absolute;top:0;bottom:0;left:21px;width:2px;background:var(--a1)}
 .pt i{position:relative;width:44px;height:44px;border-radius:50%;background:var(--p0);color:var(--p1);display:grid;place-items:center}.pt svg{width:24px;height:24px}
@@ -983,6 +987,17 @@ function ereignisse(day,n){
 const ZS={sun:'sun',part:'part',cloud:'cloud',fog:'fog',snow:'snow',rain:'rain',storm:'storm'};
 const zZeile=(e,day)=>{const g=e.g??(e.u?null:stundenWert(e.o||'berg',day,Math.min(23,Math.round(e.m/60))));return`<li><a class="e" href="${e.a}"><time>${e.u||lhm(e.m)}</time><span class="pt${e.f?' '+e.f:''}"><i>${zi(e.k)}</i></span><span><b>${esc(e.t)}</b>${esc(e.s)}</span>${g==null?'':`<em>${r0(g)}°<small>${e.o==='tal'?'Tal':'Berg'}</small></em>`}</a></li>`};
 const zListe=(E,day)=>E.length?`<ol class="zl">${E.map(e=>zZeile(e,day)).join('')}</ol>`:'';
+/* Heute Abend essen: ab 15 Uhr die Favoriten im Tal, die abends offen haben. Häuser ohne bekannte Uhrzeit stehen am Ende */
+let TALE=null,talz=0;
+async function ladeAbend(){if(TALE||Date.now()<talz)return;talz=Date.now()+6e4;try{const r=await fetch('karte-daten.json');if(!r.ok)throw 0;TALE=(await r.json()).tal.map((t,i)=>({t,i})).filter(x=>x.t.fav&&x.t.k==='e');ruhig(drawZeit)}catch{}}
+function abendEssen(n){
+ if(n.min<900||n.min>=1290)return'';if(!TALE){ladeAbend();return''}
+ const L=TALE.map(({t,i})=>{const z=ozTag(t,n.day);if(!z)return{t,i,s:'Uhrzeiten nicht bekannt, vorher anrufen'};
+  const q=z.find(q=>(q[1]??1440)>=1140&&(q[1]??1440)-n.min>=30);if(!q)return null;
+  return{t,i,z:1,s:q[1]==null?`${t.ku?'Küche ab':'Ab'} ${ozUhr(q[0])} Uhr`:n.min<q[0]?`${t.ku?'Küche ':''}${ozUhr(q[0])} bis ${ozUhr(q[1])} Uhr`:`${t.ku?'Küche':'Offen'} bis ${ozUhr(q[1])} Uhr`}}).filter(Boolean).sort((a,b)=>(b.z||0)-(a.z||0));
+ if(!L.some(x=>x.z))return'';const f=feiertag(n.day)||kurzTag(n.day);
+ return`<section class="ab"><h2>Heute Abend essen</h2><p>${f?`Heute ist ${f}. Die Zeiten können abweichen, lieber vorher anrufen.`:'Favoriten im Tal, die abends offen haben'}</p><ul>${L.map(({t,i,s})=>`<li><a href="karte.html#tal/r%3A${i}"><b>${esc(t.n)}</b>${esc(t.o)} · ${s}</a>${t.t?`<a class="ruf" href="tel:${esc(t.t)}" aria-label="${esc(t.n)} anrufen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.500h3l1.500 4.500-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 4.500 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></svg></a>`:''}</li>`).join('')}</ul><a class="knopf" href="karte.html#tal">Alle Lokale im Tal</a></section>`;
+}
 function drawZeit(){
  const n=viNow(),S=sonnenzeiten(n.day),frueh=n.min<S.auf-30,dunkel=n.min>S.unter+30,licht=frueh||dunkel?'nacht':n.min>S.unter-50?'abend':'tag';
  document.body.dataset.licht=licht;
@@ -991,8 +1006,8 @@ function drawZeit(){
  const teil=(c,h)=>h?`<div class="z ${c}"><div class="sp">${h}</div></div>`:'',L=a=>zListe(a,n.day),tag=E.filter(e=>e.m<=S.unter),abend=E.filter(e=>e.m>S.unter),SZ=c=>`<div class="sz ${c}"></div>`;
  let h;
  if(frueh){const a=tag.filter(e=>e.u==='Nacht'),b=tag.filter(e=>e.u!=='Nacht');h=teil('z-n',karte+L(a)||' ')+SZ('sz-auf')+teil('z-h',`<h2>${esc(tagKopf('Heute',n.day))}</h2>`+L(b))+SZ('sz-ab hell')+teil('z-n',L(abend))}
- else if(dunkel)h=teil('z-n',karte+L(E)||' ');
- else h=teil('z-t',karte+L(tag)||' ')+SZ('sz-ab')+teil('z-n',L(abend));
+ else if(dunkel)h=teil('z-n',karte+L(E)+abendEssen(n)||' ');
+ else h=teil('z-t',karte+L(tag)||' ')+SZ('sz-ab')+teil('z-n',L(abend)+abendEssen(n));
  setH($('zeit'),h+SZ('sz-auf'));
  drawMorgen(n);
 }
@@ -1270,18 +1285,10 @@ const snowNow=()=>{for(const[id,n]of STSNOW){const m=meas(id,'HS');if(m)return{n
 const g1=v=>r1(v).replace('-','−'),ht=t=>hm(t).replace(' Uhr','');
 // Abruf mit Zeitlimit, damit eine hängende Quelle nicht ewig wartet
 async function getJson(u,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('http');return await r.json()}finally{clearTimeout(t)}}
-/* Amtliche Warnungen der GeoSphere Austria für die Gemeinde. Sie gelten für besiedelte Lagen, nicht fürs Hochgebirge */
-const WT={1:'Sturm',2:'Regen',3:'Schnee',4:'Glatteis',5:'Gewitter',6:'Hitze',7:'Kälte'},WS={1:'Gelb',2:'Orange',3:'Rot'};
 let WARN=store.get('warn',null),wErr=false,wHtml='';
-async function loadWarn(){
- try{const j=await getJson('https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?lon=11.8759&lat=47.2928&lang=de',12000),q=j&&j.properties;if(!q||!q.location)throw 0;
-  const z=(w,k,l)=>{const e=w.rawinfo&&+w.rawinfo[k];if(e)return e*1000;const m=/^(\d+)\.(\d+)\.(\d+) (\d+):(\d+)/.exec(w[l]||'');return m?+new Date(m[3],m[2]-1,m[1],m[4],m[5]):NaN};
-  WARN={t:Date.now(),o:q.location.properties&&q.location.properties.name||'Kaltenbach',w:(q.warnings||[]).map(x=>x.properties||x).map(w=>({a:+w.warntypid,s:+w.warnstufeid,von:z(w,'start','begin'),bis:z(w,'end','end'),x:[w.text,w.auswirkungen,w.empfehlungen].filter(Boolean)}))};wErr=false;store.set('warn',WARN)}
- catch{wErr=true}ruhig(()=>{drawWarn();drawHero()});
-}
-const wtag=ts=>{const t=new Date(ts),n=new Date(),d=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return d===0?'heute':d===1?'morgen':`${t.getDate()}.${t.getMonth()+1}.`};
-const wzeit=w=>{const u=ts=>{const t=new Date(ts);return t.getHours()+(t.getMinutes()?':'+pad(t.getMinutes()):'')},b=wtag(w.bis);if(w.von<=Date.now())return`bis ${b} ${u(w.bis)} Uhr`;const a=wtag(w.von);return a===b?`${a} ${u(w.von)} bis ${u(w.bis)} Uhr`:`${a} ${u(w.von)} Uhr bis ${b} ${u(w.bis)} Uhr`};
+async function loadWarn(){try{WARN=await warnHolen(getJson);wErr=false}catch{wErr=true}ruhig(()=>{drawWarn();drawHero()})}
 function drawWarn(){
+ if(typeof wzeit!=='function')return; // ältere stand.js noch im Speicher
  const n=Date.now(),alt=!WARN||n-WARN.t>12*36e5,L=alt?[]:WARN.w.filter(w=>w.bis>n&&WS[w.s]).sort((a,b)=>b.s-a.s||a.von-b.von);
  const h=L.map(w=>`<details class="w${w.s}"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19zM12 10v4.5M12 17.3v.1"/></svg><span><b>Warnung vor ${WT[w.a]||'Unwetter'}</b>, Stufe ${WS[w.s]}, ${wzeit(w)}</span></summary>${w.x.map(x=>`<p>${esc(x).replace(/\n+/g,'<br>')}</p>`).join('')}<p class="q">Amtliche Warnung der GeoSphere Austria für ${esc(WARN.o)}, abgerufen ${dstamp(WARN.t)}. Gilt fürs Tal, am Berg kann es anders sein.</p></details>`).join('');
  if(h!==wHtml){const op=[...$('wl').children].map(d=>d.open);wHtml=h;$('wl').innerHTML=h;[...$('wl').children].forEach((d,i)=>{d.open=!!op[i]});$('wl').hidden=!h}
