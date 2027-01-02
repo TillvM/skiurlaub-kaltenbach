@@ -118,7 +118,13 @@ select,input[type=time]{font:inherit;font-size:16px;color:var(--ink);background:
 .lst>li{gap:12px}.lst .no{font-style:normal;min-width:36px}.lst em{font-style:normal;color:var(--red)}
 .wg>li+li::before{content:"";position:absolute;left:17px;top:-18px;height:36px;border-left:2px solid var(--line)}
 .sun b{font-size:24px;line-height:1.2}.sun input{width:100%;height:44px;margin:4px 0 0;accent-color:var(--ink);touch-action:pan-y}.sunr{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px;min-height:36px;margin-top:-6px}.sunr button{border:1px solid var(--line);background:none;border-radius:99px;min-height:36px;padding:0 16px;font-size:15px;font-weight:600;color:var(--ink)}.rows .it small .so{display:inline;font-weight:600;color:var(--ink)}
-.mini{display:grid;grid-template-columns:auto auto auto;gap:8px;margin-top:8px}.mini button{border:1px solid var(--line);background:none;border-radius:12px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;font-size:14px;font-weight:600;white-space:nowrap}.mini svg{width:18px;height:18px}@media(max-width:359px){.mini svg{display:none}}
+:root{--rr:light-dark(#1a8f4c,#3fb673);--rs:light-dark(#2b6be0,#7ba6ff);--rm:light-dark(#c9409b,#ee7cc6)}
+body.radar .chips,body.radar #b3d{visibility:hidden}.sun.ra p{display:flex;align-items:center;gap:12px}.rap{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:light-dark(#131a3c,#eef1ff);color:light-dark(#fff,#131a3c);display:grid;place-items:center}.rap svg{width:24px;height:24px}
+.ra .sunr{min-height:0;margin-top:-10px}
+.ral{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.ral span{display:flex;align-items:center;gap:7px}.ral i{width:14px;height:14px;border-radius:4px}
+.rao{list-style:none;margin:10px 0 0;padding:0}.rao li{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:2px 12px;align-items:end;padding:11px 0;border-top:1px solid var(--line)}.rao li:first-child{border-top:0}.rao b,.rao li span{display:block}.rao small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.rab{display:flex;gap:2px;height:40px}.rab i{flex:1;display:flex;align-items:flex-end;border-radius:3px;background:var(--soft)}.rab u{display:block;width:100%;border-radius:3px}.rab .n{outline:2px solid var(--ink);outline-offset:0}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mini button{border:1px solid var(--line);background:none;border-radius:12px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;font-size:14px;font-weight:600;white-space:nowrap}.mini svg{width:18px;height:18px}@media(max-width:359px){.mini svg{display:none}}
 .hin{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:var(--soft);padding:11px 14px;min-height:48px}.hin b{display:block;font-weight:600}.hin small{display:block;color:var(--mute);line-height:1.35}.hin.eil,.warn.eil{background:#b3121b;color:#fff}.sec>p+p,.sec>p+.btns{margin-top:10px}.hin.eil small{color:#fff}.body>.hin+.hin{margin-top:8px}
 .pl{list-style:none;margin:0;padding:0}.pl>li{display:grid;grid-template-columns:54px 1fr;border-top:1px solid var(--line)}.pl>li:first-child{border-top:0}
 .pl time{font-weight:700;padding-top:12px;font-variant-numeric:tabular-nums}.pl .was{min-width:0}.pl .it{display:block;width:100%;border:0;background:none;text-align:left;padding:11px 0;min-height:48px}.pl .it b{display:block;font-weight:600}.pl .it small{display:block;color:var(--mute);line-height:1.4}
@@ -163,6 +169,7 @@ progress{width:100%;height:10px;accent-color:var(--link)}
 <script src="stand.js"></script>
 <script src="offen.js"></script>
 <script src="sonne.js"></script>
+<script src="radar.js"></script>
 <script src="plan.js"></script>
 <script src="uhr.js"></script>
 <script>
@@ -323,10 +330,10 @@ const an=k=>k==='offen'?!!on.offen:nurFav&&(solo.a||essen(k))?essen(k):solo.a?so
 const gedr=k=>k==='solo'?!!solo.a:k==='fav'?nurFav:solo.a&&nurFav&&k!=='offen'?false:an(k);
 function vis(){
  if(!map||!map.getLayer('snow'))return;
- const b=view==='berg',v=(i,x)=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',x?'visible':'none');
+ const ra=sel==='ra:',b=view==='berg'||ra,v=(i,x)=>map.getLayer(i)&&map.setLayoutProperty(i,'visibility',x?'visible':'none');
  v('snow',b&&!sat);v('sat',sat);v('road',!b&&!sat);v('tint',b&&!sat);v('gi',b);v('ort',b);
- for(const k in LAY)for(const i of LAY[k])v(i,an(k)&&((b?BERG:TALL).includes(k)||(k==='lift'&&i!=='ln')));
- v('bus',b?!solo.a:an('bus'));talh();
+ for(const k in LAY)for(const i of LAY[k])v(i,(!ra||k==='piste'||k==='lift')&&an(k)&&((b?BERG:TALL).includes(k)||(k==='lift'&&i!=='ln')));
+ v('bus',ra?false:b?!solo.a:an('bus'));v('rao',ra);if(ra)v('gi',false);talh();
  for(const i of['hu','tale','talb']){map.setFilter(i,nurFav?['==',['get','f'],'1']:null);map.setLayoutProperty(i,'icon-allow-overlap',nurFav||OVL)}
 }
 // Pfoten im Tal immer, am Berg nur, solange eine Seite mit Orten im Tal offen ist
@@ -354,6 +361,8 @@ function build(){
    snow:{...ras('s','bmapoberflaeche/grau','jpeg',16)},
    road:{...ras('r','bmaphidpi/normal','jpeg',18)},sat:ras('o','bmaporthofoto30cm/normal','jpeg',18),
    sch:{type:'image',url:LEER,coordinates:[[11.73,47.355],[11.905,47.355],[11.905,47.21],[11.73,47.21]]},
+   ra:{type:'image',url:LEER,coordinates:[[11.4,47.6],[12.3,47.6],[12.3,47],[11.4,47]]},
+   rao:gj(fc([['Innsbruck',11.394,47.268],['Schwaz',11.709,47.346],['Jenbach',11.772,47.393],['Achensee',11.706,47.46],['Wörgl',12.066,47.489],['Mayrhofen',11.864,47.167],['Gerlos',12.030,47.225],['Alpbach',11.944,47.398]].map(o=>pt([o[1],o[2]],{img:`o|${o[0]}`})))),
    dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,maxzoom:13,encoding:'terrarium'},
    fl:gj(fc(D.flaechen.map(p=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:p}})))),
    pisten:gj(E),pnr:gj(E),lifte:gj(E),lname:gj(E),lst:gj(E),temp:gj(E),me:gj(E),wg:gj(E),wp:gj(E),wn:gj(E),mp:gj(E),
@@ -372,6 +381,7 @@ function build(){
    {id:'sat',type:'raster',source:'sat',layout:{visibility:'none'}},
    {id:'fl',type:'fill',source:'fl',paint:{'fill-color':'#fff','fill-opacity':.62}},
    {id:'sch',type:'raster',source:'sch',layout:{visibility:'none'},paint:{'raster-fade-duration':0}},
+   {id:'ra',type:'raster',source:'ra',layout:{visibility:'none'},paint:{'raster-fade-duration':0}},
    {id:'ro',type:'line',source:'rodel',layout:{...rc,visibility:'none'},paint:{'line-color':'#8a4b14','line-width':W(2,4,7),'line-dasharray':[1.5,1.8]}},
    {id:'nlc',type:'line',source:'loipe',layout:rc,paint:{'line-color':'#fff','line-width':W(3.4,7,12)}},
    {id:'nl',type:'line',source:'loipe',layout:rc,paint:{'line-color':['case',['==',['get','w'],1],'#c25700','#00838f'],'line-width':W(1.8,3.6,7)}},
@@ -392,6 +402,7 @@ function build(){
    {id:'wp',type:'circle',source:'wp',paint:{'circle-radius':['case',['==',['get','z'],1],9,7],'circle-color':['case',['==',['get','z'],1],'#131a3c','#fff'],'circle-stroke-color':['case',['==',['get','z'],1],'#ffc400','#131a3c'],'circle-stroke-width':4}},
    {id:'gi',type:'symbol',source:'gi',minzoom:11.6,layout:{'icon-image':['get','img'],'symbol-sort-key':['get','o'],'icon-anchor':'bottom'}},
    {id:'ort',type:'symbol',source:'ort',layout:{'icon-image':['get','img']}},
+   {id:'rao',type:'symbol',source:'rao',layout:{'icon-image':['get','img'],visibility:'none'}},
    {id:'pn',type:'symbol',source:'pnr',minzoom:12.2,layout:{'icon-image':['get','img'],'symbol-sort-key':['get','o'],'icon-padding':3}},
    {id:'ln',type:'symbol',source:'lname',minzoom:12.7,layout:{'icon-image':['get','img'],'symbol-sort-key':['-',1,['get','b']],'icon-padding':3}},
    sym('cam','cam'),{...sym('hu','huette'),layout:{...sym('hu','huette').layout,'icon-image':['step',['zoom'],['concat','i|huette|',['get','f']],13.5,['concat','n|huette|',['get','n'],'|',['get','f']]]}},
@@ -457,6 +468,7 @@ function fit3(T,pitch){
 function focus(s,jump){
  if(!map)return;const[k,id]=split(s),p=pos(s);
  if(p)return go({center:p,zoom:Math.max(map.getZoom(),view==='tal'?15.2:14),pitch:view==='tal'?0:55,bearing:map.getBearing()},jump);
+ if(k==='ra'){radarModus();return go(radarFit(),jump)}
  const c=k==='l'?(byId[id]||{}).c:k==='p'?((byId[id]||{}).c||[]).flat():k==='s'?(D.rodeln[id]||{}).c:k==='n'?((D.loipen[id]||{}).c||[]).flat():k==='f'?SKI.map(x=>x.p):(k==='w'||k==='z'||k==='d')&&W&&W.lines?[W.P.p,...W.lines.flatMap(l=>l.c),W.Q.p]:null;
  if(c&&c.length)go(fit(c,46),jump);
 }
@@ -486,7 +498,7 @@ const row=(o,t,s,extra='')=>`<li><button type="button" class="it" data-o="${esc(
 const stand=()=>{const u=isum();if(!u)return'';const n=viNow().day===u.slice(0,10);return`${n?'heute':+u.slice(8,10)+'.'+ +u.slice(5,7)+'.'}, ${u.slice(11,16)} Uhr`};
 const pname=r=>r.n||'Piste '+r.r;
 const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
-const acts=()=>{const m=mp(MP),b=(o,p,t)=>`<button type="button" data-o="${esc(o)}">${ic(p)}<span>${t}</span></button>`;return`<div class="acts">${b('me:','M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 2v4M12 18v4M2 12h4M18 12h4','Wo bin ich?').replace('data-o="me:"','data-a="wo"')}${b(`w:${from()}>`,'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7','Weg finden')}${b('z:'+(from()==='me'?'me':''),'M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-3','Zurück ins Tal')}${b(m?'m:'+MP:'mx:','M6 21V4h12l-3 4 3 4H6',m?`Treffpunkt${m.t?'<br>'+(m.day===heute()?'':dayName(m.day)+' ')+m.t:''}`:'Treffpunkt')}${b('sun:','M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19','Sonne')}${b('d:','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 14h6','Tagesplan')}</div><div class="mini">${b('u:','M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 10.500V14l2 1.500M10 3h4','Stoppuhr')}${b('f:','M3 19l5-9 4 5 3-7 6 11','Skiline')}${b('off:','M12 4v11M7 11l5 5 5-5M5 20h14','Offline laden')}</div>`};
+const acts=()=>{const m=mp(MP),b=(o,p,t)=>`<button type="button" data-o="${esc(o)}">${ic(p)}<span>${t}</span></button>`;return`<div class="acts">${b('me:','M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 2v4M12 18v4M2 12h4M18 12h4','Wo bin ich?').replace('data-o="me:"','data-a="wo"')}${b(`w:${from()}>`,'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7','Weg finden')}${b('z:'+(from()==='me'?'me':''),'M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-3','Zurück ins Tal')}${b(m?'m:'+MP:'mx:','M6 21V4h12l-3 4 3 4H6',m?`Treffpunkt${m.t?'<br>'+(m.day===heute()?'':dayName(m.day)+' ')+m.t:''}`:'Treffpunkt')}${b('sun:','M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19','Sonne')}${b('d:','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 14h6','Tagesplan')}</div><div class="mini">${b('ra:','M7 15a4 4 0 0 1 .5-8 5.500 5.500 0 0 1 10.500 1.500A3.300 3.300 0 0 1 17.500 15zM8 18v2.500M12 18v2.500M16 18v2.500','Radar')}${b('u:','M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 10.500V14l2 1.500M10 3h4','Stoppuhr')}${b('f:','M3 19l5-9 4 5 3-7 6 11','Skiline')}${b('off:','M12 4v11M7 11l5 5 5-5M5 20h14','Offline laden')}</div>`};
 const hsub=h=>[h.h?num(h.h)+' m':'',h.x].filter(Boolean).join(' · ');
 // Sturmwarnung für heute oder morgen, solange noch Lifte fahren würden
 let WARN=store.get('warn',null);
@@ -548,7 +560,7 @@ function vDetail(s){
  if(k==='r'){const t=D.tal[id];if(!t)return'';if(t.k==='t')return vTier(t);
   return head(nm(t),esc([t.x,t.o].filter(Boolean).join(' · ')))+`${offT(t)?`<p>${offT(t)}</p>`:''}${t.no?`<p>${esc(t.no)}</p>`:''}${t.z?`<p><b>${/^Dr\. /.test(t.n)?'Ordination':'Geöffnet'}:</b> ${esc(t.z)}</p>${t.s!=='Betrieb'?`<p class="m">Quelle: ${t.s==='OSM'?'OpenStreetMap, kann veraltet sein. Lieber kurz anrufen.':esc(t.s)}</p>`:''}`:'<p class="m">Öffnungszeiten nicht bekannt.</p>'}<div class="btns">${t.m?ext(t.m,mlab(t.m),1):''}${ext(t.w,'Webseite')}${tel(t.t)}${ext(`https://www.google.com/maps/dir/?api=1&destination=${t.p[1]},${t.p[0]}`,'Route')}<button type="button" class="btn" data-m="${t.p}">Als Treffpunkt</button></div>${'eb'.includes(t.k)?hundSec(t,'tal'):''}`}
  if(k==='b')return id==='bahn'?head('Bahnhof Kaltenbach-Stumm','Zillertalbahn, rund 450 m Luftlinie zur Talstation')+vBahn()+`<div class="btns">${ext('https://fahrplan.oebb.at/webapp/#!P|TP!H|630650','ÖBB-Auskunft',1)}</div>`:vBus();
- if(k==='me')return vMe();if(k==='f')return vSki(id);if(k==='w')return vWeg(id);if(k==='m')return vTreff(id);if(k==='off')return vOff();if(k==='sun')return vSun();if(k==='z')return vRueck(id);if(k==='d')return vPlan(id);if(k==='u')return vUhr(id);if(k==='ein')return D.auf?vEin():'';if(k==='arzt')return D.gesund?vArzt():'';if(k==='he')return D.hund?vHundTeil(id):'';if(k==='q')return vListe(id);if(k==='hd')return id==='los'&&D.mithund?vGassi():D.hund?vHund(id):'';
+ if(k==='me')return vMe();if(k==='f')return vSki(id);if(k==='w')return vWeg(id);if(k==='m')return vTreff(id);if(k==='off')return vOff();if(k==='sun')return vSun();if(k==='ra')return vRadar();if(k==='z')return vRueck(id);if(k==='d')return vPlan(id);if(k==='u')return vUhr(id);if(k==='ein')return D.auf?vEin():'';if(k==='arzt')return D.gesund?vArzt():'';if(k==='he')return D.hund?vHundTeil(id):'';if(k==='q')return vListe(id);if(k==='hd')return id==='los'&&D.mithund?vGassi():D.hund?vHund(id):'';
  if(k==='mx')return head('Treffpunkt setzen','')+`<p>Tippe auf die Karte, wo ihr euch treffen wollt.</p>${me?`<div class="btns"><button type="button" class="btn" data-m="${me.p}">Hier, wo ich bin</button></div>`:''}`;
  return'';
 }
@@ -757,9 +769,9 @@ function vMe(){
 let last='';
 function draw(force){
  if(!D)return;const b=$('body'),ae=document.activeElement;
- if(!force&&ae&&b.contains(ae)&&/^(SELECT|INPUT)$/.test(ae.tagName)&&ae.id!=='sz')return; // offene Auswahl nicht wegreißen
+ if(!force&&ae&&b.contains(ae)&&/^(SELECT|INPUT)$/.test(ae.tagName)&&ae.id!=='sz'&&ae.id!=='ras')return; // offene Auswahl nicht wegreißen
  if(!sel||!/^[wzd]:/.test(sel)){W=null;wKey=''}
- const h=(sel&&/^(u|mx):/.test(sel)?'':eig('uhrZeile',0,''))+(sel?vDetail(sel)||(view==='tal'?vTal():vBerg()):view==='tal'?vTal():vBerg());drawWay();drawSun();
+ const h=(sel&&/^(u|mx):/.test(sel)?'':eig('uhrZeile',0,''))+(sel?vDetail(sel)||(view==='tal'?vTal():vBerg()):view==='tal'?vTal():vBerg());drawWay();drawSun();if(typeof radarModus==='function')radarModus();
  if(h===last&&!force)return;const op=[...b.querySelectorAll('details')].map(d=>d.open),y=b.scrollTop,x=[...b.querySelectorAll('.camr,.scr')].map(e=>e.scrollLeft);
  last=h;b.innerHTML=h;if(!force){[...b.querySelectorAll('details')].forEach((d,i)=>{d.open=!!op[i]});[...b.querySelectorAll('.camr,.scr')].forEach((e,i)=>{e.scrollLeft=x[i]||0});b.scrollTop=y}
 }
@@ -1079,6 +1091,7 @@ function vOff(){
 }
 const ACT={
  nurauf(){nurAuf=!nurAuf;draw(true)},nurfav(){chipTipp('fav')},heteilen(){hundTeilen()},heein(){hundEin()},henimm(){hundNimm()},
+ radarspiel(){radarSpiel()},radarneu(){rErr=false;loadRadar();draw(true)},
  sonnejetzt(){SJ=true;draw(true)},sonneneu(){sgl=0;sonneLaden();draw(true)},
  teilen,trotz(){trotz=true;draw(true);if(sel)focus(sel)},ort(){orten()},wo(){wo()},aus(){ortAus()},laden(){merk='';laden()},stop(){if(dl){merk='Angehalten. Du kannst später weiterladen.';dl.err=merk;dl.c.abort()}},
  weg(){MP='';store.set('treff','');open('')},
@@ -1121,11 +1134,11 @@ $('body').addEventListener('click',e=>{
 $('body').addEventListener('toggle',e=>{if(e.target.id==='plein')plEin=e.target.open},true);
 // Erst neu zeichnen, wenn das Uhrzeitfeld zu ist. Kurz warten, damit ein Tippen daneben noch ankommt
 $('body').addEventListener('focusout',e=>{if(e.target.id==='plt')setTimeout(()=>draw(),250)});
-$('body').addEventListener('input',e=>{if(e.target.id==='sz')sonneZiehen(+e.target.value)});
+$('body').addEventListener('input',e=>{if(e.target.id==='sz')sonneZiehen(+e.target.value);if(e.target.id==='ras'){if(rSpiel){radarStop();draw(true)}radarZu(+e.target.value)}});
 $('body').addEventListener('change',e=>{const t=e.target;if(plWechsel(t))return;
  if(t.id==='ua'){uRes=null;return open('u:'+t.value,true,true)}
  if(t.id==='halt'){store.set('halt',t.value);return draw(true)}
- if(t.id==='sz')return sonneZiehen(+t.value,true);
+ if(t.id==='sz')return sonneZiehen(+t.value,true);if(t.id==='ras')return radarZu(+t.value);
  if(t.id==='wa'||t.id==='wb')return weg2($('wa').value,$('wb').value);
  if(t.id==='mt'){const m=mp(split(sel)[1]),n=viNow(),v=t.value;let d=n.day;if(v&&busMin(v)<n.min-5){const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}
   // Nur Adresse und Text ändern, das Uhrzeitfeld bleibt dabei offen
@@ -1176,7 +1189,7 @@ async function loadMod(){
 }
 // Im Panomax-Bild steht keine Uhrzeit, deshalb extra abfragen
 let pxT='';async function loadPx(){try{const t=new Date((await getJson('https://api.panomax.com/1.0/cams/4137/images/recent')).image.timestampIso),v=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',dateStyle:'short',timeStyle:'short'}).format(t);pxT=(v.slice(0,10)===viNow().day?'':dayName(v.slice(0,10))+', ')+v.slice(11)+' Uhr'}catch{pxT=''}draw()}
-const live=()=>{loadWarn();loadLift();loadStat();loadMod();loadPx()};
+const live=()=>{if(sel==='ra:')loadRadar();loadWarn();loadLift();loadStat();loadMod();loadPx()};
 setInterval(()=>{if(!document.hidden){push();draw()}},6e4);setInterval(()=>{if(!document.hidden)live()},10*6e4);
 let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;push();draw();if(Date.now()-seen>5*6e4){seen=Date.now();live()}});
 addEventListener('online',live);

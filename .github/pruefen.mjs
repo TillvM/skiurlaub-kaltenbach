@@ -4,7 +4,7 @@
 import{readFile,appendFile}from'node:fs/promises';
 const WARTEN=+(process.env.WARTEN??20)*1000,ENDE='2027-04-12',SEITE='https://tillvm.github.io/skiurlaub-kaltenbach/';
 if(new Date().toISOString().slice(0,10)>=ENDE&&!process.env.IMMER){console.log('Saison vorbei, nichts zu prüfen.');process.exit()}
-const lies=n=>readFile(new URL('../'+n,import.meta.url),'utf8'),[index,karte,sw,stand,daten]=await Promise.all(['index.html','karte.html','sw.js','stand.js','karte-daten.json'].map(lies)),D=JSON.parse(daten);
+const lies=n=>readFile(new URL('../'+n,import.meta.url),'utf8'),[index,karte,sw,stand,radar,daten]=await Promise.all(['index.html','karte.html','sw.js','stand.js','radar.js','karte-daten.json'].map(lies)),D=JSON.parse(daten);
 const std=t=>(Date.now()-new Date(t))/36e5,muss=(x,t)=>{if(!x)throw new Error(t)};
 const alt=(t,max,was)=>{const h=std(t);muss(h<max,Number.isFinite(h)?`${was} ist ${Math.round(h)} Stunden alt`:`${was} hat keine Zeitangabe`);return`${was} ${h<1.5?'aktuell':Math.round(h)+' Stunden alt'}`};
 async function hole(u,cors=true){
@@ -19,7 +19,7 @@ const OM='latitude=47.2515&longitude=11.807&elevation=2300&timezone=Europe%2FVie
 
 // [Name, wichtig, Prüfung]. Adressen kommen möglichst aus dem Quelltext der Seite, damit beides zusammenpasst
 const P=[
- ['Seite selbst',1,async()=>{const L=eins(sw,/SHELL=\[([^\]]+)\]/).match(/'[^']+'/g).map(x=>x.slice(1,-1)).concat('lib/maplibre-gl.js','lib/maplibre-gl.css');await Promise.all(L.map(async f=>{try{await(await hole(new URL(f,SEITE),false)).arrayBuffer()}catch(e){throw new Error(`${f}: ${e.message}`)}}));return`${L.length} Dateien erreichbar`}],
+ ['Seite selbst',1,async()=>{const L=eins(sw,/SHELL=\[([^\]]+)\]/).match(/'[^']+'/g).map(x=>x.slice(1,-1)).concat('lib/maplibre-gl.js','lib/maplibre-gl.css','lib/jsfive.min.js');await Promise.all(L.map(async f=>{try{await(await hole(new URL(f,SEITE),false)).arrayBuffer()}catch(e){throw new Error(`${f}: ${e.message}`)}}));return`${L.length} Dateien erreichbar`}],
  ['Lifte und Pisten',1,async()=>{const j=await json(eins(index,/LIFTURL='([^']+)'/)),A=[...(j.lifts||[]),...(j.slopes||[])].map(x=>x.popup).filter(q=>q&&q.id&&q.title),da=new Set(A.map(q=>String(q.id))),soll=[...D.lifte,...D.pisten].filter(x=>x.i).map(x=>x.i),fehlt=soll.filter(i=>!da.has(i));
   muss(A.length,'liefert keine Lifte mehr');muss(fehlt.length<=soll.length*.15,`${fehlt.length} von ${soll.length} Liften und Pisten fehlen, vermutlich neue Nummern`);muss(A.some(q=>['open','closed','in_preparation'].includes(q.status)),'nutzt neue Bezeichnungen für offen und zu');return`${soll.length-fehlt.length} von ${soll.length} gefunden, ${alt(viZeit(j.lastUpdate),36,'Stand')}`}],
  ['Wetter (Open-Meteo)',1,async()=>{const j=await json(`https://api.open-meteo.com/v1/forecast?${OM}&daily=temperature_2m_max,snowfall_sum&current=temperature_2m,cloud_cover&forecast_days=16`);muss(j.daily&&j.daily.temperature_2m_max.filter(x=>x!=null).length>=10&&j.current,'liefert keine vollständige Vorhersage');return`${j.daily.time.length} Tage`}],
@@ -29,6 +29,8 @@ const P=[
  ['Messwerte im Tal (GeoSphere)',0,async()=>{const j=await json(eins(index,/'(https:\/\/dataset\.api\.hub\.geosphere\.at[^']+)'/));muss(j.features?.length,'liefert keine Werte');return alt(j.timestamps?.[0],6,'Messung')}],
  ['Lawinenbericht',1,async()=>{const j=await json(eins(index,/'(https:\/\/avalanche\.report\/bulletins[^']+)'/)),id=eins(index,/AV_REG=\[\{id:'([^']+)'/),b=(j.bulletins||[]).find(x=>x.regions.some(q=>q.regionID===id));muss(b,`enthält die Region ${id} nicht mehr`);muss(std(b.validTime.endTime)<30,'ist abgelaufen');return'gültig'}],
  ['Amtliche Wetterwarnungen',1,async()=>{const j=await json(eins(stand,/'(https:\/\/warnungen\.zamg\.at[^']+)'/));muss(j.properties?.location&&Array.isArray(j.properties.warnings),'hat ein neues Format');return`${j.properties.warnings.length} Warnungen`}],
+ ['Schnee- und Regenradar (GeoSphere)',0,async()=>{const Q=eins(radar,/RQ='([^']+)'/),N=eins(radar,/RD='([^']+)'/),j=await json(Q+'timeseries'+N+eins(radar,/RPKT='timeseries'\+RD\+'([^']+)'/)),p=j.features?.[0]?.properties?.parameters;muss(j.features?.length===2&&p?.rr?.data?.length>=8&&p?.pt?.data?.length>=8,'hat ein neues Format');
+  const b=new Uint8Array(await(await hole(Q+'grid'+N+eins(radar,/RBILD='grid'\+RD\+'([^']+)'/))).arrayBuffer());muss(b.length>5000&&b[1]===72&&b[2]===68&&b[3]===70,'liefert kein lesbares Kartenbild');return alt(j.reference_time,2,'Stand')}],
  ['Kartenbild (basemap.at)',1,async()=>{await bild('https://mapsneu.wien.gv.at/basemap/bmapoberflaeche/grau/google3857/12/1436/2182.jpeg');return'in Ordnung'}],
  ['Gelände für 3D',1,async()=>{await bild('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2182/1436.png');return'in Ordnung'}]];
 const viZeit=s=>{const d=new Date(s+'Z'),v=new Date(d.toLocaleString('sv-SE',{timeZone:'Europe/Vienna'}).replace(' ','T')+'Z');return new Date(d-(v-d))}; // Wiener Ortszeit ohne Zonenangabe

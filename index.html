@@ -386,6 +386,7 @@ footer .wrap{padding-block:28px 34px;display:grid;gap:8px}
 <div class="zh" data-p="heute"><div class="sp">
  <a class="tease" id="notiz" href="#prognose" hidden></a>
  <a class="tease" id="tease" href="#anreise" hidden></a>
+ <a class="tease" id="radar" href="karte.html#berg/ra%3A" hidden></a>
  <a class="tease" id="einkauf" href="karte.html#tal/ein%3A" hidden></a>
 </div></div>
 <div id="zeit" data-p="heute"></div>
@@ -401,6 +402,7 @@ footer .wrap{padding-block:28px 34px;display:grid;gap:8px}
  <div class="tage" id="tage"></div>
  <ul class="wege">
   <li><a href="#stunden"><b>Stunde für Stunde</b><span>Berg, Tal und Achenpass, dazu alle Messwerte</span></a></li>
+  <li><a href="karte.html#berg/ra%3A"><b>Schnee- und Regenradar</b><span id="wradar">Die nächsten 3 Stunden auf der Karte</span></a></li>
   <li><a href="#prognose"><b>16 Tage</b><span>Alle Werte je Tag, Bandbreite und eure Notizen</span></a></li>
   <li><a href="#lifte"><b>Lifte und Pisten</b><span id="wlift">Hochzillertal und Hochfügen, jede Piste einzeln</span></a></li>
   <li><a href="#bus"><b>Skibus</b><span id="wbus">Hin und zurück</span></a></li>
@@ -576,6 +578,7 @@ footer .wrap{padding-block:28px 34px;display:grid;gap:8px}
 <script src="stand.js"></script>
 <script src="offen.js"></script>
 <script src="sonne.js"></script>
+<script src="radar.js"></script>
 <script>
 {
 const PLACES=[
@@ -1220,6 +1223,14 @@ function drawEinkauf(){
  const el=$('einkauf');if(typeof einkauf!=='function')return;const z=viLocal(Date.now()),e=einkauf({day:z.slice(0,10),min:+z.slice(11,13)*60+ +z.slice(14,16)});
  el.hidden=!e;if(e)setH(el,`<span><b>${esc(e.b)}</b>${esc(e.s)}</span>`);
 }
+// Schnee und Regen in den nächsten 3 Stunden. Die Karte oben erscheint nur, wenn etwas fällt
+let RAD=null,radl=0;
+async function loadRad(){if(typeof radarPunkte!=='function'||Date.now()<radl)return;radl=Date.now()+4*6e4;try{RAD=await radarPunkte(getJson)}catch{}ruhig(drawRad)}
+function drawRad(){
+ if(typeof rSatz!=='function')return;const n=Date.now(),b=RAD&&rSatz(RAD.berg,n),t=RAD&&rSatz(RAD.tal,n),el=$('radar'),da=b&&t&&(b.nass||t.nass);el.hidden=!da;
+ if(da)setH(el,`<span><b>Am Berg: ${b.s}</b>Im Tal: ${t.s}</span>`);
+ $('wradar').textContent=b&&t?da?`Am Berg: ${b.s}`:b.s:'Die nächsten 3 Stunden auf der Karte';
+}
 // Am Reisetag und am Tag davor steht die Straßenampel auch auf der Seite Heute
 function drawTease(){
  const n=new Date(),day=k=>{const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+k);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1481,19 +1492,19 @@ const ticks=store.get('check',{});
 $('check').innerHTML=CHECK.map((t,i)=>`<li><label><input type="checkbox" data-k="${i}" ${ticks[i]?'checked':''}><span>${esc(t)}</span></label></li>`).join('');
 $('check').addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;store.set('check',ticks)});
 
-for(const b of document.querySelectorAll('[data-reload]'))b.addEventListener('click',()=>{omPause=0;loadAll();refreshCams();loadAval();loadLift();loadMeas();loadWarn()});
-drawPage();drawCount();drawCams();if(useCache())stand(`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`);drawAll();drawBus();drawLift();drawWarn();drawEinkauf();loadAll();loadAval();loadLift();loadMeas();loadWarn();
+for(const b of document.querySelectorAll('[data-reload]'))b.addEventListener('click',()=>{omPause=0;loadAll();refreshCams();loadAval();loadLift();loadMeas();loadRad();loadWarn()});
+drawPage();drawCount();drawCams();if(useCache())stand(`Gespeicherter Stand ${dstamp(store.get('wx',{}).t)} · lade neu …`);drawAll();drawBus();drawLift();drawWarn();drawEinkauf();loadAll();loadAval();loadLift();loadMeas();loadRad();loadWarn();
 {const e=target(location.hash.slice(1));if(e)e.scrollIntoView()}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden){loadLift();loadMeas();loadWarn()}},10*6e4);
+setInterval(refreshCams,3e5);setInterval(loadAll,30*6e4);setInterval(loadAval,60*6e4);setInterval(()=>{if(!document.hidden){loadLift();loadMeas();loadRad();loadWarn()}},10*6e4);
 // Betriebszeit und Alter der Messwerte hängen an der Uhr: ohne Netzabruf neu bewerten
 function tick(){
  if(document.hidden)return;if(rollt)return void setTimeout(tick,400); // nicht mitten im Scrollen umbauen
  if(AVAL&&AVAL.hz&&avOld(AVAL)&&Date.now()-avTry>10*6e4)loadAval();
- ruhig(()=>{drawBus();drawLift();drawZeit();drawHero();drawTage();drawMeas();drawRoad();drawWarn();drawEinkauf()});camLoad();ladeMittag();
+ ruhig(()=>{drawBus();drawLift();drawZeit();drawHero();drawTage();drawMeas();drawRoad();drawWarn();drawEinkauf();drawRad()});camLoad();ladeMittag();
 }
 setInterval(tick,6e4);
-let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();loadAll();loadLift();loadMeas();loadWarn();loadAval();refreshCams()}});
+let lastSee=Date.now();document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden&&Date.now()-lastSee>10*6e4){lastSee=Date.now();loadAll();loadLift();loadMeas();loadRad();loadWarn();loadAval();refreshCams()}});
 }
 </script>
 </body>
